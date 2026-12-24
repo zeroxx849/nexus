@@ -42,7 +42,7 @@
 - [x] Spaced revision queue with outcome-based interval adjustment and manual scheduling
 - [x] Mistake journal linked to topics and optional objectives, with cause, correction and follow-up dates
 - [x] Progress views based on real recorded evidence, not fabricated percentages
-- [ ] Complete unit/repository/workflow verification and browser acceptance; finish revision history and any fixes surfaced by QA
+- [ ] Complete unit/repository/workflow verification and browser acceptance; complete QA fixes surfaced by automated and browser verification
 
 See [Phase 2 implementation plan](./docs/phase2-implementation-plan.md).
 
