@@ -54,7 +54,7 @@ describe("prerequisite graph", () => {
   it("rejects self, duplicate and circular links", () => {
     expect(prerequisiteProblem([], "a", "a")).toContain("itself");
     expect(prerequisiteProblem([{ topicId: "a", requiresTopicId: "b" }], "a", "b")).toContain("already");
-    expect(prerequisiteProblem([{ topicId: "b", requiresTopicId: "c" }], "a", "b")).toContain("circular");
+    expect(prerequisiteProblem([{ topicId: "b", requiresTopicId: "a" }], "a", "b")).toContain("circular");
     expect(prerequisiteProblem([{ topicId: "a", requiresTopicId: "b" }], "c", "d")).toBeNull();
   });
 });
