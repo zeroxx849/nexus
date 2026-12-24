@@ -20,7 +20,7 @@ export interface ActiveNavItem {
   kind: "active";
   label: string;
   icon: LucideIcon;
-  to: "/" | "/syllabus" | "/learning-intelligence" | "/examinations" | "/resources" | "/settings";
+  to: "/" | "/syllabus" | "/learning-intelligence" | "/study-system" | "/examinations" | "/resources" | "/settings";
 }
 export interface PlannedNavItem {
   kind: "planned";
@@ -37,43 +37,11 @@ export type NavItem = ActiveNavItem | PlannedNavItem;
 export const NAV_ITEMS: NavItem[] = [
   { kind: "active", label: "Dashboard", icon: LayoutDashboard, to: "/" },
   { kind: "active", label: "My Syllabus", icon: BookOpen, to: "/syllabus" },
-  {
-    kind: "planned",
-    label: "Study Planner",
-    icon: CalendarDays,
-    moduleId: "study-planner",
-    phase: 2,
-    summary: "Plan study sessions against your syllabus and upcoming examinations.",
-    dependsOn: "It will build on the subjects, topics and examination dates you record now.",
-  },
+  { kind: "active", label: "Study Planner", icon: CalendarDays, to: "/study-system" },
   { kind: "active", label: "Learning Intelligence", icon: Brain, to: "/learning-intelligence" },
-  {
-    kind: "planned",
-    label: "Revision",
-    icon: RefreshCcw,
-    moduleId: "revision",
-    phase: 2,
-    summary: "Schedule and record revision of topics you have already studied.",
-    dependsOn: "It will use your topics and their prerequisite links.",
-  },
-  {
-    kind: "planned",
-    label: "Weakness Radar",
-    icon: Radar,
-    moduleId: "weakness-radar",
-    phase: 2,
-    summary: "Surface the topics that most need attention, based on recorded evidence.",
-    dependsOn: "It needs mastery evidence and mistakes, which are not collected yet.",
-  },
-  {
-    kind: "planned",
-    label: "Mistake Journal",
-    icon: NotebookPen,
-    moduleId: "mistake-journal",
-    phase: 2,
-    summary: "Record mistakes, their causes and corrections, linked to topics.",
-    dependsOn: "It will link each mistake to a topic in My Syllabus.",
-  },
+  { kind: "active", label: "Revision", icon: RefreshCcw, to: "/study-system" },
+  { kind: "active", label: "Weakness Radar", icon: Radar, to: "/study-system" },
+  { kind: "active", label: "Mistake Journal", icon: NotebookPen, to: "/study-system" },
   { kind: "active", label: "Examinations", icon: CalendarClock, to: "/examinations" },
   {
     kind: "planned",
