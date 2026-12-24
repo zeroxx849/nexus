@@ -1,0 +1,77 @@
+/**
+ * IndexedDB access (Dexie). Browser only: the database is opened lazily on first use
+ * and never during server rendering, so no academic data can reach a server.
+ *
+ * Adding a schema version:
+ *   1. Bump SCHEMA_VERSION in src/domain/schemas.ts and update the Zod models.
+ *   2. Add `this.version(n).stores({...}).upgrade(tx => ...)` below. Never edit an
+ *      existing version block.
+ *   3. Add the matching step to MIGRATIONS in src/domain/backup.ts so older backup
+ *      files still restore.
+ */
+import Dexie, { type Table } from "dexie";
+import { SCHEMA_VERSION, type TableName, type TableRecords } from "@/domain/schemas";
+
+export interface MetaRow {
+  key: string;
+  value: unknown;
+}
+
+export const DB_NAME = "nexus";
+
+export class NexusDatabase extends Dexie {
+  academicLevels!: Table<TableRecords["academicLevels"], string>;
+  academicYears!: Table<TableRecords["academicYears"], string>;
+  subjects!: Table<TableRecords["subjects"], string>;
+  chapters!: Table<TableRecords["chapters"], string>;
+  topics!: Table<TableRecords["topics"], string>;
+  learningObjectives!: Table<TableRecords["learningObjectives"], string>;
+  prerequisiteLinks!: Table<TableRecords["prerequisiteLinks"], string>;
+  resources!: Table<TableRecords["resources"], string>;
+  examinations!: Table<TableRecords["examinations"], string>;
+  assessmentComponents!: Table<TableRecords["assessmentComponents"], string>;
+  meta!: Table<MetaRow, string>;
+
+  constructor(name: string = DB_NAME) {
+    super(name);
+    this.version(1).stores({
+      academicLevels: "id",
+      academicYears: "id, levelId",
+      subjects: "id, academicYearId",
+      chapters: "id, subjectId",
+      topics: "id, subjectId, chapterId",
+      learningObjectives: "id, subjectId, topicId",
+      prerequisiteLinks: "id, topicId, requiresTopicId",
+      resources: "id, subjectId, chapterId, topicId",
+      examinations: "id, academicYearId, startDate, *subjectIds",
+      assessmentComponents: "id, examinationId, subjectId",
+      meta: "key",
+    });
+    this.on("populate", (tx) => {
+      const now = new Date().toISOString();
+      void tx.table("meta").bulkAdd([
+        { key: "schemaVersion", value: SCHEMA_VERSION },
+        { key: "createdAt", value: now },
+      ]);
+    });
+  }
+
+  records<K extends TableName>(name: K): Table<TableRecords[K], string> {
+    return this.table(name);
+  }
+}
+
+let instance: NexusDatabase | null = null;
+
+export function getDb(): NexusDatabase {
+  if (typeof indexedDB === "undefined") {
+    throw new Error("Local storage (IndexedDB) is not available in this environment.");
+  }
+  instance ??= new NexusDatabase();
+  return instance;
+}
+
+/** Test hook: point the app at a different database instance. */
+export function setDbForTests(db: NexusDatabase | null): void {
+  instance = db;
+}
