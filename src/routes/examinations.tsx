@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useApp } from "@/features/shell/app-context";
 import { useLive } from "@/data/use-live";
 import { componentsRepo, examsRepo, nextOrder, subjectsRepo, yearsRepo } from "@/data/repository";
-import { EXAM_KINDS, EXAM_KIND_LABELS, RESULT_SCALES, RESULT_SCALE_LABELS } from "@/domain/schemas";
+import { EXAM_KINDS, EXAM_KIND_LABELS, RESULT_SCALES, RESULT_SCALE_LABELS, type AcademicYear, type AssessmentComponent, type Examination, type Subject } from "@/domain/schemas";
 
 export const Route = createFileRoute("/examinations")({
   head: () => ({ meta: [{ title: "Examinations · Nexus" }, { name: "description", content: "Plan examinations and assessment components." }] }),
