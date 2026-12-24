@@ -42,7 +42,7 @@ function SyllabusPage() {
     const yearSubjects = subjects.filter((s) => s.academicYearId === chosenYear?.id);
     const chosenSubject = yearSubjects.find((s) => s.id === subjectId) ?? yearSubjects[0] ?? null;
     const subjectChapters = chapters.filter((c) => c.subjectId === chosenSubject?.id);
-    return { levels, years, subjects, chapters, topics, chosenYear, yearSubjects, chosenSubject, subjectChapters, fullData: data.data as DataSet };
+    return { levels, years, subjects, chapters, topics, chosenYear, yearSubjects, chosenSubject, subjectChapters, fullData: { academicLevels: data.data.levels, academicYears: data.data.years, subjects: data.data.subjects, chapters: data.data.chapters, topics: data.data.topics, learningObjectives: data.data.learningObjectives, prerequisiteLinks: data.data.prerequisiteLinks, resources: data.data.resources, examinations: [], assessmentComponents: [] } satisfies DataSet };
   }, [data.data, yearId, subjectId]);
 
   const archive = async (kind: "level" | "year" | "subject" | "chapter" | "topic", id: string) => {
