@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Archive, BookOpen, FileText, FolderPlus, Plus, Upload, Pencil } from "lucide-react";
+import { Archive, BookOpen, FileText, FolderPlus, Plus, Upload, Pencil, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { PageHeader, Section, EmptyState, DataState } from "@/components/app/page";
