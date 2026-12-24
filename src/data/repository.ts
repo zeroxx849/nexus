@@ -18,6 +18,7 @@ import {
   LearningObjectiveInput,
   MasteryEvidence,
   MasteryEvidenceInput,
+  RevisionTask, RevisionTaskInput, MistakeRecord, MistakeRecordInput, StudySession, StudySessionInput,
   PrerequisiteLink,
   PrerequisiteLinkInput,
   Resource,
@@ -268,3 +269,46 @@ export async function countAll(): Promise<Record<TableName, number>> {
 export function nextOrder(items: { order: number }[]): number {
   return items.reduce((max, item) => Math.max(max, item.order), 0) + 1;
 }
+ 
+function createValidatedRepo<K extends "revisionTasks" | "mistakes" | "studySessions", I extends object>(
+  table: K, schema: z.ZodType<TableRecords[K]>, inputSchema: z.ZodType<I>,
+) {
+  const tbl = () => getDb().records(table);
+  return {
+    list: (): Promise<TableRecords[K][]> => tbl().toArray(),
+    async create(input: I): Promise<TableRecords[K]> {
+      const now = nowIso();
+      const row = parseOrThrow(schema, { ...parseOrThrow(inputSchema,input), id:newId(), createdAt:now, updatedAt:now });
+      await tbl().add(row);
+      return row;
+    },
+    async update(id:string,input:I):Promise<TableRecords[K]> {
+      const old=await tbl().get(id);
+      if(!old) throw new ValidationError("This record no longer exists.");
+      const row=parseOrThrow(schema,{...old,...parseOrThrow(inputSchema,input),updatedAt:nowIso()});
+      await tbl().put(row);
+      return row;
+    },
+    remove:(id:string):Promise<void>=>tbl().delete(id),
+  };
+}
+async function validateTopicObjective(topicId:string, objectiveId:string|null) {
+ const db=getDb(); const topic=await db.topics.get(topicId);
+ if(!topic || topic.archivedAt) throw new ValidationError("Choose an active topic.");
+ if(objectiveId) { const obj=await db.learningObjectives.get(objectiveId); if(!obj || obj.archivedAt || obj.topicId!==topicId) throw new ValidationError("Objective must belong to the selected topic."); }
+}
+export const revisionRepo = {
+ ...createValidatedRepo("revisionTasks",RevisionTask,RevisionTaskInput),
+ async create(input:RevisionTaskInput){await validateTopicObjective(input.topicId,input.objectiveId);return createValidatedRepo("revisionTasks",RevisionTask,RevisionTaskInput).create(input);},
+ async update(id:string,input:RevisionTaskInput){await validateTopicObjective(input.topicId,input.objectiveId);return createValidatedRepo("revisionTasks",RevisionTask,RevisionTaskInput).update(id,input);},
+};
+export const mistakesRepo = {
+ ...createValidatedRepo("mistakes",MistakeRecord,MistakeRecordInput),
+ async create(input:MistakeRecordInput){await validateTopicObjective(input.topicId,input.objectiveId);return createValidatedRepo("mistakes",MistakeRecord,MistakeRecordInput).create(input);},
+ async update(id:string,input:MistakeRecordInput){await validateTopicObjective(input.topicId,input.objectiveId);return createValidatedRepo("mistakes",MistakeRecord,MistakeRecordInput).update(id,input);},
+};
+export const studySessionsRepo = {
+ ...createValidatedRepo("studySessions",StudySession,StudySessionInput),
+ async create(input:StudySessionInput){await validateTopicObjective(input.topicId,null);return createValidatedRepo("studySessions",StudySession,StudySessionInput).create(input);},
+ async update(id:string,input:StudySessionInput){await validateTopicObjective(input.topicId,null);return createValidatedRepo("studySessions",StudySession,StudySessionInput).update(id,input);},
+};
