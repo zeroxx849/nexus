@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { PageHeader, Section, EmptyState, DataState } from "@/components/app/page";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Search } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { ChapterForm, LevelForm, SubjectForm, TopicForm, YearForm } from "@/features/syllabus/forms";
 import { ImportOutlineDialog } from "@/features/syllabus/import-outline";
@@ -25,6 +27,7 @@ function SyllabusPage() {
     return { levels, years, subjects, chapters, topics, learningObjectives, prerequisiteLinks, resources };
   }, []);
   const [yearId, setYearId] = useState("");
+  const [query,setQuery] = useState("");
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
   const [subjectId, setSubjectId] = useState("");
   const [dialog, setDialog] = useState<"level" | "year" | "subject" | "chapter" | "topic" | "import" | null>(null);
@@ -39,11 +42,12 @@ function SyllabusPage() {
     const chapters = active(data.data.chapters).sort((a,b) => a.order-b.order);
     const topics = active(data.data.topics).sort((a,b) => a.order-b.order);
     const chosenYear = years.find((y) => y.id === yearId) ?? years[0] ?? null;
-    const yearSubjects = subjects.filter((s) => s.academicYearId === chosenYear?.id);
+    const term = query.trim().toLocaleLowerCase();
+    const yearSubjects = subjects.filter((s) => s.academicYearId === chosenYear?.id && (!term || [s.name,s.code,s.description].join(" ").toLocaleLowerCase().includes(term) || chapters.filter(ch=>ch.subjectId===s.id).some(ch=>[ch.title,ch.description].join(" ").toLocaleLowerCase().includes(term) || topics.filter(t=>t.chapterId===ch.id).some(t=>[t.title,t.notes].join(" ").toLocaleLowerCase().includes(term)))));
     const chosenSubject = yearSubjects.find((s) => s.id === subjectId) ?? yearSubjects[0] ?? null;
-    const subjectChapters = chapters.filter((c) => c.subjectId === chosenSubject?.id);
+    const subjectChapters = chapters.filter((c) => c.subjectId === chosenSubject?.id && (!term || [c.title,c.description].join(" ").toLocaleLowerCase().includes(term) || topics.some(t=>t.chapterId===c.id && [t.title,t.notes].join(" ").toLocaleLowerCase().includes(term))));
     return { levels, years, subjects, chapters, topics, chosenYear, yearSubjects, chosenSubject, subjectChapters, fullData: { academicLevels: data.data.levels, academicYears: data.data.years, subjects: data.data.subjects, chapters: data.data.chapters, topics: data.data.topics, learningObjectives: data.data.learningObjectives, prerequisiteLinks: data.data.prerequisiteLinks, resources: data.data.resources, examinations: [], assessmentComponents: [] } satisfies DataSet };
-  }, [data.data, yearId, subjectId]);
+  }, [data.data, yearId, subjectId, query]);
 
   const archive = async (kind: "level" | "year" | "subject" | "chapter" | "topic", id: string) => {
     const repos = { level: levelsRepo, year: yearsRepo, subject: subjectsRepo, chapter: chaptersRepo, topic: topicsRepo };
@@ -58,6 +62,7 @@ function SyllabusPage() {
     <div className="space-y-6">
       <PageHeader title="My Syllabus" eyebrow="ACADEMIC BRAIN" description="Build a structured map of your academic years, subjects, chapters and topics." actions={<Button onClick={() => setDialog("level")}><Plus className="size-4" /> Add level</Button>} />
       <DataState loading={data.loading} error={data.error} />
+      <div className="relative"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"/><Input aria-label="Search syllabus" className="pl-9" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search levels, subjects, chapters and topics…"/></div>
       {model && (
         <>
           <div className="grid gap-3 md:grid-cols-2">
