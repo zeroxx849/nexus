@@ -1,0 +1,25 @@
+import {describe,expect,it} from "vitest";
+import {findWeaknesses,nextRevisionInterval,buildStudyPlan} from "@/domain/planning";
+import type {Topic,MasteryEvidence,MistakeRecord} from "@/domain/schemas";
+const topic=(id:string):Topic=>({id,subjectId:"s",chapterId:"c",title:id,notes:"",order:1,createdAt:"2026-01-01T00:00:00Z",updatedAt:"2026-01-01T00:00:00Z",archivedAt:null});
+const ev=(id:string,dimension:MasteryEvidence["dimension"],level:number):MasteryEvidence=>({id,topicId:"t1",objectiveId:null,dimension,level,evidenceType:"practice_question",occurredAt:"2026-12-01T00:00:00Z",notes:"",createdAt:"2026-12-01T00:00:00Z",updatedAt:"2026-12-01T00:00:00Z"});
+describe("Phase 2 planning rules",()=>{
+ it("uses repeated weak evidence and open mistakes as explainable weakness flags",()=>{
+  const evidence=[ev("1","recall",1),ev("2","recall",1),ev("3","application",1),ev("4","application",1)];
+  const mistake={id:"m",topicId:"t1",objectiveId:null,title:"Error",description:"",cause:"concept_gap",correction:"",status:"open",followUpAt:null,createdAt:"2026-12-01T00:00:00Z",updatedAt:"2026-12-01T00:00:00Z"} as MistakeRecord;
+  const result=findWeaknesses([topic("t1")],evidence,[mistake],[],new Date("2026-12-24T00:00:00Z"));
+  expect(result[0]?.reasons.some(x=>x.includes("Repeated low evidence"))).toBe(true);
+  expect(result[0]?.reasons.some(x=>x.includes("unresolved mistake"))).toBe(true);
+ });
+ it("uses bounded interval multipliers for revision ratings",()=>{
+  expect(nextRevisionInterval("again",9)).toBe(1);
+  expect(nextRevisionInterval("hard",5)).toBe(6);
+  expect(nextRevisionInterval("good",3)).toBe(6);
+  expect(nextRevisionInterval("easy",2)).toBe(5);
+ });
+ it("respects remaining daily study capacity",()=>{
+  const sessions=[{id:"x",topicId:"t1",plannedFor:"2026-12-24",minutes:60,priority:"normal",status:"completed",notes:"",createdAt:"",updatedAt:""}];
+  const plan=buildStudyPlan([topic("t1"),topic("t2")],[],[],[],[],sessions,90,new Date("2026-12-24T12:00:00"));
+  expect(plan.reduce((n,p)=>n+p.minutes,0)).toBeLessThanOrEqual(30);
+ });
+});
