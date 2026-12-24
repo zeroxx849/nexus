@@ -11,6 +11,12 @@ describe("Phase 2 planning rules",()=>{
   expect(result[0]?.reasons.some(x=>x.includes("Repeated low evidence"))).toBe(true);
   expect(result[0]?.reasons.some(x=>x.includes("unresolved mistake"))).toBe(true);
  });
+ it("prioritises nearer examinations and avoids duplicate planned topics",()=>{
+  const sessions=[{id:"x",topicId:"t1",plannedFor:"2026-12-24",minutes:15,priority:"normal" as const,status:"planned" as const,notes:"",createdAt:"",updatedAt:""}];
+  const plan=buildStudyPlan([topic("t1"),topic("t2")],[],[],[],[{startDate:"2026-12-26",subjectIds:["s"]}],sessions,90,new Date("2026-12-24T12:00:00Z"));
+  expect(plan.some(item=>item.topicId==="t1")).toBe(false);
+  expect(plan[0]?.reason).toContain("Exam in 2 day(s)");
+ });
  it("does not label a merely lowest but strong dimension as a weakness",()=>{
   const strong=[ev("a","recall",4),ev("b","recall",4),ev("c","understanding",4),ev("d","understanding",4)];
   expect(findWeaknesses([topic("t1")],strong,[],[],new Date("2026-12-02T00:00:00Z"))).toEqual([]);
