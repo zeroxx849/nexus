@@ -14,4 +14,9 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+  it("registers the integrated Phase 2 study system route", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const matches = router.matchRoutes("/study-system");
+    expect(matches.at(-1)?.routeId).toBe("/study-system");
+  });
 });
