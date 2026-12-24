@@ -99,10 +99,10 @@ function DashboardPage() {
           </Section>
 
           <Section title="Build your Academic Brain" description="Start with a small, accurate structure. You can expand it as your syllabus becomes clearer.">
-            <div className="grid gap-3 md:grid-cols-3">
+            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
               <QuickLink to="/syllabus" title="Organise your syllabus" detail="Create academic years, subjects, chapters and topics." />
               <QuickLink to="/examinations" title="Plan examinations" detail="Record dates, subjects and assessment components." />
-              <QuickLink to="/resources" title="Collect resources" detail="Keep books, notes, videos and links in one place." />
+              <QuickLink to="/resources" title="Collect resources" detail="Keep books, notes, videos and links in one place." />\n              <QuickLink to="/study-system" title="Run your study system" detail="Review weak topics, revise due work, log mistakes and plan today." />
             </div>
           </Section>
         </>
@@ -126,7 +126,7 @@ function MetricCard({ icon: Icon, label, value }: { icon: typeof BookOpen; label
   );
 }
 
-function QuickLink({ to, title, detail }: { to: "/syllabus" | "/examinations" | "/resources"; title: string; detail: string }) {
+function QuickLink({ to, title, detail }: { to: "/syllabus" | "/examinations" | "/resources" | "/study-system"; title: string; detail: string }) {
   return (
     <Link to={to} className="group rounded-lg border border-border p-4 transition-colors hover:bg-muted/50">
       <span className="flex items-center justify-between gap-2 text-sm font-semibold">
