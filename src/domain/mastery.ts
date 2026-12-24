@@ -5,7 +5,7 @@ import {
 } from "./schemas";
 
 export const MASTERY_LEVEL_LABELS = [
-  "Not yet assessed",
+  "Not demonstrated",
   "Beginning",
   "Developing",
   "Capable",
