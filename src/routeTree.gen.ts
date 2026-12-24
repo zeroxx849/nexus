@@ -48,7 +48,12 @@ const LearningIntelligenceRoute = LearningIntelligenceRouteImport.update({
   path: '/learning-intelligence',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StudySystemRoute = StudySystemRouteImport.update({\n  id: '/study-system',\n  path: '/study-system',\n  getParentRoute: () => rootRouteImport,\n} as any)\nconst PlannedModuleIdRoute = PlannedModuleIdRouteImport.update({
+const StudySystemRoute = StudySystemRouteImport.update({
+  id: '/study-system',
+  path: '/study-system',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlannedModuleIdRoute = PlannedModuleIdRouteImport.update({
   id: '/planned/$moduleId',
   path: '/planned/$moduleId',
   getParentRoute: () => rootRouteImport,
@@ -56,6 +61,7 @@ const StudySystemRoute = StudySystemRouteImport.update({\n  id: '/study-system',
 
 export interface FileRoutesByFullPath {
   '/learning-intelligence': typeof LearningIntelligenceRoute
+  '/study-system': typeof StudySystemRoute
   '/': typeof IndexRoute
   '/examinations': typeof ExaminationsRoute
   '/resources': typeof ResourcesRoute
@@ -86,6 +92,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/learning-intelligence'
+    | '/study-system'
     | '/'
     | '/examinations'
     | '/resources'
@@ -114,6 +121,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   LearningIntelligenceRoute: typeof LearningIntelligenceRoute
+  StudySystemRoute: typeof StudySystemRoute
   IndexRoute: typeof IndexRoute
   ExaminationsRoute: typeof ExaminationsRoute
   ResourcesRoute: typeof ResourcesRoute
@@ -166,7 +174,14 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LearningIntelligenceRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/study-system': {\n      id: '/study-system'\n      path: '/study-system'\n      fullPath: '/study-system'\n      preLoaderRoute: typeof StudySystemRouteImport\n      parentRoute: typeof rootRouteImport\n    }\n    '/planned/$moduleId': {
+    '/study-system': {
+      id: '/study-system'
+      path: '/study-system'
+      fullPath: '/study-system'
+      preLoaderRoute: typeof StudySystemRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/planned/$moduleId': {
       id: '/planned/$moduleId'
       path: '/planned/$moduleId'
       fullPath: '/planned/$moduleId'
@@ -177,7 +192,8 @@ declare module '@tanstack/react-router' {
 }
 
 const rootRouteChildren: RootRouteChildren = {
-  LearningIntelligenceRoute: LearningIntelligenceRoute,\n  StudySystemRoute: StudySystemRoute,
+  LearningIntelligenceRoute: LearningIntelligenceRoute,
+  StudySystemRoute: StudySystemRoute,
   IndexRoute: IndexRoute,
   ExaminationsRoute: ExaminationsRoute,
   ResourcesRoute: ResourcesRoute,
