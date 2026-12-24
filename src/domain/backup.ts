@@ -62,7 +62,7 @@ const Envelope = z.object({
  * only schema version 1.
  */
 const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
-  1: (data) => ({ ...data, masteryEvidence: Array.isArray(data.masteryEvidence) ? data.masteryEvidence : [] }),
+  1: (data) => ({ ...data, masteryEvidence: Array.isArray(data["masteryEvidence"]) ? data["masteryEvidence"] : [] }),
 };
 
 export interface InvalidRecord {
