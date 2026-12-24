@@ -5,6 +5,7 @@ import { FormDialog, type Field } from "@/components/app/form-dialog";
 import { asNullableNumber, asNullableText, asText } from "@/components/app/form-values";
 import { DataState, EmptyState, PageHeader, Section } from "@/components/app/page";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useApp } from "@/features/shell/app-context";
 import { useLive } from "@/data/use-live";
 import { componentsRepo, examsRepo, nextOrder, subjectsRepo, yearsRepo } from "@/data/repository";
@@ -24,19 +25,21 @@ function ExaminationsPage() {
   const [editingExam, setEditingExam] = useState<string | null>(null);
   const [componentExam, setComponentExam] = useState<string | null>(null);
   const [addingExam, setAddingExam] = useState(false);
+  const [query,setQuery] = useState("");
 
   const model = useMemo(() => {
     if (!data.data) return null;
-    const exams = [...data.data.exams].sort((a,b) => a.startDate.localeCompare(b.startDate));
+    const exams = [...data.data.exams].filter(exam=>[exam.title,exam.location,...exam.subjectIds.map(id=>data.data?.subjects.find(s=>s.id===id)?.name??"")].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).sort((a,b) => a.startDate.localeCompare(b.startDate));
     return { ...data.data, exams };
-  }, [data.data]);
+  }, [data.data,query]);
 
   return (
     <div className="space-y-6">
       <PageHeader title="Examinations" eyebrow="ASSESSMENT PLANNER" description="Record exam dates, subjects and assessment structures. Dates are stored as Gregorian calendar dates." actions={<Button onClick={()=>setAddingExam(true)}><Plus className="size-4"/> Add examination</Button>}/>
       <DataState loading={data.loading} error={data.error}/>
       {model && (
-        <Section title="Your examination schedule" description={`${model.exams.length} examination${model.exams.length===1?"":"s"} recorded.`}>
+        <Section title="Your examination schedule" description={`${model.exams.length} examination${model.exams.length===1?"":"s"} match your search.`}>
+          <Input aria-label="Search examinations" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search exam, subject or location…"/>
           {model.exams.length ? <div className="space-y-3">{model.exams.map(exam=>{
             const components=model.components.filter(c=>c.examinationId===exam.id).sort((a,b)=>a.order-b.order);
             const subjects=model.subjects.filter(s=>exam.subjectIds.includes(s.id));
