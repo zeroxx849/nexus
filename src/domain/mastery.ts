@@ -12,6 +12,14 @@ export const MASTERY_LEVEL_LABELS = [
   "Confident",
 ] as const;
 
+export const MASTERY_LEVEL_DESCRIPTIONS = [
+  "I could not demonstrate this yet.",
+  "I can start, but need substantial guidance.",
+  "I can do parts of this, but still need some help.",
+  "I can demonstrate this independently.",
+  "I can demonstrate this reliably and explain my reasoning.",
+] as const;
+
 export type MasteryDimension = (typeof MASTERY_DIMENSIONS)[number];
 
 export interface DimensionSummary {
