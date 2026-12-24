@@ -1,0 +1,146 @@
+import { Link } from "@tanstack/react-router";
+import { HardDrive, Menu, WifiOff } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
+import { BRAND_ICON as BrandIcon, NAV_ITEMS, TAGLINE } from "./nav";
+
+const itemClass =
+  "flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring";
+const activeClass = "bg-sidebar-accent font-medium text-sidebar-accent-foreground";
+
+function Brand() {
+  return (
+    <div className="flex items-center gap-2.5 px-2.5">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
+        <BrandIcon className="size-4.5" aria-hidden />
+      </span>
+      <div className="min-w-0">
+        <p className="text-sm font-semibold leading-tight tracking-tight text-foreground">Nexus</p>
+        <p className="truncate text-[11px] leading-tight text-muted-foreground">{TAGLINE}</p>
+      </div>
+    </div>
+  );
+}
+
+function NavList({ onNavigate }: { onNavigate?: () => void }) {
+  const click = onNavigate ? { onClick: onNavigate } : {};
+  return (
+    <nav aria-label="Main" className="flex flex-col gap-0.5">
+      {NAV_ITEMS.map((item) => {
+        const Icon = item.icon;
+        if (item.kind === "active") {
+          return (
+            <Link
+              key={item.label}
+              to={item.to}
+              className={itemClass}
+              activeProps={{ className: activeClass }}
+              activeOptions={{ exact: item.to === "/" }}
+              {...click}
+            >
+              <Icon className="size-4 shrink-0" aria-hidden />
+              <span className="truncate">{item.label}</span>
+            </Link>
+          );
+        }
+        return (
+          <Link
+            key={item.label}
+            to="/planned/$moduleId"
+            params={{ moduleId: item.moduleId }}
+            className={cn(itemClass, "text-muted-foreground")}
+            activeProps={{ className: activeClass }}
+            aria-label={`${item.label}, planned for Phase ${item.phase}`}
+            {...click}
+          >
+            <Icon className="size-4 shrink-0" aria-hidden />
+            <span className="min-w-0 flex-1 truncate">{item.label}</span>
+            <span className="shrink-0 rounded-sm border border-border px-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+              Phase {item.phase}
+            </span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function StorageNote() {
+  const [online, setOnline] = useState(true);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    update();
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+  return (
+    <div className="space-y-1 border-t border-sidebar-border px-2.5 pt-3 text-xs text-muted-foreground">
+      <p className="flex items-center gap-1.5">
+        <HardDrive className="size-3.5 shrink-0" aria-hidden />
+        Data stays on this device
+      </p>
+      {!online && (
+        <p className="flex items-center gap-1.5" role="status">
+          <WifiOff className="size-3.5 shrink-0" aria-hidden />
+          You are offline
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:text-primary-foreground"
+      >
+        Skip to content
+      </a>
+
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col gap-4 border-r border-sidebar-border bg-sidebar py-4 lg:flex">
+        <div className="px-2">
+          <Brand />
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-2">
+          <NavList />
+        </div>
+        <div className="px-2">
+          <StorageNote />
+        </div>
+      </aside>
+
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-border bg-background/95 px-3 backdrop-blur-sm lg:hidden">
+        <Brand />
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <SheetTrigger asChild>
+            <Button variant="outline" size="icon" aria-label="Open navigation menu">
+              <Menu aria-hidden />
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left" className="flex w-72 flex-col gap-4 bg-sidebar p-3">
+            <SheetTitle className="sr-only">Navigation</SheetTitle>
+            <SheetDescription className="sr-only">Move between sections of Nexus</SheetDescription>
+            <Brand />
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <NavList onNavigate={() => setMenuOpen(false)} />
+            </div>
+            <StorageNote />
+          </SheetContent>
+        </Sheet>
+      </header>
+
+      <main id="main" className="lg:pl-60">
+        <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</div>
+      </main>
+    </div>
+  );
+}
