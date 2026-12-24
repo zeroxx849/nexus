@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader, Section, EmptyState, DataState } from "@/components/app/page";
 import { useLive } from "@/data/use-live";
-import { masteryEvidenceRepo, mistakesRepo, revisionRepo, studySessionsRepo, topicsRepo, prerequisitesRepo, examsRepo, studyCapacityRepo } from "@/data/repository";
+import { masteryEvidenceRepo, mistakesRepo, revisionRepo, studySessionsRepo, topicsRepo, objectivesRepo, prerequisitesRepo, examsRepo, studyCapacityRepo } from "@/data/repository";
 import { findWeaknesses, buildStudyPlan, nextRevisionInterval } from "@/domain/planning";
 import { useApp } from "@/features/shell/app-context";
 import type { MistakeRecordInput, RevisionTask } from "@/domain/schemas";
@@ -14,7 +14,8 @@ export const Route=createFileRoute("/study-system")({head:()=>({meta:[{title:"St
 type Tab="overview"|"revision"|"weaknesses"|"mistakes"|"planner";
 const tabs:{id:Tab;label:string}[]=[{id:"overview",label:"Overview"},{id:"revision",label:"Revision"},{id:"weaknesses",label:"Weakness radar"},{id:"mistakes",label:"Mistake journal"},{id:"planner",label:"Study planner"}];
 function StudySystemPage(){
- const {today}=useApp(); const [tab,setTab]=useState<Tab>("overview"); const [capacity,setCapacity]=useState(120);\n useEffect(()=>{void studyCapacityRepo.getDailyCapacity().then(setCapacity);},[]); const [notice,setNotice]=useState("");
+ const {today}=useApp(); const [tab,setTab]=useState<Tab>("overview"); const [capacity,setCapacity]=useState(120);
+ useEffect(()=>{void studyCapacityRepo.getDailyCapacity().then(setCapacity);},[]); const [notice,setNotice]=useState("");
  const [mistakeTitle,setMistakeTitle]=useState(""); const [mistakeTopic,setMistakeTopic]=useState(""); const [mistakeCause,setMistakeCause]=useState<MistakeRecordInput["cause"]>("concept_gap"); const [mistakeDescription,setMistakeDescription]=useState(""); const [correction,setCorrection]=useState("");
  const [revisionTopic,setRevisionTopic]=useState(""); const [revisionDate,setRevisionDate]=useState(today);
  const data=useLive(async()=>{const [topics,objectives,evidence,revisions,mistakes,links,exams,sessions]=await Promise.all([topicsRepo.list(),objectivesRepo.list(),masteryEvidenceRepo.list(),revisionRepo.list(),mistakesRepo.list(),prerequisitesRepo.list(),examsRepo.list(),studySessionsRepo.list()]);return {topics,objectives,evidence,revisions,mistakes,links,exams,sessions};},[]);
