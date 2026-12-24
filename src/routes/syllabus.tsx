@@ -49,6 +49,7 @@ function SyllabusPage() {
   };
 
   const close = () => { setDialog(null); setEditing(null); };
+  const firstChapter = model?.subjectChapters[0];
 
   return (
     <div className="space-y-6">
@@ -91,7 +92,7 @@ function SyllabusPage() {
       {dialog==="year" && <YearForm year={editing?.kind==="year" ? model?.years.find(x=>x.id===editing.id) ?? null : null} levels={model?.levels ?? []} onClose={close}/>}
       {dialog==="subject" && <SubjectForm subject={editing?.kind==="subject" ? model?.subjects.find(x=>x.id===editing.id) ?? null : null} years={model?.years ?? []} defaultYearId={model?.chosenYear?.id ?? null} onClose={close}/>}
       {dialog==="chapter" && model?.chosenSubject && <ChapterForm chapter={editing?.kind==="chapter" ? model.chapters.find(x=>x.id===editing.id) ?? null : null} subjectId={model.chosenSubject.id} nextPosition={nextOrder(model.subjectChapters)} onClose={close}/>}
-      {dialog==="topic" && model?.chosenSubject && model.subjectChapters.length>0 && <TopicForm topic={editing?.kind==="topic" ? model.topics.find(x=>x.id===editing.id) ?? null : null} subjectId={model.chosenSubject.id} chapterId={model.subjectChapters[0].id} chapters={model.subjectChapters} nextPosition={nextOrder(model.topics.filter(t=>t.chapterId===model.subjectChapters[0].id))} onClose={close}/>}
+      {dialog==="topic" && model?.chosenSubject && firstChapter && <TopicForm topic={editing?.kind==="topic" ? model.topics.find(x=>x.id===editing.id) ?? null : null} subjectId={model.chosenSubject.id} chapterId={firstChapter.id} chapters={model.subjectChapters} nextPosition={nextOrder(model.topics.filter(t=>t.chapterId===firstChapter.id))} onClose={close}/>}
       {dialog==="import" && model?.chosenSubject && <ImportOutlineDialog subjectId={model.chosenSubject.id} subjectName={model.chosenSubject.name} onClose={close}/>}
     </div>
   );
