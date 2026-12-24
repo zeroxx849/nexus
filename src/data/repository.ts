@@ -16,6 +16,8 @@ import {
   ExaminationInput,
   LearningObjective,
   LearningObjectiveInput,
+  MasteryEvidence,
+  MasteryEvidenceInput,
   PrerequisiteLink,
   PrerequisiteLinkInput,
   Resource,
@@ -164,6 +166,41 @@ export const prerequisitesRepo = {
     return linksBase.create(input);
   },
   remove: (id: string): Promise<void> => getDb().prerequisiteLinks.delete(id),
+};
+
+
+export const masteryEvidenceRepo = {
+  async listForTopic(topicId: string): Promise<MasteryEvidence[]> {
+    return getDb().masteryEvidence.where("topicId").equals(topicId).sortBy("occurredAt");
+  },
+  async list(): Promise<MasteryEvidence[]> {
+    return getDb().masteryEvidence.orderBy("occurredAt").reverse().toArray();
+  },
+  async create(input: MasteryEvidenceInput): Promise<MasteryEvidence> {
+    const db = getDb();
+    const topic = await db.topics.get(input.topicId);
+    if (!topic || topic.archivedAt) {
+      throw new ValidationError("Choose an active topic before recording evidence.", { topicId: "Topic not found or archived." });
+    }
+    if (input.objectiveId) {
+      const objective = await db.learningObjectives.get(input.objectiveId);
+      if (!objective || objective.archivedAt || objective.topicId !== input.topicId) {
+        throw new ValidationError("The learning objective must belong to the selected active topic.", { objectiveId: "Objective does not match this topic." });
+      }
+    }
+    const now = nowIso();
+    const record = parseOrThrow(MasteryEvidence, {
+      ...parseOrThrow(MasteryEvidenceInput, input),
+      id: newId(),
+      createdAt: now,
+      updatedAt: now,
+    });
+    await db.masteryEvidence.add(record);
+    return record;
+  },
+  async remove(id: string): Promise<void> {
+    await getDb().masteryEvidence.delete(id);
+  },
 };
 
 /** Saves a reviewed syllabus outline as chapters and topics in one transaction. */
