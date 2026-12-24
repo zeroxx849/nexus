@@ -23,7 +23,8 @@ describe("Phase 2 local repositories",()=>{
  });
  it("validates linked mistakes and study sessions",async()=>{
   const topic=await makeTopic();
-  const mistake=await mistakesRepo.create({topicId:topic.id,objectiveId:null,title:"Sign error",description:"",cause:"careless_error",correction:"Check signs",status:"open",followUpAt:null});
+  const objective=await objectivesRepo.create({subjectId:topic.subjectId,topicId:topic.id,text:"Explain motion",order:1});
+  const mistake=await mistakesRepo.create({topicId:topic.id,objectiveId:objective.id,title:"Sign error",description:"",cause:"careless_error",correction:"Check signs",status:"open",followUpAt:null});
   const session=await studySessionsRepo.create({topicId:topic.id,plannedFor:"2026-12-24",minutes:30,priority:"normal",status:"planned",notes:""});
   expect((await mistakesRepo.list())[0]?.id).toBe(mistake.id);
   expect((await studySessionsRepo.list())[0]?.id).toBe(session.id);
