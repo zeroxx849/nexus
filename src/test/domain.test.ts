@@ -61,7 +61,11 @@ describe("prerequisite graph", () => {
 
 describe("syllabus outline parser", () => {
   it("classifies chapter and topic lines and groups them", () => {
-    const parsed = parseSyllabusText("Chapter 1: Fundamentals\n1.1 Scalars\n1.2 Vectors\nChapter 2: Motion\n2.1 Speed");
+    const parsed = parseSyllabusText("Chapter 1: Fundamentals
+1.1 Scalars
+1.2 Vectors
+Chapter 2: Motion
+2.1 Speed");
     expect(parsed.map(item => item.kind)).toEqual(["chapter", "topic", "topic", "chapter", "topic"]);
     expect(groupOutline(parsed)).toEqual([
       { title: "Fundamentals", topics: ["Scalars", "Vectors"] },
@@ -71,7 +75,9 @@ describe("syllabus outline parser", () => {
 
   it("handles Nepali chapter keywords and empty input", () => {
     expect(parseSyllabusText("एकाइ १: आधारभूत").length).toBe(1);
-    expect(parseSyllabusText("  \n\n").length).toBe(0);
+    expect(parseSyllabusText("  
+
+").length).toBe(0);
   });
 });
 
@@ -104,7 +110,8 @@ describe("backup validation and restore planning", () => {
     }
   });
 
-\n  it("upgrades Phase 2 schema backups with empty planner, revision and mistake tables", () => {
+
+  it("upgrades Phase 2 schema backups with empty planner, revision and mistake tables", () => {
     const backup = buildBackup(emptyDataSet(), DEFAULT_SETTINGS, new Date("2026-12-24T00:00:00.000Z"));
     const legacy = JSON.parse(JSON.stringify(backup)) as { schemaVersion: number; data: Record<string, unknown> };
     legacy.schemaVersion = 2;
@@ -118,7 +125,8 @@ describe("backup validation and restore planning", () => {
       expect(parsed.backup.invalid).toEqual([]);
     }
   });
-\n  it("rejects damaged JSON and non-Nexus files", () => {
+
+  it("rejects damaged JSON and non-Nexus files", () => {
     expect(parseBackup("{").ok).toBe(false);
     expect(parseBackup(JSON.stringify({ hello: "world" })).ok).toBe(false);
   });
