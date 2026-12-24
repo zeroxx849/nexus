@@ -11,7 +11,7 @@
  */
 import { z } from "zod";
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 const timestamp = z.iso.datetime({ offset: true });
 
@@ -239,6 +239,41 @@ const masteryEvidenceFields = z.object({
 export const MasteryEvidenceInput = masteryEvidenceFields;
 export const MasteryEvidence = masteryEvidenceFields.extend(base);
 
+
+ 
+// ---------- Phase 2: revision, mistakes and study planning ----------
+export const REVISION_OUTCOMES = ["again", "hard", "good", "easy"] as const;
+export const RevisionTask = z.object({
+  id: z.uuid(), topicId: idRef, objectiveId: idRef.nullable(),
+  dueAt: timestamp, intervalDays: z.number().int().min(0).max(3650),
+  status: z.enum(["due", "completed", "snoozed"]),
+  outcome: z.enum(REVISION_OUTCOMES).nullable(), lastReviewedAt: timestamp.nullable(),
+  notes: text(5000), createdAt: timestamp, updatedAt: timestamp,
+});
+export const RevisionTaskInput = RevisionTask.omit({id:true,createdAt:true,updatedAt:true});
+export type RevisionTask = z.infer<typeof RevisionTask>;
+export type RevisionTaskInput = z.infer<typeof RevisionTaskInput>;
+
+export const MISTAKE_CAUSES = ["concept_gap","recall_gap","careless_error","misread_question","method_error","time_pressure","other"] as const;
+export const MistakeRecord = z.object({
+  id:z.uuid(), topicId:idRef, objectiveId:idRef.nullable(), title:name("Mistake",300),
+  description:text(5000), cause:z.enum(MISTAKE_CAUSES), correction:text(5000),
+  status:z.enum(["open","resolved"]), followUpAt:timestamp.nullable(),
+  createdAt:timestamp, updatedAt:timestamp,
+});
+export const MistakeRecordInput = MistakeRecord.omit({id:true,createdAt:true,updatedAt:true});
+export type MistakeRecord = z.infer<typeof MistakeRecord>;
+export type MistakeRecordInput = z.infer<typeof MistakeRecordInput>;
+
+export const StudySession = z.object({
+  id:z.uuid(), topicId:idRef, plannedFor:isoDate, minutes:z.number().int().min(5).max(600),
+  priority:z.enum(["low","normal","high"]), status:z.enum(["planned","completed","skipped"]),
+  notes:text(2000), createdAt:timestamp, updatedAt:timestamp,
+});
+export const StudySessionInput = StudySession.omit({id:true,createdAt:true,updatedAt:true});
+export type StudySession = z.infer<typeof StudySession>;
+export type StudySessionInput = z.infer<typeof StudySessionInput>;
+
 // ---------- Settings ----------
 export const DATE_FORMATS = ["d MMM yyyy", "yyyy-MM-dd", "dd/MM/yyyy"] as const;
 export const THEMES = ["system", "light", "dark"] as const;
@@ -294,6 +329,9 @@ export const TABLE_NAMES = [
   "examinations",
   "assessmentComponents",
   "masteryEvidence",
+  "revisionTasks",
+  "mistakes",
+  "studySessions",
 ] as const;
 export type TableName = (typeof TABLE_NAMES)[number];
 
@@ -309,6 +347,9 @@ export interface TableRecords {
   examinations: Examination;
   assessmentComponents: AssessmentComponent;
   masteryEvidence: MasteryEvidence;
+  revisionTasks: RevisionTask;
+  mistakes: MistakeRecord;
+  studySessions: StudySession;
 }
 export type DataSet = { [K in TableName]: TableRecords[K][] };
 
@@ -324,6 +365,9 @@ export const RECORD_SCHEMAS: { [K in TableName]: z.ZodType<TableRecords[K]> } = 
   examinations: Examination,
   assessmentComponents: AssessmentComponent,
   masteryEvidence: MasteryEvidence,
+  revisionTasks: RevisionTask,
+  mistakes: MistakeRecord,
+  studySessions: StudySession,
 };
 
 export const TABLE_LABELS: Record<TableName, string> = {
@@ -338,6 +382,9 @@ export const TABLE_LABELS: Record<TableName, string> = {
   examinations: "Examinations",
   assessmentComponents: "Assessment components",
   masteryEvidence: "Mastery evidence",
+  revisionTasks: "Revision tasks",
+  mistakes: "Mistake journal",
+  studySessions: "Study sessions",
 };
 
 export function emptyDataSet(): DataSet {
@@ -353,6 +400,7 @@ export function emptyDataSet(): DataSet {
     examinations: [],
     assessmentComponents: [],
     masteryEvidence: [],
+    revisionTasks: [], mistakes: [], studySessions: [],
   };
 }
 
@@ -391,4 +439,7 @@ export const REFERENCES: { [K in TableName]: { field: string; table: TableName; 
     { field: "topicId", table: "topics" },
     { field: "objectiveId", table: "learningObjectives" },
   ],
+  revisionTasks: [{field:"topicId",table:"topics"},{field:"objectiveId",table:"learningObjectives"}],
+  mistakes: [{field:"topicId",table:"topics"},{field:"objectiveId",table:"learningObjectives"}],
+  studySessions: [{field:"topicId",table:"topics"}],
 };
