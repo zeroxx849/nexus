@@ -61,11 +61,7 @@ describe("prerequisite graph", () => {
 
 describe("syllabus outline parser", () => {
   it("classifies chapter and topic lines and groups them", () => {
-    const parsed = parseSyllabusText("Chapter 1: Fundamentals
-1.1 Scalars
-1.2 Vectors
-Chapter 2: Motion
-2.1 Speed");
+    const parsed = parseSyllabusText("Chapter 1: Fundamentals\n1.1 Scalars\n1.2 Vectors\nChapter 2: Motion\n2.1 Speed");
     expect(parsed.map(item => item.kind)).toEqual(["chapter", "topic", "topic", "chapter", "topic"]);
     expect(groupOutline(parsed)).toEqual([
       { title: "Fundamentals", topics: ["Scalars", "Vectors"] },
@@ -75,9 +71,7 @@ Chapter 2: Motion
 
   it("handles Nepali chapter keywords and empty input", () => {
     expect(parseSyllabusText("एकाइ १: आधारभूत").length).toBe(1);
-    expect(parseSyllabusText("  
-
-").length).toBe(0);
+    expect(parseSyllabusText("  \n\n").length).toBe(0);
   });
 });
 
