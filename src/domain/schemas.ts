@@ -339,6 +339,7 @@ export const TABLE_NAMES = [
   "assessmentComponents",
   "masteryEvidence",
   "revisionTasks",
+  "revisionReviews",
   "mistakes",
   "studySessions",
 ] as const;
@@ -357,6 +358,7 @@ export interface TableRecords {
   assessmentComponents: AssessmentComponent;
   masteryEvidence: MasteryEvidence;
   revisionTasks: RevisionTask;
+  revisionReviews: RevisionReview;
   mistakes: MistakeRecord;
   studySessions: StudySession;
 }
@@ -375,6 +377,7 @@ export const RECORD_SCHEMAS: { [K in TableName]: z.ZodType<TableRecords[K]> } = 
   assessmentComponents: AssessmentComponent,
   masteryEvidence: MasteryEvidence,
   revisionTasks: RevisionTask,
+  revisionReviews: RevisionReview,
   mistakes: MistakeRecord,
   studySessions: StudySession,
 };
@@ -392,6 +395,7 @@ export const TABLE_LABELS: Record<TableName, string> = {
   assessmentComponents: "Assessment components",
   masteryEvidence: "Mastery evidence",
   revisionTasks: "Revision tasks",
+  revisionReviews: "Revision history",
   mistakes: "Mistake journal",
   studySessions: "Study sessions",
 };
@@ -448,7 +452,8 @@ export const REFERENCES: { [K in TableName]: { field: string; table: TableName; 
     { field: "topicId", table: "topics" },
     { field: "objectiveId", table: "learningObjectives" },
   ],
-  revisionTasks: [{field:"topicId",table:"topics"},{field:"objectiveId",table:"learningObjectives"}],\n  revisionReviews: [{field:"revisionTaskId",table:"revisionTasks"},{field:"topicId",table:"topics"}],
+  revisionTasks: [{field:"topicId",table:"topics"},{field:"objectiveId",table:"learningObjectives"}],
+  revisionReviews: [{field:"revisionTaskId",table:"revisionTasks"},{field:"topicId",table:"topics"}],\n  revisionReviews: [{field:"revisionTaskId",table:"revisionTasks"},{field:"topicId",table:"topics"}],
   mistakes: [{field:"topicId",table:"topics"},{field:"objectiveId",table:"learningObjectives"}],
   studySessions: [{field:"topicId",table:"topics"}],
 };
