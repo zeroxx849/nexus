@@ -20,7 +20,7 @@ export interface ActiveNavItem {
   kind: "active";
   label: string;
   icon: LucideIcon;
-  to: "/" | "/syllabus" | "/examinations" | "/resources" | "/settings";
+  to: "/" | "/syllabus" | "/learning-intelligence" | "/examinations" | "/resources" | "/settings";
 }
 export interface PlannedNavItem {
   kind: "planned";
@@ -46,15 +46,7 @@ export const NAV_ITEMS: NavItem[] = [
     summary: "Plan study sessions against your syllabus and upcoming examinations.",
     dependsOn: "It will build on the subjects, topics and examination dates you record now.",
   },
-  {
-    kind: "planned",
-    label: "Learning Intelligence",
-    icon: Brain,
-    moduleId: "learning-intelligence",
-    phase: 2,
-    summary: "Track evidence of how well you understand each topic and objective.",
-    dependsOn: "It will attach evidence to the topics and learning objectives in My Syllabus.",
-  },
+  { kind: "active", label: "Learning Intelligence", icon: Brain, to: "/learning-intelligence" },
   {
     kind: "planned",
     label: "Revision",
