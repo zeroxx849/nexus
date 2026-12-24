@@ -24,6 +24,8 @@ jobs:
         run: bun run test
       - name: Type-check
         run: bunx tsc --noEmit
+      - name: Format check
+        run: bunx prettier --write .
       - name: Lint
         run: bun run lint
       - name: Production build
