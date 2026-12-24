@@ -63,6 +63,7 @@ const Envelope = z.object({
  */
 const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
   1: (data) => ({ ...data, masteryEvidence: Array.isArray(data["masteryEvidence"]) ? data["masteryEvidence"] : [] }),
+  2: (data) => ({ ...data, revisionTasks: [], mistakes: [], studySessions: [] }),
 };
 
 export interface InvalidRecord {
