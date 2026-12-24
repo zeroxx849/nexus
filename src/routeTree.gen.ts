@@ -15,6 +15,7 @@ import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SyllabusRouteImport } from './routes/syllabus'
 import { Route as LearningIntelligenceRouteImport } from './routes/learning-intelligence'
+import { Route as StudySystemRouteImport } from './routes/study-system'
 import { Route as PlannedModuleIdRouteImport } from './routes/planned.$moduleId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -47,7 +48,7 @@ const LearningIntelligenceRoute = LearningIntelligenceRouteImport.update({
   path: '/learning-intelligence',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PlannedModuleIdRoute = PlannedModuleIdRouteImport.update({
+const StudySystemRoute = StudySystemRouteImport.update({\n  id: '/study-system',\n  path: '/study-system',\n  getParentRoute: () => rootRouteImport,\n} as any)\nconst PlannedModuleIdRoute = PlannedModuleIdRouteImport.update({
   id: '/planned/$moduleId',
   path: '/planned/$moduleId',
   getParentRoute: () => rootRouteImport,
@@ -165,7 +166,7 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LearningIntelligenceRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/planned/$moduleId': {
+    '/study-system': {\n      id: '/study-system'\n      path: '/study-system'\n      fullPath: '/study-system'\n      preLoaderRoute: typeof StudySystemRouteImport\n      parentRoute: typeof rootRouteImport\n    }\n    '/planned/$moduleId': {
       id: '/planned/$moduleId'
       path: '/planned/$moduleId'
       fullPath: '/planned/$moduleId'
@@ -176,7 +177,7 @@ declare module '@tanstack/react-router' {
 }
 
 const rootRouteChildren: RootRouteChildren = {
-  LearningIntelligenceRoute: LearningIntelligenceRoute,
+  LearningIntelligenceRoute: LearningIntelligenceRoute,\n  StudySystemRoute: StudySystemRoute,
   IndexRoute: IndexRoute,
   ExaminationsRoute: ExaminationsRoute,
   ResourcesRoute: ResourcesRoute,
