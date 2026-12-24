@@ -197,6 +197,13 @@ export const masteryEvidenceRepo = {
       updatedAt: now,
     });
     await db.masteryEvidence.add(record);
+    const due = new Date(new Date(record.occurredAt).getTime() + 86400000).toISOString();
+    const revision = parseOrThrow(RevisionTask, {
+      id:newId(), topicId:record.topicId, objectiveId:record.objectiveId, dueAt:due,
+      intervalDays:1, status:"due", outcome:null, lastReviewedAt:null, notes:"Created from new learning evidence.",
+      createdAt:now, updatedAt:now,
+    });
+    await db.revisionTasks.add(revision);
     return record;
   },
   async remove(id: string): Promise<void> {
@@ -312,3 +319,4 @@ export const studySessionsRepo = {
  async create(input:StudySessionInput){await validateTopicObjective(input.topicId,null);return createValidatedRepo("studySessions",StudySession,StudySessionInput).create(input);},
  async update(id:string,input:StudySessionInput){await validateTopicObjective(input.topicId,null);return createValidatedRepo("studySessions",StudySession,StudySessionInput).update(id,input);},
 };
+
