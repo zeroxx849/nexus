@@ -32,7 +32,7 @@ function ResourcesPage() {
   </div>;
 }
 
-function ResourceForm({resource,subjects,onClose}:{resource:any;subjects:{id:string;name:string}[];onClose:()=>void}) {
+function ResourceForm({resource,subjects,onClose}:{resource:Resource|null;subjects:Subject[];onClose:()=>void}) {
   const fields:Field[]=[
     {name:"title",label:"Title",type:"text",required:true},
     {name:"kind",label:"Type",type:"select",required:true,options:RESOURCE_KINDS.map(k=>({value:k,label:RESOURCE_KIND_LABELS[k]}))},
