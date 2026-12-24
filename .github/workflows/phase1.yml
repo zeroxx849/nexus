@@ -2,7 +2,7 @@ name: Nexus Phase 1 checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, nexus-phase2]
   pull_request:
     branches: [main]
   workflow_dispatch:
