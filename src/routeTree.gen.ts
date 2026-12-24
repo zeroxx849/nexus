@@ -71,6 +71,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/learning-intelligence': typeof LearningIntelligenceRoute
+  '/study-system': typeof StudySystemRoute
   '/': typeof IndexRoute
   '/examinations': typeof ExaminationsRoute
   '/resources': typeof ResourcesRoute
@@ -102,6 +103,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/learning-intelligence'
+    | '/study-system'
     | '/'
     | '/examinations'
     | '/resources'
