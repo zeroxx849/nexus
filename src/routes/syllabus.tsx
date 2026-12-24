@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import { PageHeader, Section, EmptyState, DataState } from "@/components/app/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { ChapterForm, LevelForm, SubjectForm, TopicForm, YearForm } from "@/features/syllabus/forms";
 import { ImportOutlineDialog } from "@/features/syllabus/import-outline";
