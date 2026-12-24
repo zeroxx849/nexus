@@ -31,6 +31,7 @@ describe("Phase 2 local repositories",()=>{
  it("automatically queues a first revision when mastery evidence is recorded",async()=>{
   const topic=await makeTopic();
   await masteryEvidenceRepo.create({topicId:topic.id,objectiveId:null,dimension:"understanding",level:2,evidenceType:"self_explanation",occurredAt:"2026-12-24T10:00:00.000Z",notes:""});
+  await masteryEvidenceRepo.create({topicId:topic.id,objectiveId:null,dimension:"recall",level:3,evidenceType:"closed_book_recall",occurredAt:"2026-12-24T11:00:00.000Z",notes:""});
   const tasks=await revisionRepo.list();
   expect(tasks).toHaveLength(1);
   expect(tasks[0]?.topicId).toBe(topic.id);
