@@ -1,6 +1,6 @@
 # Nexus Roadmap
 
-**Current phase: Phase 1 — Foundation.** Phase 2 must not begin until the remaining Phase 1 acceptance checks are completed.
+**Current development target: Phase 2 — Academic Intelligence.** Phase 1 implementation and automated checks are complete; its browser-level acceptance checks remain open and must be completed before Phase 1 is formally accepted. Phase 2 development is proceeding on the separate `nexus-phase2` branch at the user's direction. This does not waive the Phase 1 acceptance gate.
 
 ## Phase 1 — Foundation
 
@@ -33,7 +33,18 @@
 **Phase 1 is not accepted until every final acceptance check above passes.** No deployment is required for acceptance.
 
 ## Phase 2 — Academic Intelligence
-Mastery tracking across exposure, understanding, recall and application; dynamic planning; weakness radar; spaced revision; mistake journal and progress tracking.
+**Status: In development.**
+
+- [ ] Evidence-based mastery tracking across exposure, understanding, recall and application
+- [ ] Topic/objective-level progress history with transparent evidence and confidence
+- [ ] Weakness radar with explainable signals and prerequisite awareness
+- [ ] Adaptive study planner with priorities, exam proximity and available-time constraints
+- [ ] Spaced revision queue with editable scheduling and completion history
+- [ ] Mistake journal linked to subjects, topics and learning objectives
+- [ ] Progress views based on real recorded evidence, not fabricated percentages
+- [ ] Unit, repository and workflow tests; migration and backup compatibility checks
+
+See [Phase 2 implementation plan](./docs/phase2-implementation-plan.md).
 
 ## Phase 3 — Advanced Learning
 Retrieval practice; past-paper intelligence; exam analysis; academic forecasting; focus tracking; academic history and daily briefing.
