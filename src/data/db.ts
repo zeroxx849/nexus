@@ -31,6 +31,9 @@ export class NexusDatabase extends Dexie {
   examinations!: Table<TableRecords["examinations"], string>;
   assessmentComponents!: Table<TableRecords["assessmentComponents"], string>;
   masteryEvidence!: Table<TableRecords["masteryEvidence"], string>;
+  revisionTasks!: Table<TableRecords["revisionTasks"], string>;
+  mistakes!: Table<TableRecords["mistakes"], string>;
+  studySessions!: Table<TableRecords["studySessions"], string>;
   meta!: Table<MetaRow, string>;
 
   constructor(name: string = DB_NAME) {
@@ -62,6 +65,20 @@ export class NexusDatabase extends Dexie {
       masteryEvidence: "id, topicId, objectiveId, dimension, occurredAt",
       meta: "key",
     }).upgrade((tx) => tx.table("meta").put({ key: "schemaVersion", value: SCHEMA_VERSION }));
+    this.version(3).stores({
+      academicLevels: "id", academicYears: "id, levelId", subjects: "id, academicYearId",
+      chapters: "id, subjectId", topics: "id, subjectId, chapterId",
+      learningObjectives: "id, subjectId, topicId", prerequisiteLinks: "id, topicId, requiresTopicId",
+      resources: "id, subjectId, chapterId, topicId", examinations: "id, academicYearId, startDate, *subjectIds",
+      assessmentComponents: "id, examinationId, subjectId",
+      masteryEvidence: "id, topicId, objectiveId, dimension, occurredAt",
+      revisionTasks: "id, topicId, objectiveId, dueAt, status",
+      mistakes: "id, topicId, objectiveId, status, cause, followUpAt",
+      studySessions: "id, topicId, plannedFor, status, priority",
+      meta: "key",
+    }).upgrade(async (tx) => {
+      await tx.table("meta").put({ key: "schemaVersion", value: SCHEMA_VERSION });
+    });
     this.on("populate", (tx) => {
       const now = new Date().toISOString();
       void tx.table("meta").bulkAdd([
