@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Brain, CheckCircle2, Clock3, Plus, Sparkles } from "lucide-react";
+import { Brain, Clock3, Plus, Sparkles } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { DataState, EmptyState, PageHeader, Section } from "@/components/app/page";
 import { Button } from "@/components/ui/button";
