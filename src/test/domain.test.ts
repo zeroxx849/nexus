@@ -92,8 +92,9 @@ describe("backup validation and restore planning", () => {
 
   it("upgrades Phase 1 schema backups with an empty mastery evidence table", () => {
     const backup = buildBackup(emptyDataSet(), DEFAULT_SETTINGS, new Date("2026-12-24T00:00:00.000Z"));
-    const legacy = { ...backup, schemaVersion: 1, data: { ...backup.data } } as Record<string, unknown>;
-    delete (legacy.data as Record<string, unknown>).masteryEvidence;
+    const legacy = JSON.parse(JSON.stringify(backup)) as { schemaVersion: number; data: Record<string, unknown> };
+    legacy.schemaVersion = 1;
+    delete legacy.data["masteryEvidence"];
     const parsed = parseBackup(JSON.stringify(legacy));
     expect(parsed.ok).toBe(true);
     if (parsed.ok) {
