@@ -1,5 +1,5 @@
 /**
- * Domain models for Nexus (schema version 1).
+ * Domain models for Nexus (schema version 2).
  *
  * Conventions:
  * - `id` is a stable UUID generated on the device.
@@ -11,7 +11,7 @@
  */
 import { z } from "zod";
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 const timestamp = z.iso.datetime({ offset: true });
 
@@ -213,6 +213,31 @@ export const AssessmentComponent = componentFields
   .extend(base)
   .refine(passWithinMax, passWithinMaxMsg);
 
+
+// ---------- Mastery evidence ----------
+// Each event is a dated observation, not a permanent judgement about the student.
+export const MASTERY_DIMENSIONS = ["exposure", "understanding", "recall", "application"] as const;
+export const MASTERY_DIMENSION_LABELS: Record<(typeof MASTERY_DIMENSIONS)[number], string> = {
+  exposure: "Exposure",
+  understanding: "Understanding",
+  recall: "Recall",
+  application: "Application",
+};
+export const MASTERY_EVIDENCE_TYPES = [
+  "lesson", "reading", "self_explanation", "closed_book_recall", "practice_question", "exam_question", "teaching", "other",
+] as const;
+const masteryEvidenceFields = z.object({
+  topicId: idRef,
+  objectiveId: idRef.nullable(),
+  dimension: z.enum(MASTERY_DIMENSIONS),
+  level: z.number().int().min(0).max(4),
+  evidenceType: z.enum(MASTERY_EVIDENCE_TYPES),
+  occurredAt: timestamp,
+  notes: text(5000),
+});
+export const MasteryEvidenceInput = masteryEvidenceFields;
+export const MasteryEvidence = masteryEvidenceFields.extend(base);
+
 // ---------- Settings ----------
 export const DATE_FORMATS = ["d MMM yyyy", "yyyy-MM-dd", "dd/MM/yyyy"] as const;
 export const THEMES = ["system", "light", "dark"] as const;
@@ -252,6 +277,8 @@ export type ExaminationInput = z.infer<typeof ExaminationInput>;
 export type AssessmentComponent = z.infer<typeof AssessmentComponent>;
 export type AssessmentComponentInput = z.infer<typeof AssessmentComponentInput>;
 export type Settings = z.infer<typeof Settings>;
+export type MasteryEvidence = z.infer<typeof MasteryEvidence>;
+export type MasteryEvidenceInput = z.infer<typeof MasteryEvidenceInput>;
 
 /** Every academic-data table, in dependency order (parents first). */
 export const TABLE_NAMES = [
@@ -265,6 +292,7 @@ export const TABLE_NAMES = [
   "resources",
   "examinations",
   "assessmentComponents",
+  "masteryEvidence",
 ] as const;
 export type TableName = (typeof TABLE_NAMES)[number];
 
@@ -279,6 +307,7 @@ export interface TableRecords {
   resources: Resource;
   examinations: Examination;
   assessmentComponents: AssessmentComponent;
+  masteryEvidence: MasteryEvidence;
 }
 export type DataSet = { [K in TableName]: TableRecords[K][] };
 
@@ -293,6 +322,7 @@ export const RECORD_SCHEMAS: { [K in TableName]: z.ZodType<TableRecords[K]> } = 
   resources: Resource,
   examinations: Examination,
   assessmentComponents: AssessmentComponent,
+  masteryEvidence: MasteryEvidence,
 };
 
 export const TABLE_LABELS: Record<TableName, string> = {
@@ -306,6 +336,7 @@ export const TABLE_LABELS: Record<TableName, string> = {
   resources: "Resources",
   examinations: "Examinations",
   assessmentComponents: "Assessment components",
+  masteryEvidence: "Mastery evidence",
 };
 
 export function emptyDataSet(): DataSet {
@@ -320,6 +351,7 @@ export function emptyDataSet(): DataSet {
     resources: [],
     examinations: [],
     assessmentComponents: [],
+    masteryEvidence: [],
   };
 }
 
@@ -353,5 +385,9 @@ export const REFERENCES: { [K in TableName]: { field: string; table: TableName; 
   assessmentComponents: [
     { field: "examinationId", table: "examinations" },
     { field: "subjectId", table: "subjects" },
+  ],
+  masteryEvidence: [
+    { field: "topicId", table: "topics" },
+    { field: "objectiveId", table: "learningObjectives" },
   ],
 };
