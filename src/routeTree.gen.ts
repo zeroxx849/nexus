@@ -81,6 +81,7 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   '/learning-intelligence': typeof LearningIntelligenceRoute
+  '/study-system': typeof StudySystemRoute
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/examinations': typeof ExaminationsRoute
@@ -112,6 +113,7 @@ export interface FileRouteTypes {
     | '/planned/$moduleId'
   id:
     | '/learning-intelligence'
+    | '/study-system'
     | '__root__'
     | '/'
     | '/examinations'
