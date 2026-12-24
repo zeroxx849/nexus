@@ -8,7 +8,7 @@ import { DataState, EmptyState, PageHeader, Section } from "@/components/app/pag
 import { Button } from "@/components/ui/button";
 import { resourcesRepo, subjectsRepo } from "@/data/repository";
 import { useLive } from "@/data/use-live";
-import { RESOURCE_KINDS, RESOURCE_KIND_LABELS } from "@/domain/schemas";
+import { RESOURCE_KINDS, RESOURCE_KIND_LABELS, type Resource, type Subject } from "@/domain/schemas";
 
 export const Route = createFileRoute("/resources")({
   head: () => ({ meta: [{ title: "Resources · Nexus" }, { name: "description", content: "Organise your books, notes, videos and study links." }] }),
