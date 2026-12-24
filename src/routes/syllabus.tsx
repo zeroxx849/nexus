@@ -1,20 +1,98 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { UnfinishedScreen } from "@/features/shell/unfinished";
+import { Archive, BookOpen, FileText, FolderPlus, Plus, Upload } from "lucide-react";
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import { PageHeader, Section, EmptyState, DataState } from "@/components/app/page";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { ChapterForm, LevelForm, SubjectForm, TopicForm, YearForm } from "@/features/syllabus/forms";
+import { ImportOutlineDialog } from "@/features/syllabus/import-outline";
+import { useLive } from "@/data/use-live";
+import { chaptersRepo, levelsRepo, nextOrder, subjectsRepo, topicsRepo, yearsRepo } from "@/data/repository";
 
 export const Route = createFileRoute("/syllabus")({
-  head: () => ({
-    meta: [
-      { title: "My Syllabus · Nexus" },
-      { name: "description", content: "My Syllabus in Nexus, a local-first academic workspace." },
-      { property: "og:title", content: "My Syllabus · Nexus" },
-      { property: "og:description", content: "My Syllabus in Nexus, a local-first academic workspace." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
-  component: Page,
+  head: () => ({ meta: [{ title: "My Syllabus · Nexus" }, { name: "description", content: "Organise your academic years, subjects, chapters and topics." }] }),
+  component: SyllabusPage,
 });
 
-function Page() {
-  return <UnfinishedScreen title="My Syllabus" detail="The forms and storage for years, subjects, chapters and topics exist, but this page does not show them yet." />;
+function SyllabusPage() {
+  const data = useLive(async () => {
+    const [levels, years, subjects, chapters, topics] = await Promise.all([
+      levelsRepo.list(), yearsRepo.list(), subjectsRepo.list(), chaptersRepo.list(), topicsRepo.list(),
+    ]);
+    return { levels, years, subjects, chapters, topics };
+  }, []);
+  const [yearId, setYearId] = useState("");
+  const [subjectId, setSubjectId] = useState("");
+  const [dialog, setDialog] = useState<"level" | "year" | "subject" | "chapter" | "topic" | "import" | null>(null);
+  const [editing, setEditing] = useState<{ kind: "level" | "year" | "subject" | "chapter" | "topic"; id: string } | null>(null);
+
+  const model = useMemo(() => {
+    if (!data.data) return null;
+    const active = <T extends { archivedAt: string | null }>(items: T[]) => items.filter((item) => item.archivedAt === null);
+    const levels = active(data.data.levels);
+    const years = active(data.data.years);
+    const subjects = active(data.data.subjects);
+    const chapters = active(data.data.chapters).sort((a,b) => a.order-b.order);
+    const topics = active(data.data.topics).sort((a,b) => a.order-b.order);
+    const chosenYear = years.find((y) => y.id === yearId) ?? years[0] ?? null;
+    const yearSubjects = subjects.filter((s) => s.academicYearId === chosenYear?.id);
+    const chosenSubject = yearSubjects.find((s) => s.id === subjectId) ?? yearSubjects[0] ?? null;
+    const subjectChapters = chapters.filter((c) => c.subjectId === chosenSubject?.id);
+    return { levels, years, subjects, chapters, topics, chosenYear, yearSubjects, chosenSubject, subjectChapters };
+  }, [data.data, yearId, subjectId]);
+
+  const archive = async (kind: "level" | "year" | "subject" | "chapter" | "topic", id: string) => {
+    const repos = { level: levelsRepo, year: yearsRepo, subject: subjectsRepo, chapter: chaptersRepo, topic: topicsRepo };
+    try { await repos[kind].setArchived(id, true); toast.success("Moved to archived records."); }
+    catch (error) { toast.error(error instanceof Error ? error.message : "Could not archive this record."); }
+  };
+
+  const close = () => { setDialog(null); setEditing(null); };
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="My Syllabus" eyebrow="ACADEMIC BRAIN" description="Build a structured map of your academic years, subjects, chapters and topics." actions={<Button onClick={() => setDialog("level")}><Plus className="size-4" /> Add level</Button>} />
+      <DataState loading={data.loading} error={data.error} />
+      {model && (
+        <>
+          <div className="grid gap-3 md:grid-cols-2">
+            <Section title="Academic levels" description="Your stages of study." actions={<Button size="sm" variant="outline" onClick={() => setDialog("level")}><Plus className="size-4" /> Add</Button>}>
+              {model.levels.length ? <div className="space-y-2">{model.levels.map((level) => <div key={level.id} className="flex items-center justify-between gap-2 rounded-md border p-3"><div><p className="text-sm font-medium">{level.name}</p>{level.description && <p className="text-xs text-muted-foreground">{level.description}</p>}</div><Button size="sm" variant="ghost" onClick={() => void archive("level", level.id)} aria-label={`Archive ${level.name}`}><Archive className="size-4" /></Button></div>)}</div> : <p className="text-sm text-muted-foreground">No academic levels yet.</p>}
+            </Section>
+            <Section title="Academic years" description="Use the BS year in the name if that is how your school labels it." actions={<Button size="sm" variant="outline" onClick={() => setDialog("year")}><Plus className="size-4" /> Add</Button>}>
+              {model.years.length ? <div className="space-y-2">{model.years.map((year) => <button key={year.id} type="button" onClick={() => {setYearId(year.id);setSubjectId("");}} className={`flex w-full items-center justify-between rounded-md border p-3 text-left ${model.chosenYear?.id===year.id ? "border-primary bg-primary/5" : "hover:bg-muted/50"}`}><span className="text-sm font-medium">{year.name}</span><span className="text-xs text-muted-foreground">{model.levels.find(l=>l.id===year.levelId)?.name ?? "No level"}</span></button>)}</div> : <p className="text-sm text-muted-foreground">Add an academic year to begin organising subjects.</p>}
+            </Section>
+          </div>
+
+          {model.chosenYear ? (
+            <Section title={`Subjects · ${model.chosenYear.name}`} description="Select a subject to manage its chapters and topics." actions={<Button size="sm" onClick={() => setDialog("subject")}><Plus className="size-4" /> Add subject</Button>}>
+              {model.yearSubjects.length ? <div className="flex flex-wrap gap-2">{model.yearSubjects.map((subject) => <Button key={subject.id} size="sm" variant={model.chosenSubject?.id===subject.id ? "default" : "outline"} onClick={() => setSubjectId(subject.id)}>{subject.name}</Button>)}</div> : <EmptyState icon={BookOpen} title="No subjects in this year" description="Add a subject to start building its syllabus." action={<Button onClick={() => setDialog("subject")}><Plus className="size-4" /> Add subject</Button>} />}
+            </Section>
+          ) : (
+            <EmptyState icon={BookOpen} title="Start with an academic year" description="Create an academic year before adding subjects." action={<Button onClick={() => setDialog("year")}><Plus className="size-4" /> Add academic year</Button>} />
+          )}
+
+          {model.chosenSubject && (
+            <Section title={model.chosenSubject.name} description={model.chosenSubject.code || "Subject syllabus"} actions={<><Button size="sm" variant="outline" onClick={() => setDialog("import")}><Upload className="size-4" /> Import outline</Button><Button size="sm" onClick={() => setDialog("chapter")}><Plus className="size-4" /> Add chapter</Button></>}>
+              {model.subjectChapters.length ? <div className="space-y-3">{model.subjectChapters.map((chapter) => {
+                const chapterTopics=model.topics.filter(t=>t.chapterId===chapter.id);
+                return <Card key={chapter.id}><CardContent className="p-4"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-semibold">{chapter.order}. {chapter.title}</p>{chapter.description && <p className="mt-1 text-sm text-muted-foreground">{chapter.description}</p>}</div><div className="flex shrink-0 gap-1"><Button size="sm" variant="ghost" onClick={() => {setEditing({kind:"chapter",id:chapter.id});setDialog("chapter");}}>Edit</Button><Button size="icon-sm" variant="ghost" onClick={() => void archive("chapter",chapter.id)} aria-label={`Archive ${chapter.title}`}><Archive className="size-4" /></Button></div></div>
+                  <div className="mt-3 space-y-2">{chapterTopics.map(topic=><div key={topic.id} className="flex items-start justify-between gap-2 rounded-md bg-muted/40 px-3 py-2"><div className="flex min-w-0 items-start gap-2"><FileText className="mt-0.5 size-4 shrink-0 text-muted-foreground"/><div><p className="text-sm">{topic.order}. {topic.title}</p>{topic.notes && <p className="mt-1 whitespace-pre-wrap text-xs text-muted-foreground">{topic.notes}</p>}</div></div><div className="flex shrink-0"><Button size="sm" variant="ghost" onClick={()=>{setEditing({kind:"topic",id:topic.id});setDialog("topic");}}>Edit</Button><Button size="icon-sm" variant="ghost" onClick={()=>void archive("topic",topic.id)} aria-label={`Archive ${topic.title}`}><Archive className="size-4"/></Button></div></div>)}</div>
+                  <Button size="sm" variant="outline" className="mt-3" onClick={()=>setDialog("topic")}><Plus className="size-4"/> Add topic</Button>
+                </CardContent></Card>;
+              })}</div> : <EmptyState icon={FolderPlus} title="No chapters yet" description="Add a chapter or import a text outline. You can review every imported line before it is saved." action={<><Button onClick={()=>setDialog("chapter")}><Plus className="size-4"/> Add chapter</Button><Button variant="outline" onClick={()=>setDialog("import")}><Upload className="size-4"/> Import outline</Button></>}/>}
+            </Section>
+          )}
+        </>
+      )}
+
+      {dialog==="level" && <LevelForm level={editing?.kind==="level" ? model?.levels.find(x=>x.id===editing.id) ?? null : null} onClose={close}/>}
+      {dialog==="year" && <YearForm year={editing?.kind==="year" ? model?.years.find(x=>x.id===editing.id) ?? null : null} levels={model?.levels ?? []} onClose={close}/>}
+      {dialog==="subject" && <SubjectForm subject={editing?.kind==="subject" ? model?.subjects.find(x=>x.id===editing.id) ?? null : null} years={model?.years ?? []} defaultYearId={model?.chosenYear?.id ?? null} onClose={close}/>}
+      {dialog==="chapter" && model?.chosenSubject && <ChapterForm chapter={editing?.kind==="chapter" ? model.chapters.find(x=>x.id===editing.id) ?? null : null} subjectId={model.chosenSubject.id} nextPosition={nextOrder(model.subjectChapters)} onClose={close}/>}
+      {dialog==="topic" && model?.chosenSubject && model.subjectChapters.length>0 && <TopicForm topic={editing?.kind==="topic" ? model.topics.find(x=>x.id===editing.id) ?? null : null} subjectId={model.chosenSubject.id} chapterId={model.subjectChapters[0].id} chapters={model.subjectChapters} nextPosition={nextOrder(model.topics.filter(t=>t.chapterId===model.subjectChapters[0].id))} onClose={close}/>}
+      {dialog==="import" && model?.chosenSubject && <ImportOutlineDialog subjectId={model.chosenSubject.id} subjectName={model.chosenSubject.name} onClose={close}/>}
+    </div>
+  );
 }
