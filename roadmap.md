@@ -33,16 +33,16 @@
 **Phase 1 is not accepted until every final acceptance check above passes.** No deployment is required for acceptance.
 
 ## Phase 2 — Academic Intelligence
-**Status: In development.**
+**Status: Implementation in progress; automated and browser acceptance still pending.**
 
 - [x] Mastery evidence foundation: record dated evidence across exposure, understanding, recall and application
-- [ ] Objective-level rollups and richer progress history (topic-level evidence overview is implemented)
-- [ ] Weakness radar with explainable signals and prerequisite awareness
-- [ ] Adaptive study planner with priorities, exam proximity and available-time constraints
-- [ ] Spaced revision queue with editable scheduling and completion history
-- [ ] Mistake journal linked to subjects, topics and learning objectives
-- [ ] Progress views based on real recorded evidence, not fabricated percentages
-- [ ] Unit, repository and workflow tests; migration and backup compatibility checks
+- [x] Objective-level rollups and topic-level evidence history
+- [x] Weakness radar with explainable signals, evidence confidence and prerequisite awareness
+- [x] Adaptive daily planner with priorities, exam proximity, persistent capacity and manual session overrides
+- [x] Spaced revision queue with outcome-based interval adjustment and manual scheduling
+- [x] Mistake journal linked to topics and optional objectives, with cause, correction and follow-up dates
+- [x] Progress views based on real recorded evidence, not fabricated percentages
+- [ ] Complete unit/repository/workflow verification and browser acceptance; finish revision history and any fixes surfaced by QA
 
 See [Phase 2 implementation plan](./docs/phase2-implementation-plan.md).
 
