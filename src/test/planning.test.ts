@@ -11,6 +11,11 @@ describe("Phase 2 planning rules",()=>{
   expect(result[0]?.reasons.some(x=>x.includes("Repeated low evidence"))).toBe(true);
   expect(result[0]?.reasons.some(x=>x.includes("unresolved mistake"))).toBe(true);
  });
+ it("prioritises due mistake follow-up checks",()=>{
+  const mistake={id:"m",topicId:"t1",objectiveId:null,title:"Error",description:"",cause:"concept_gap",correction:"",status:"open",followUpAt:"2026-12-23T00:00:00.000Z",createdAt:"2026-12-20T00:00:00.000Z",updatedAt:"2026-12-20T00:00:00.000Z"} as MistakeRecord;
+  const plan=buildStudyPlan([topic("t1")],[],[],[mistake],[],[],60,new Date("2026-12-24T12:00:00Z"));
+  expect(plan[0]?.reason).toContain("follow-up check(s) due");
+ });
  it("prioritises nearer examinations and avoids duplicate planned topics",()=>{
   const sessions=[{id:"x",topicId:"t1",plannedFor:"2026-12-24",minutes:15,priority:"normal" as const,status:"planned" as const,notes:"",createdAt:"",updatedAt:""}];
   const plan=buildStudyPlan([topic("t1"),topic("t2")],[],[],[],[{startDate:"2026-12-26",subjectIds:["s"]}],sessions,90,new Date("2026-12-24T12:00:00Z"));
