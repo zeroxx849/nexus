@@ -1,14 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { AlertTriangle, Brain, CalendarClock, CheckCircle2, CirclePlus, ClipboardList, RefreshCcw, Target } from "lucide-react";
+import { AlertTriangle, Brain, CheckCircle2, ClipboardList, RefreshCcw, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader, Section, EmptyState, DataState } from "@/components/app/page";
 import { useLive } from "@/data/use-live";
-import { masteryEvidenceRepo, mistakesRepo, revisionRepo, studySessionsRepo, topicsRepo, objectivesRepo, prerequisitesRepo, examsRepo } from "@/data/repository";
+import { masteryEvidenceRepo, mistakesRepo, revisionRepo, studySessionsRepo, topicsRepo, prerequisitesRepo, examsRepo } from "@/data/repository";
 import { findWeaknesses, buildStudyPlan, nextRevisionInterval } from "@/domain/planning";
 import { useApp } from "@/features/shell/app-context";
-import type { MasteryEvidenceInput, MistakeRecordInput, RevisionTask } from "@/domain/schemas";
+import type { MistakeRecordInput, RevisionTask } from "@/domain/schemas";
 
 export const Route=createFileRoute("/study-system")({head:()=>({meta:[{title:"Study System · Nexus"}]}),component:StudySystemPage});
 type Tab="overview"|"revision"|"weaknesses"|"mistakes"|"planner";
