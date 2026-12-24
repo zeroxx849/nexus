@@ -58,7 +58,7 @@ function ExaminationsPage() {
   );
 }
 
-function ExamForm({exam,subjects,years,onClose}:{exam: any;subjects:{id:string;name:string}[];years:{id:string;name:string}[];onClose:()=>void}) {
+function ExamForm({exam,subjects,years,onClose}:{exam:Examination|null;subjects:Subject[];years:AcademicYear[];onClose:()=>void}) {
   const fields: Field[] = [
     {name:"title",label:"Examination name",type:"text",required:true},
     {name:"kind",label:"Type",type:"select",required:true,options:EXAM_KINDS.map(k=>({value:k,label:EXAM_KIND_LABELS[k]}))},
