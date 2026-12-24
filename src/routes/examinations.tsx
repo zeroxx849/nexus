@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CalendarDays, ClipboardList, Plus } from "lucide-react";
+import { CalendarDays, ClipboardList, Plus, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { FormDialog, type Field } from "@/components/app/form-dialog";
 import { asNullableNumber, asNullableText, asText } from "@/components/app/form-values";
@@ -44,7 +44,7 @@ function ExaminationsPage() {
             return <div key={exam.id} className="rounded-lg border border-border p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold">{exam.title}</h2><span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{EXAM_KIND_LABELS[exam.kind]}</span></div><p className="mt-1 text-sm text-muted-foreground">{formatDate(exam.startDate)}{exam.startTime? ` · ${exam.startTime}`:""}{exam.endDate? ` – ${formatDate(exam.endDate)}`:""}</p><p className="mt-1 text-xs text-muted-foreground">{subjects.map(s=>s.name).join(", ") || "No subjects linked"}{exam.location? ` · ${exam.location}`:""}</p></div>
-                <div className="flex shrink-0 gap-2"><div className="min-w-20 rounded-md bg-muted/60 px-3 py-2 text-center"><p className="text-lg font-semibold tabular-nums">{days<0?"—":days===0?"Today":days}</p><p className="text-[11px] text-muted-foreground">{days<0?"Past":days===0?"Exam day":"days left"}</p></div><Button size="sm" variant="outline" onClick={()=>setEditingExam(exam.id)}>Edit</Button><Button size="sm" onClick={()=>setComponentExam(exam.id)}>Components</Button></div>
+                <div className="flex shrink-0 gap-2"><div className="min-w-20 rounded-md bg-muted/60 px-3 py-2 text-center"><p className="text-lg font-semibold tabular-nums">{days<0?"—":days===0?"Today":days}</p><p className="text-[11px] text-muted-foreground">{days<0?"Past":days===0?"Exam day":"days left"}</p></div><Button size="sm" variant="outline" onClick={()=>setEditingExam(exam.id)}>Edit</Button><Button size="sm" onClick={()=>setComponentExam(exam.id)}>Components</Button><Button size="icon-sm" variant="ghost" aria-label={`Delete ${exam.title}`} onClick={()=>{if(window.confirm(`Permanently delete ${exam.title} and its assessment components?`)) void examsRepo.remove(exam.id);}}><Trash2 className="size-4"/></Button></div>
               </div>
               {components.length>0 && <div className="mt-3 border-t pt-3"><p className="mb-2 text-xs font-medium text-muted-foreground">ASSESSMENT COMPONENTS</p><div className="flex flex-wrap gap-2">{components.map(c=><span key={c.id} className="rounded-md border px-2.5 py-1.5 text-xs">{c.name} · {c.maxMarks} marks</span>)}</div></div>}
             </div>;
