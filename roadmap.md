@@ -46,6 +46,19 @@
 
 See [Phase 2 implementation plan](./docs/phase2-implementation-plan.md).
 
+
+### Phase 2 acceptance checks
+- [ ] Latest branch CI is green after all implementation changes.
+- [ ] Browser test: record topic and objective evidence; confirm rollups and automatic revision scheduling.
+- [ ] Browser test: rate revision outcomes; confirm intervals change and every review appears in history.
+- [ ] Browser test: confirm Weakness Radar reasons match the underlying evidence, mistakes and prerequisites.
+- [ ] Browser test: create, resolve and review a mistake with a follow-up date; confirm planner prioritisation.
+- [ ] Browser test: generate and manually override study sessions; confirm capacity persists after refresh and completed/skipped sessions affect remaining time.
+- [ ] Browser test: export and restore a schema v4 backup containing all Phase 2 records and relationships.
+- [ ] Mobile layout and Nepali/mixed-language rendering verified on the target device.
+
+**Phase 2 is not accepted until these checks pass.** The branch must remain separate from `main` until explicit merge approval.
+
 ## Phase 3 — Advanced Learning
 Retrieval practice; past-paper intelligence; exam analysis; academic forecasting; focus tracking; academic history and daily briefing.
 
