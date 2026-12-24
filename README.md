@@ -20,7 +20,23 @@ The Phase 1 application includes:
 
 No sample academic records are seeded. The interface uses genuine empty states.
 
-## Phase 2 implementation (in progress)\n\nThe `nexus-phase2` branch now includes an integrated first implementation of the Phase 2 systems:\n- Four separate evidence dimensions: exposure, understanding, recall and application\n- Dated evidence records linked to syllabus topics and optional learning objectives\n- Evidence source and notes captured for context\n- Topic-level summaries based on the latest observations and the last five records per dimension\n- No arbitrary mastery percentage; strength signals require repeated observations\n- Objective-linked evidence, alongside topic-level summaries\n- Explainable Weakness Radar flags for repeated low evidence, stale or missing evidence, unresolved mistakes and prerequisite concerns\n- Spaced revision queue with outcome-based intervals and manual scheduling\n- Mistake journal with cause, correction and resolution status\n- Capacity-aware daily planner prioritising weaknesses, due revisions, mistakes and upcoming subject exams\n- Dexie schema v4 migration and sequential Phase 1 / Phase 2 backup upgrade paths\n\nThe Learning Intelligence screen is available at `/learning-intelligence`; the connected planner, revision, weakness and mistake workspace is available at `/study-system`. This remains under automated and browser verification; Phase 2 is not accepted until those checks pass.\n\n## Verification
+## Phase 2 implementation (in progress)
+
+The `nexus-phase2` branch contains the integrated Phase 2 implementation:
+- Four separate evidence dimensions: exposure, understanding, recall and application
+- Dated evidence linked to syllabus topics and optional learning objectives
+- Topic- and objective-level summaries based on recorded observations
+- No arbitrary mastery percentage; strength signals require repeated observations
+- Explainable Weakness Radar flags for repeated low evidence, stale or missing evidence, unresolved mistakes and prerequisite concerns
+- Spaced revision with outcome-based intervals, automatic initial scheduling and a permanent review history
+- Mistake journal with cause, correction, resolution and follow-up dates
+- Capacity-aware daily planner using weakness signals, due revisions, follow-up checks and exam proximity
+- Persistent daily capacity and manual session overrides
+- Dexie schema v4 migration and sequential backup upgrade paths
+
+The Learning Intelligence screen is available at `/learning-intelligence`; the connected planner, revision, weakness and mistake workspace is available at `/study-system`. Automated checks are being run on this branch. Browser acceptance remains required before Phase 2 is declared complete.
+ 
+## Verification
 
 GitHub Actions runs:
 - Domain and repository tests (including fake IndexedDB CRUD and relationship checks)
