@@ -196,14 +196,23 @@ export const masteryEvidenceRepo = {
       createdAt: now,
       updatedAt: now,
     });
-    await db.masteryEvidence.add(record);
     const due = new Date(new Date(record.occurredAt).getTime() + 86400000).toISOString();
-    const revision = parseOrThrow(RevisionTask, {
-      id:newId(), topicId:record.topicId, objectiveId:record.objectiveId, dueAt:due,
-      intervalDays:1, status:"due", outcome:null, lastReviewedAt:null, notes:"Created from new learning evidence.",
-      createdAt:now, updatedAt:now,
+    await db.transaction("rw", db.masteryEvidence, db.revisionTasks, async () => {
+      await db.masteryEvidence.add(record);
+      const existing = await db.revisionTasks.where("topicId").equals(record.topicId)
+        .filter((task) => task.objectiveId === record.objectiveId && task.status !== "completed")
+        .first();
+      if (existing) {
+        await db.revisionTasks.put({ ...existing, dueAt: due, intervalDays: 1, status: "due", outcome: null, lastReviewedAt: null, updatedAt: now });
+      } else {
+        const revision = parseOrThrow(RevisionTask, {
+          id: newId(), topicId: record.topicId, objectiveId: record.objectiveId, dueAt: due,
+          intervalDays: 1, status: "due", outcome: null, lastReviewedAt: null,
+          notes: "Created from new learning evidence.", createdAt: now, updatedAt: now,
+        });
+        await db.revisionTasks.add(revision);
+      }
     });
-    await db.revisionTasks.add(revision);
     return record;
   },
   async remove(id: string): Promise<void> {
