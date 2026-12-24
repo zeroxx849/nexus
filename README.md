@@ -20,7 +20,7 @@ The Phase 1 application includes:
 
 No sample academic records are seeded. The interface uses genuine empty states.
 
-## Verification
+## Phase 2 implementation (in progress)\n\nThe first Learning Intelligence slice is now available on the `nexus-phase2` branch:\n- Four separate evidence dimensions: exposure, understanding, recall and application\n- Dated evidence records linked to syllabus topics and optional learning objectives\n- Evidence source and notes captured for context\n- Topic-level summaries based on the latest observations and the last five records per dimension\n- No arbitrary mastery percentage; strength signals require repeated observations\n- Dexie schema v2 migration and Phase 1 JSON-backup upgrade path\n\nThe Learning Intelligence screen is available at `/learning-intelligence`. Revision scheduling, weakness analysis, planner automation and mistake journaling remain unfinished.\n\n## Verification
 
 GitHub Actions runs:
 - Domain and repository tests (including fake IndexedDB CRUD and relationship checks)
