@@ -1,33 +1,36 @@
 # Nexus Roadmap
 
-**Current phase: Phase 1 — Foundation.** Do not begin Phase 2 until the Phase 1 acceptance criteria are met.
+**Current phase: Phase 1 — Foundation.** Phase 2 must not begin until the remaining Phase 1 acceptance checks are completed.
 
 ## Phase 1 — Foundation
 
-### Present in the codebase (not yet fully verified)
-- [x] TanStack Start/Router application scaffold and shared shell
-- [x] Core academic entity schemas and Dexie database tables
-- [x] Repository and live-query helpers
-- [x] Backup/restore and erase-data primitives
-- [x] Assessment/date/prerequisite/syllabus parsing domain helpers
-- [x] Initial routes and reusable form/UI components
-- [x] GitHub Actions verification workflow definition
+### Implemented
+- [x] TanStack Start/Router application shell and responsive navigation
+- [x] Dashboard with live local counts and upcoming examinations
+- [x] Academic levels, academic years, subjects, chapters and topics CRUD
+- [x] Learning objectives and prerequisite links in topic detail
+- [x] Reviewed plain-text syllabus outline import
+- [x] Resource create/edit/archive and search
+- [x] Examination create/edit/delete, date countdowns and search
+- [x] Assessment component create/delete and exam-level configuration
+- [x] Settings for time zone, date format and theme
+- [x] Local Dexie/IndexedDB persistence, repository validation and live updates
+- [x] JSON backup validation, restore planning, restore and explicit erase controls
+- [x] Page-level search/filter for syllabus, examinations and resources
+- [x] Production service-worker generation, guarded registration and app-shell warm-up
+- [x] Domain tests and fake-IndexedDB repository tests
+- [x] GitHub Actions for tests, type-check, formatting, lint, production build and offline-asset checks
+- [x] Removed Lovable preview error telemetry from the application
 
-### Remaining work
-- [ ] Implement a useful Dashboard with genuine empty states and real local data
-- [ ] Implement Academic Brain CRUD: academic years, levels, subjects, chapters, topics, learning objectives, prerequisites and resources
-- [ ] Implement Examinations CRUD, calendar/countdown and configurable assessment components
-- [ ] Finish Resources and Settings, including data status, validated backup/restore and erase confirmation
-- [ ] Complete global search and filtering
-- [ ] Add robust schema migration and restore validation tests
-- [ ] Add domain/repository tests with IndexedDB test setup
-- [ ] Resolve any lint, TypeScript, test or production-build failures
-- [ ] Verify browser persistence, refresh behaviour, backup/restore and erase flows
-- [ ] Verify offline/PWA behaviour before claiming it works
-- [ ] Replace this document and README status only when evidence supports completion
+### Final acceptance checks
+- [ ] Confirm latest GitHub Actions run is green after the most recent privacy and PWA changes
+- [ ] Browser smoke test: create/edit/archive records, navigate, refresh and confirm IndexedDB persistence
+- [ ] Browser smoke test: export backup, restore into a clean browser profile, verify records and relationships
+- [ ] Browser smoke test: erase local data and confirm empty state
+- [ ] Verify offline reload after the service worker has installed and warmed the app shell
+- [ ] Verify responsive behaviour and Nepali/mixed-language text rendering on a real device
 
-### Phase 1 acceptance gate
-Phase 1 is complete only when every core workflow works against local IndexedDB, no fake/sample academic records are shown, backup/restore and erase are tested, all automated checks pass, and a real browser smoke test is recorded. No deployment is required.
+**Phase 1 is not accepted until every final acceptance check above passes.** No deployment is required for acceptance.
 
 ## Phase 2 — Academic Intelligence
 Mastery tracking across exposure, understanding, recall and application; dynamic planning; weakness radar; spaced revision; mistake journal and progress tracking.
@@ -46,4 +49,4 @@ Offline/PWA hardening, Nepali and mixed-language support, responsive usability, 
 - Free-first; no paid AI APIs.
 - No telemetry, ads or subscriptions.
 - No deployment or publishing without explicit approval.
-- Do not advance phases by relabeling unfinished work as complete.
+- Never relabel unfinished work as complete.
