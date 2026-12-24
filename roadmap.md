@@ -35,8 +35,8 @@
 ## Phase 2 — Academic Intelligence
 **Status: In development.**
 
-- [ ] Evidence-based mastery tracking across exposure, understanding, recall and application
-- [ ] Topic/objective-level progress history with transparent evidence and confidence
+- [x] Mastery evidence foundation: record dated evidence across exposure, understanding, recall and application
+- [ ] Objective-level rollups and richer progress history (topic-level evidence overview is implemented)
 - [ ] Weakness radar with explainable signals and prerequisite awareness
 - [ ] Adaptive study planner with priorities, exam proximity and available-time constraints
 - [ ] Spaced revision queue with editable scheduling and completion history
