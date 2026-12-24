@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Brain, Clock3, Plus, Sparkles } from "lucide-react";
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { DataState, EmptyState, PageHeader, Section } from "@/components/app/page";
 import { Button } from "@/components/ui/button";
 import { useLive } from "@/data/use-live";
 import { masteryEvidenceRepo, objectivesRepo, subjectsRepo, topicsRepo } from "@/data/repository";
-import { summarizeTopicMastery, MASTERY_LEVEL_LABELS } from "@/domain/mastery";
+import { summarizeTopicMastery, MASTERY_LEVEL_LABELS, MASTERY_LEVEL_DESCRIPTIONS } from "@/domain/mastery";
 import { MASTERY_DIMENSIONS, MASTERY_DIMENSION_LABELS, MASTERY_EVIDENCE_TYPES } from "@/domain/schemas";
 import type { MasteryDimension, MasteryEvidenceInput } from "@/domain/schemas";
 import { useApp } from "@/features/shell/app-context";
@@ -37,7 +37,12 @@ function LearningIntelligencePage() {
   const [dimension, setDimension] = useState<MasteryDimension>("understanding");
   const [level, setLevel] = useState("2");
   const [evidenceType, setEvidenceType] = useState<(typeof MASTERY_EVIDENCE_TYPES)[number]>("self_explanation");
-  const [occurredAt, setOccurredAt] = useState(() => new Date().toISOString().slice(0, 16));
+  const [occurredAt, setOccurredAt] = useState("");
+  useEffect(() => {
+    const now = new Date();
+    const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
+    setOccurredAt(local.toISOString().slice(0, 16));
+  }, []);
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -121,6 +126,7 @@ function LearningIntelligencePage() {
                   <select value={level} onChange={(event) => setLevel(event.target.value)} className="h-10 rounded-md border border-input bg-background px-3 font-normal">
                     {MASTERY_LEVEL_LABELS.map((label, index) => <option key={label} value={index}>{index} · {label}</option>)}
                   </select>
+                  <span className="text-xs font-normal text-muted-foreground">{MASTERY_LEVEL_DESCRIPTIONS[Number(level)]}</span>
                 </label>
                 <label className="grid gap-1.5 text-sm font-medium">Evidence source
                   <select value={evidenceType} onChange={(event) => setEvidenceType(event.target.value as typeof evidenceType)} className="h-10 rounded-md border border-input bg-background px-3 font-normal">
@@ -170,8 +176,9 @@ function LearningIntelligencePage() {
               <div className="divide-y divide-border">
                 {recentEvidence.map((item) => {
                   const topic = data.data?.topics.find((entry) => entry.id === item.topicId);
+                  const objective = data.data?.objectives.find((entry) => entry.id === item.objectiveId);
                   return <div key={item.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="min-w-0"><p className="text-sm font-medium">{topic?.title ?? "Archived topic"} · {MASTERY_DIMENSION_LABELS[item.dimension]}</p><p className="text-xs text-muted-foreground">{MASTERY_LEVEL_LABELS[item.level]} · {item.evidenceType.replaceAll("_", " ")}{item.notes ? ` · ${item.notes}` : ""}</p></div>
+                    <div className="min-w-0"><p className="text-sm font-medium">{topic?.title ?? "Archived topic"} · {MASTERY_DIMENSION_LABELS[item.dimension]}</p><p className="text-xs text-muted-foreground">{MASTERY_LEVEL_LABELS[item.level]} · {item.evidenceType.replaceAll("_", " ")}{objective ? ` · ${objective.text}` : ""}{item.notes ? ` · ${item.notes}` : ""}</p></div>
                     <p className="shrink-0 text-xs text-muted-foreground">{formatDate(item.occurredAt.slice(0, 10))}</p>
                   </div>;
                 })}
