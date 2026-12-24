@@ -1,0 +1,39 @@
+import "fake-indexeddb/auto";
+import {afterEach,beforeEach,describe,expect,it} from "vitest";
+import {NexusDatabase,setDbForTests} from "@/data/db";
+import {levelsRepo,yearsRepo,subjectsRepo,chaptersRepo,topicsRepo,objectivesRepo,revisionRepo,revisionReviewsRepo,mistakesRepo,studySessionsRepo,masteryEvidenceRepo} from "@/data/repository";
+let db:NexusDatabase;
+beforeEach(()=>{db=new NexusDatabase("nexus-phase2-"+crypto.randomUUID());setDbForTests(db);});
+afterEach(async()=>{setDbForTests(null);await db.delete();});
+async function makeTopic(){
+ const level=await levelsRepo.create({name:"Grade 12",description:""});
+ const year=await yearsRepo.create({name:"2083",levelId:level.id,startDate:null,endDate:null,notes:""});
+ const subject=await subjectsRepo.create({academicYearId:year.id,name:"Physics",code:"",description:""});
+ const chapter=await chaptersRepo.create({subjectId:subject.id,title:"Mechanics",description:"",order:1});
+ return topicsRepo.create({subjectId:subject.id,chapterId:chapter.id,title:"Motion",notes:"",order:1});
+}
+describe("Phase 2 local repositories",()=>{
+ it("persists revision tasks and an immutable review trail",async()=>{
+  const topic=await makeTopic();
+  const task=await revisionRepo.create({topicId:topic.id,objectiveId:null,dueAt:"2026-12-24T09:00:00.000Z",intervalDays:1,status:"due",outcome:null,lastReviewedAt:null,notes:""});
+  const review=await revisionReviewsRepo.create({revisionTaskId:task.id,topicId:topic.id,outcome:"good",intervalDays:2,reviewedAt:"2026-12-24T10:00:00.000Z",notes:""});
+  await revisionRepo.update(task.id,{topicId:topic.id,objectiveId:null,dueAt:"2026-12-26T10:00:00.000Z",intervalDays:2,status:"due",outcome:"good",lastReviewedAt:review.reviewedAt,notes:""});
+  expect((await revisionReviewsRepo.list()).map(x=>x.id)).toEqual([review.id]);
+  expect((await revisionRepo.list())[0]?.intervalDays).toBe(2);
+ });
+ it("validates linked mistakes and study sessions",async()=>{
+  const topic=await makeTopic();
+  const mistake=await mistakesRepo.create({topicId:topic.id,objectiveId:null,title:"Sign error",description:"",cause:"careless_error",correction:"Check signs",status:"open",followUpAt:null});
+  const session=await studySessionsRepo.create({topicId:topic.id,plannedFor:"2026-12-24",minutes:30,priority:"normal",status:"planned",notes:""});
+  expect((await mistakesRepo.list())[0]?.id).toBe(mistake.id);
+  expect((await studySessionsRepo.list())[0]?.id).toBe(session.id);
+ });
+ it("automatically queues a first revision when mastery evidence is recorded",async()=>{
+  const topic=await makeTopic();
+  await masteryEvidenceRepo.create({topicId:topic.id,objectiveId:null,dimension:"understanding",level:2,evidenceType:"self_explanation",occurredAt:"2026-12-24T10:00:00.000Z",notes:""});
+  const tasks=await revisionRepo.list();
+  expect(tasks).toHaveLength(1);
+  expect(tasks[0]?.topicId).toBe(topic.id);
+  expect(tasks[0]?.intervalDays).toBe(1);
+ });
+});
