@@ -18,7 +18,7 @@ import {
   LearningObjectiveInput,
   MasteryEvidence,
   MasteryEvidenceInput,
-  RevisionTask, RevisionTaskInput, MistakeRecord, MistakeRecordInput, StudySession, StudySessionInput,
+  RevisionTask, RevisionTaskInput, RevisionReview, RevisionReviewInput, MistakeRecord, MistakeRecordInput, StudySession, StudySessionInput,
   PrerequisiteLink,
   PrerequisiteLinkInput,
   Resource,
@@ -277,7 +277,7 @@ export function nextOrder(items: { order: number }[]): number {
   return items.reduce((max, item) => Math.max(max, item.order), 0) + 1;
 }
  
-function createValidatedRepo<K extends "revisionTasks" | "mistakes" | "studySessions", I extends object>(
+function createValidatedRepo<K extends "revisionTasks" | "revisionReviews" | "mistakes" | "studySessions", I extends object>(
   table: K, schema: z.ZodType<TableRecords[K]>, inputSchema: z.ZodType<I>,
 ) {
   const tbl = () => getDb().records(table);
@@ -331,5 +331,17 @@ export const studyCapacityRepo = {
  async setDailyCapacity(minutes:number):Promise<void> {
   const value=Math.max(0,Math.min(720,Math.round(minutes)));
   await getDb().meta.put({key:"dailyStudyCapacity",value});
+ },
+};
+
+ 
+export const revisionReviewsRepo = {
+ list: ():Promise<RevisionReview[]> => getDb().revisionReviews.orderBy("reviewedAt").reverse().toArray(),
+ async create(input:RevisionReviewInput):Promise<RevisionReview> {
+  const db=getDb();
+  const task=await db.revisionTasks.get(input.revisionTaskId);
+  if(!task || task.topicId!==input.topicId) throw new ValidationError("Revision history must belong to its revision task.");
+  await validateTopicObjective(input.topicId,null);
+  return createValidatedRepo("revisionReviews",RevisionReview,RevisionReviewInput).create(input);
  },
 };
