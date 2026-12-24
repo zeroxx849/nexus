@@ -164,6 +164,21 @@ function LearningIntelligencePage() {
                         </div>;
                       })}
                     </div>
+                    {(data.data?.objectives ?? []).filter((objective) => !objective.archivedAt && objective.topicId === topic.id).length > 0 && (
+                      <div className="mt-4 space-y-2">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Objective-level evidence</p>
+                        {(data.data?.objectives ?? []).filter((objective) => !objective.archivedAt && objective.topicId === topic.id).map((objective) => {
+                          const objectiveEvidence = (data.data?.evidence ?? []).filter((item) => item.objectiveId === objective.id);
+                          const objectiveSummary = summarizeTopicMastery(topic.id, objectiveEvidence);
+                          return <div key={objective.id} className="rounded-md border border-border/70 p-3">
+                            <div className="flex flex-wrap justify-between gap-2"><p className="text-sm font-medium">{objective.text}</p><span className="text-xs text-muted-foreground">{objectiveEvidence.length} observations</span></div>
+                            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                              {MASTERY_DIMENSIONS.map((key) => <div key={key} className="text-xs"><span className="text-muted-foreground">{MASTERY_DIMENSION_LABELS[key]}: </span><span className="font-medium">{objectiveSummary.dimensions[key].latestLevel === null ? "—" : MASTERY_LEVEL_LABELS[objectiveSummary.dimensions[key].latestLevel!]}</span></div>)}
+                            </div>
+                          </div>;
+                        })}
+                      </div>
+                    )}
                     {summary.weakestDimensions.length > 0 && <p className="mt-3 text-xs text-muted-foreground">Lowest recent evidence: {summary.weakestDimensions.map((key) => MASTERY_DIMENSION_LABELS[key]).join(", ")}. Based on the last five observations per dimension.</p>}
                   </article>
                 ))}
