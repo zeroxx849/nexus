@@ -18,7 +18,7 @@ describe("Phase 2 planning rules",()=>{
   expect(nextRevisionInterval("easy",2)).toBe(5);
  });
  it("respects remaining daily study capacity",()=>{
-  const sessions=[{id:"x",topicId:"t1",plannedFor:"2026-12-24",minutes:60,priority:"normal",status:"completed",notes:"",createdAt:"",updatedAt:""}];
+  const sessions=[{id:"x",topicId:"t1",plannedFor:"2026-12-24",minutes:60,priority:"normal" as const,status:"completed" as const,notes:"",createdAt:"",updatedAt:""}];
   const plan=buildStudyPlan([topic("t1"),topic("t2")],[],[],[],[],sessions,90,new Date("2026-12-24T12:00:00"));
   expect(plan.reduce((n,p)=>n+p.minutes,0)).toBeLessThanOrEqual(30);
  });
