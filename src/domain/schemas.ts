@@ -453,7 +453,7 @@ export const REFERENCES: { [K in TableName]: { field: string; table: TableName; 
     { field: "objectiveId", table: "learningObjectives" },
   ],
   revisionTasks: [{field:"topicId",table:"topics"},{field:"objectiveId",table:"learningObjectives"}],
-  revisionReviews: [{field:"revisionTaskId",table:"revisionTasks"},{field:"topicId",table:"topics"}],\n  revisionReviews: [{field:"revisionTaskId",table:"revisionTasks"},{field:"topicId",table:"topics"}],
+  revisionReviews: [{field:"revisionTaskId",table:"revisionTasks"},{field:"topicId",table:"topics"}],
   mistakes: [{field:"topicId",table:"topics"},{field:"objectiveId",table:"learningObjectives"}],
   studySessions: [{field:"topicId",table:"topics"}],
 };
