@@ -1,0 +1,96 @@
+import { describe, expect, it } from "vitest";
+import { summarizeComponents, marksNeededToPass } from "@/domain/assessment";
+import { buildBackup, parseBackup, planRestore } from "@/domain/backup";
+import { daysBetween, examCountdown, todayInZone, isValidTimeZone } from "@/domain/dates";
+import { prerequisiteProblem } from "@/domain/prerequisites";
+import { emptyDataSet, DEFAULT_SETTINGS } from "@/domain/schemas";
+import { groupOutline, parseSyllabusText } from "@/domain/syllabus-parse";
+
+describe("date and countdown domain", () => {
+  it("calculates calendar-day differences without local DST drift", () => {
+    expect(daysBetween("2026-12-24", "2026-12-25")).toBe(1);
+    expect(daysBetween("2026-12-25", "2026-12-24")).toBe(-1);
+  });
+
+  it("uses the configured Nepal time zone for today", () => {
+    expect(todayInZone("Asia/Kathmandu", new Date("2026-12-23T19:00:00.000Z"))).toBe("2026-12-24");
+    expect(isValidTimeZone("Asia/Kathmandu")).toBe(true);
+    expect(isValidTimeZone("Not/A_Timezone")).toBe(false);
+  });
+
+  it("classifies upcoming, today, ongoing and past exams", () => {
+    expect(examCountdown("2026-12-25", null, "2026-12-24").status).toBe("upcoming");
+    expect(examCountdown("2026-12-24", null, "2026-12-24").label).toBe("Today");
+    expect(examCountdown("2026-12-23", "2026-12-25", "2026-12-24").status).toBe("ongoing");
+    expect(examCountdown("2026-12-20", "2026-12-22", "2026-12-24").status).toBe("past");
+  });
+});
+
+describe("assessment calculations", () => {
+  it("summarizes marks, pass thresholds and weights", () => {
+    const result = summarizeComponents([
+      { maxMarks: 60, passMarks: 24, weightPercent: 60 },
+      { maxMarks: 40, passMarks: 16, weightPercent: 40 },
+    ]);
+    expect(result.totalMaxMarks).toBe(100);
+    expect(result.totalPassMarks).toBe(40);
+    expect(result.weightTotal).toBe(100);
+    expect(result.issues).toEqual([]);
+  });
+
+  it("reports incomplete or invalid weighting and calculates pass marks", () => {
+    const result = summarizeComponents([
+      { maxMarks: 50, passMarks: null, weightPercent: 30 },
+      { maxMarks: 50, passMarks: 20, weightPercent: null },
+    ]);
+    expect(result.totalPassMarks).toBeNull();
+    expect(result.issues).toHaveLength(1);
+    expect(marksNeededToPass(80, 40)).toBe(32);
+    expect(marksNeededToPass(80, null)).toBeNull();
+  });
+});
+
+describe("prerequisite graph", () => {
+  it("rejects self, duplicate and circular links", () => {
+    expect(prerequisiteProblem([], "a", "a")).toContain("itself");
+    expect(prerequisiteProblem([{ topicId: "a", requiresTopicId: "b" }], "a", "b")).toContain("already");
+    expect(prerequisiteProblem([{ topicId: "b", requiresTopicId: "c" }], "a", "b")).toContain("circular");
+    expect(prerequisiteProblem([{ topicId: "a", requiresTopicId: "b" }], "c", "d")).toBeNull();
+  });
+});
+
+describe("syllabus outline parser", () => {
+  it("classifies chapter and topic lines and groups them", () => {
+    const parsed = parseSyllabusText("Chapter 1: Fundamentals\n1.1 Scalars\n1.2 Vectors\nChapter 2: Motion\n2.1 Speed");
+    expect(parsed.map(item => item.kind)).toEqual(["chapter", "topic", "topic", "chapter", "topic"]);
+    expect(groupOutline(parsed)).toEqual([
+      { title: "Fundamentals", topics: ["Scalars", "Vectors"] },
+      { title: "Motion", topics: ["Speed"] },
+    ]);
+  });
+
+  it("handles Nepali chapter keywords and empty input", () => {
+    expect(parseSyllabusText("एकाइ १: आधारभूत").length).toBe(1);
+    expect(parseSyllabusText("  \n\n").length).toBe(0);
+  });
+});
+
+describe("backup validation and restore planning", () => {
+  it("round-trips an empty local-first backup", () => {
+    const backup = buildBackup(emptyDataSet(), DEFAULT_SETTINGS, new Date("2026-12-24T00:00:00.000Z"));
+    const parsed = parseBackup(JSON.stringify(backup));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.backup.invalid).toEqual([]);
+      expect(parsed.backup.settings?.timeZone).toBe("Asia/Kathmandu");
+      const plan = planRestore(emptyDataSet(), parsed.backup, "replace", "backup");
+      expect(plan.danglingReferences).toEqual([]);
+      expect(plan.totals.added).toBe(0);
+    }
+  });
+
+  it("rejects damaged JSON and non-Nexus files", () => {
+    expect(parseBackup("{").ok).toBe(false);
+    expect(parseBackup(JSON.stringify({ hello: "world" })).ok).toBe(false);
+  });
+});
