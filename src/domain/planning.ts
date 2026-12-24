@@ -20,10 +20,11 @@ export function findWeaknesses(topics:Topic[], evidence:MasteryEvidence[], mista
  return flags.sort((a,b)=>b.priority-a.priority);
 }
 export function nextRevisionInterval(outcome:"again"|"hard"|"good"|"easy",current:number):number {
+ const bounded=(days:number)=>Math.min(3650,Math.max(1,days));
  if(outcome==="again")return 1;
- if(outcome==="hard")return Math.max(1,Math.round(Math.max(1,current)*1.2));
- if(outcome==="good")return Math.max(2,Math.round(Math.max(1,current)*2));
- return Math.max(4,Math.round(Math.max(1,current)*2.5));
+ if(outcome==="hard")return bounded(Math.round(Math.max(1,current)*1.2));
+ if(outcome==="good")return bounded(Math.max(2,Math.round(Math.max(1,current)*2)));
+ return bounded(Math.max(4,Math.round(Math.max(1,current)*2.5));
 }
 export function buildStudyPlan(topics:Topic[], flags:WeaknessFlag[], revisions:RevisionTask[], mistakes:MistakeRecord[], exams:{startDate:string;subjectIds:string[]}[], sessions:StudySession[], capacityMinutes:number, from=new Date()):{topicId:string;minutes:number;reason:string;priority:number}[]{
  const today=from.toISOString().slice(0,10); const used=sessions.filter(s=>s.plannedFor===today&&s.status!=="skipped").reduce((n,s)=>n+s.minutes,0);
