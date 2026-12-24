@@ -26,6 +26,7 @@ describe("Phase 2 planning rules",()=>{
   expect(nextRevisionInterval("hard",5)).toBe(6);
   expect(nextRevisionInterval("good",3)).toBe(6);
   expect(nextRevisionInterval("easy",2)).toBe(5);
+  expect(nextRevisionInterval("easy",3650)).toBe(3650);
  });
  it("respects remaining daily study capacity",()=>{
   const sessions=[{id:"x",topicId:"t1",plannedFor:"2026-12-24",minutes:60,priority:"normal" as const,status:"completed" as const,notes:"",createdAt:"",updatedAt:""}];
