@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import {afterEach,beforeEach,describe,expect,it} from "vitest";
 import {NexusDatabase,setDbForTests} from "@/data/db";
-import {levelsRepo,yearsRepo,subjectsRepo,chaptersRepo,topicsRepo,objectivesRepo,revisionRepo,revisionReviewsRepo,mistakesRepo,studySessionsRepo,masteryEvidenceRepo} from "@/data/repository";
+import {levelsRepo,yearsRepo,subjectsRepo,chaptersRepo,topicsRepo,objectivesRepo,revisionRepo,revisionReviewsRepo,mistakesRepo,studySessionsRepo,studyCapacityRepo,masteryEvidenceRepo} from "@/data/repository";
 let db:NexusDatabase;
 beforeEach(()=>{db=new NexusDatabase("nexus-phase2-"+crypto.randomUUID());setDbForTests(db);});
 afterEach(async()=>{setDbForTests(null);await db.delete();});
@@ -28,6 +28,12 @@ describe("Phase 2 local repositories",()=>{
   const session=await studySessionsRepo.create({topicId:topic.id,plannedFor:"2026-12-24",minutes:30,priority:"normal",status:"planned",notes:""});
   expect((await mistakesRepo.list())[0]?.id).toBe(mistake.id);
   expect((await studySessionsRepo.list())[0]?.id).toBe(session.id);
+ });
+ it("persists daily planner capacity in local metadata",async()=>{
+  await studyCapacityRepo.setDailyCapacity(180);
+  expect(await studyCapacityRepo.getDailyCapacity()).toBe(180);
+  await studyCapacityRepo.setDailyCapacity(900);
+  expect(await studyCapacityRepo.getDailyCapacity()).toBe(720);
  });
  it("automatically queues a first revision when mastery evidence is recorded",async()=>{
   const topic=await makeTopic();
