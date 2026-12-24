@@ -80,7 +80,7 @@ function SettingsPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1.5 text-sm"><span className="font-medium">Time zone</span><input className="h-10 w-full rounded-md border bg-background px-3" defaultValue={data.data.settings.timeZone} onBlur={e=>void updateSetting("timeZone",e.currentTarget.value)} placeholder="Asia/Kathmandu"/></label>
           <label className="space-y-1.5 text-sm"><span className="font-medium">Date format</span><select className="h-10 w-full rounded-md border bg-background px-3" value={data.data.settings.dateFormat} onChange={e=>void updateSetting("dateFormat",e.target.value as Settings["dateFormat"])}>{DATE_FORMATS.map(v=><option key={v} value={v}>{v}</option>)}</select></label>
-          <label className="space-y-1.5 text-sm"><span className="font-medium">Theme</span><select className="h-10 w-full rounded-md border bg-background px-3" value={data.data.settings.theme} onChange={e=>void updateSetting("theme",e.target.value as Settings["theme"])}>{THEMES.map(v=><option key={v} value={v}>{v[0].toUpperCase()+v.slice(1)}</option>)}</select></label>
+          <label className="space-y-1.5 text-sm"><span className="font-medium">Theme</span><select className="h-10 w-full rounded-md border bg-background px-3" value={data.data.settings.theme} onChange={e=>void updateSetting("theme",e.target.value as Settings["theme"])}>{THEMES.map(v=><option key={v} value={v}>{v.charAt(0).toUpperCase()+v.slice(1)}</option>)}</select></label>
         </div>
       </Section>
       <Section title="Backup and restore" description="Backups are portable JSON files. Restoring replaces the current academic records on this device.">
