@@ -24,7 +24,7 @@ export function nextRevisionInterval(outcome:"again"|"hard"|"good"|"easy",curren
  if(outcome==="again")return 1;
  if(outcome==="hard")return bounded(Math.round(Math.max(1,current)*1.2));
  if(outcome==="good")return bounded(Math.max(2,Math.round(Math.max(1,current)*2)));
- return bounded(Math.max(4,Math.round(Math.max(1,current)*2.5));
+ return bounded(Math.max(4,Math.round(Math.max(1,current)*2.5)));
 }
 export function buildStudyPlan(topics:Topic[], flags:WeaknessFlag[], revisions:RevisionTask[], mistakes:MistakeRecord[], exams:{startDate:string;subjectIds:string[]}[], sessions:StudySession[], capacityMinutes:number, from=new Date()):{topicId:string;minutes:number;reason:string;priority:number}[]{
  const today=from.toISOString().slice(0,10); const used=sessions.filter(s=>s.plannedFor===today&&s.status!=="skipped").reduce((n,s)=>n+s.minutes,0);
