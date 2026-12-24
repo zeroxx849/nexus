@@ -120,6 +120,19 @@ describe("backup validation and restore planning", () => {
     }
   });
 
+  it("upgrades schema v3 backups with an empty revision history table", () => {
+    const backup = buildBackup(emptyDataSet(), DEFAULT_SETTINGS, new Date("2026-12-24T00:00:00.000Z"));
+    const legacy = JSON.parse(JSON.stringify(backup)) as { schemaVersion: number; data: Record<string, unknown> };
+    legacy.schemaVersion = 3;
+    delete legacy.data["revisionReviews"];
+    const parsed = parseBackup(JSON.stringify(legacy));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.backup.data.revisionReviews).toEqual([]);
+      expect(parsed.backup.invalid).toEqual([]);
+    }
+  });
+
   it("rejects damaged JSON and non-Nexus files", () => {
     expect(parseBackup("{").ok).toBe(false);
     expect(parseBackup(JSON.stringify({ hello: "world" })).ok).toBe(false);
