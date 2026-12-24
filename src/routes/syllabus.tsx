@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Archive, BookOpen, FileText, FolderPlus, Plus, Upload } from "lucide-react";
+import { Archive, BookOpen, FileText, FolderPlus, Plus, Upload, Pencil } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { PageHeader, Section, EmptyState, DataState } from "@/components/app/page";
@@ -8,7 +8,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ChapterForm, LevelForm, SubjectForm, TopicForm, YearForm } from "@/features/syllabus/forms";
 import { ImportOutlineDialog } from "@/features/syllabus/import-outline";
 import { useLive } from "@/data/use-live";
-import { chaptersRepo, levelsRepo, nextOrder, subjectsRepo, topicsRepo, yearsRepo } from "@/data/repository";
+import { chaptersRepo, levelsRepo, nextOrder, subjectsRepo, topicsRepo, yearsRepo, objectivesRepo, prerequisitesRepo, resourcesRepo } from "@/data/repository";
+import { TopicSheet } from "@/features/syllabus/topic-sheet";
+import type { DataSet } from "@/domain/schemas";
 
 export const Route = createFileRoute("/syllabus")({
   head: () => ({ meta: [{ title: "My Syllabus · Nexus" }, { name: "description", content: "Organise your academic years, subjects, chapters and topics." }] }),
@@ -17,12 +19,13 @@ export const Route = createFileRoute("/syllabus")({
 
 function SyllabusPage() {
   const data = useLive(async () => {
-    const [levels, years, subjects, chapters, topics] = await Promise.all([
-      levelsRepo.list(), yearsRepo.list(), subjectsRepo.list(), chaptersRepo.list(), topicsRepo.list(),
+    const [levels, years, subjects, chapters, topics, learningObjectives, prerequisiteLinks, resources] = await Promise.all([
+      levelsRepo.list(), yearsRepo.list(), subjectsRepo.list(), chaptersRepo.list(), topicsRepo.list(), objectivesRepo.list(), prerequisitesRepo.list(), resourcesRepo.list(),
     ]);
-    return { levels, years, subjects, chapters, topics };
+    return { levels, years, subjects, chapters, topics, learningObjectives, prerequisiteLinks, resources };
   }, []);
   const [yearId, setYearId] = useState("");
+  const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
   const [subjectId, setSubjectId] = useState("");
   const [dialog, setDialog] = useState<"level" | "year" | "subject" | "chapter" | "topic" | "import" | null>(null);
   const [editing, setEditing] = useState<{ kind: "level" | "year" | "subject" | "chapter" | "topic"; id: string } | null>(null);
@@ -39,7 +42,7 @@ function SyllabusPage() {
     const yearSubjects = subjects.filter((s) => s.academicYearId === chosenYear?.id);
     const chosenSubject = yearSubjects.find((s) => s.id === subjectId) ?? yearSubjects[0] ?? null;
     const subjectChapters = chapters.filter((c) => c.subjectId === chosenSubject?.id);
-    return { levels, years, subjects, chapters, topics, chosenYear, yearSubjects, chosenSubject, subjectChapters };
+    return { levels, years, subjects, chapters, topics, chosenYear, yearSubjects, chosenSubject, subjectChapters, fullData: data.data as DataSet };
   }, [data.data, yearId, subjectId]);
 
   const archive = async (kind: "level" | "year" | "subject" | "chapter" | "topic", id: string) => {
@@ -59,16 +62,16 @@ function SyllabusPage() {
         <>
           <div className="grid gap-3 md:grid-cols-2">
             <Section title="Academic levels" description="Your stages of study." actions={<Button size="sm" variant="outline" onClick={() => setDialog("level")}><Plus className="size-4" /> Add</Button>}>
-              {model.levels.length ? <div className="space-y-2">{model.levels.map((level) => <div key={level.id} className="flex items-center justify-between gap-2 rounded-md border p-3"><div><p className="text-sm font-medium">{level.name}</p>{level.description && <p className="text-xs text-muted-foreground">{level.description}</p>}</div><Button size="sm" variant="ghost" onClick={() => void archive("level", level.id)} aria-label={`Archive ${level.name}`}><Archive className="size-4" /></Button></div>)}</div> : <p className="text-sm text-muted-foreground">No academic levels yet.</p>}
+              {model.levels.length ? <div className="space-y-2">{model.levels.map((level) => <div key={level.id} className="flex items-center justify-between gap-2 rounded-md border p-3"><div><p className="text-sm font-medium">{level.name}</p>{level.description && <p className="text-xs text-muted-foreground">{level.description}</p>}</div><div className="flex"><Button size="icon-sm" variant="ghost" onClick={() => {setEditing({kind:"level",id:level.id});setDialog("level");}} aria-label={`Edit ${level.name}`}><Pencil className="size-4"/></Button><Button size="icon-sm" variant="ghost" onClick={() => void archive("level", level.id)} aria-label={`Archive ${level.name}`}><Archive className="size-4" /></Button></div></div>)}</div> : <p className="text-sm text-muted-foreground">No academic levels yet.</p>}
             </Section>
             <Section title="Academic years" description="Use the BS year in the name if that is how your school labels it." actions={<Button size="sm" variant="outline" onClick={() => setDialog("year")}><Plus className="size-4" /> Add</Button>}>
-              {model.years.length ? <div className="space-y-2">{model.years.map((year) => <button key={year.id} type="button" onClick={() => {setYearId(year.id);setSubjectId("");}} className={`flex w-full items-center justify-between rounded-md border p-3 text-left ${model.chosenYear?.id===year.id ? "border-primary bg-primary/5" : "hover:bg-muted/50"}`}><span className="text-sm font-medium">{year.name}</span><span className="text-xs text-muted-foreground">{model.levels.find(l=>l.id===year.levelId)?.name ?? "No level"}</span></button>)}</div> : <p className="text-sm text-muted-foreground">Add an academic year to begin organising subjects.</p>}
+              {model.years.length ? <div className="space-y-2">{model.years.map((year) => <button key={year.id} type="button" onClick={() => {setYearId(year.id);setSubjectId("");}} className={`flex w-full items-center justify-between rounded-md border p-3 text-left ${model.chosenYear?.id===year.id ? "border-primary bg-primary/5" : "hover:bg-muted/50"}`}><span className="text-sm font-medium">{year.name}</span><span className="flex items-center gap-2 text-xs text-muted-foreground">{model.levels.find(l=>l.id===year.levelId)?.name ?? "No level"}<span onClick={e=>e.stopPropagation()}><Button size="icon-sm" variant="ghost" onClick={()=>{setEditing({kind:"year",id:year.id});setDialog("year");}} aria-label={`Edit ${year.name}`}><Pencil className="size-4"/></Button></span></span></button>)}</div> : <p className="text-sm text-muted-foreground">Add an academic year to begin organising subjects.</p>}
             </Section>
           </div>
 
           {model.chosenYear ? (
             <Section title={`Subjects · ${model.chosenYear.name}`} description="Select a subject to manage its chapters and topics." actions={<Button size="sm" onClick={() => setDialog("subject")}><Plus className="size-4" /> Add subject</Button>}>
-              {model.yearSubjects.length ? <div className="flex flex-wrap gap-2">{model.yearSubjects.map((subject) => <Button key={subject.id} size="sm" variant={model.chosenSubject?.id===subject.id ? "default" : "outline"} onClick={() => setSubjectId(subject.id)}>{subject.name}</Button>)}</div> : <EmptyState icon={BookOpen} title="No subjects in this year" description="Add a subject to start building its syllabus." action={<Button onClick={() => setDialog("subject")}><Plus className="size-4" /> Add subject</Button>} />}
+              {model.yearSubjects.length ? <div className="flex flex-wrap gap-2">{model.yearSubjects.map((subject) => <div key={subject.id} className="flex items-center gap-1"><Button size="sm" variant={model.chosenSubject?.id===subject.id ? "default" : "outline"} onClick={() => setSubjectId(subject.id)}>{subject.name}</Button><Button size="icon-sm" variant="ghost" onClick={()=>{setEditing({kind:"subject",id:subject.id});setDialog("subject");}} aria-label={`Edit ${subject.name}`}><Pencil className="size-4"/></Button></div>)}</div> : <EmptyState icon={BookOpen} title="No subjects in this year" description="Add a subject to start building its syllabus." action={<Button onClick={() => setDialog("subject")}><Plus className="size-4" /> Add subject</Button>} />}
             </Section>
           ) : (
             <EmptyState icon={BookOpen} title="Start with an academic year" description="Create an academic year before adding subjects." action={<Button onClick={() => setDialog("year")}><Plus className="size-4" /> Add academic year</Button>} />
@@ -79,7 +82,7 @@ function SyllabusPage() {
               {model.subjectChapters.length ? <div className="space-y-3">{model.subjectChapters.map((chapter) => {
                 const chapterTopics=model.topics.filter(t=>t.chapterId===chapter.id);
                 return <Card key={chapter.id}><CardContent className="p-4"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-semibold">{chapter.order}. {chapter.title}</p>{chapter.description && <p className="mt-1 text-sm text-muted-foreground">{chapter.description}</p>}</div><div className="flex shrink-0 gap-1"><Button size="sm" variant="ghost" onClick={() => {setEditing({kind:"chapter",id:chapter.id});setDialog("chapter");}}>Edit</Button><Button size="icon-sm" variant="ghost" onClick={() => void archive("chapter",chapter.id)} aria-label={`Archive ${chapter.title}`}><Archive className="size-4" /></Button></div></div>
-                  <div className="mt-3 space-y-2">{chapterTopics.map(topic=><div key={topic.id} className="flex items-start justify-between gap-2 rounded-md bg-muted/40 px-3 py-2"><div className="flex min-w-0 items-start gap-2"><FileText className="mt-0.5 size-4 shrink-0 text-muted-foreground"/><div><p className="text-sm">{topic.order}. {topic.title}</p>{topic.notes && <p className="mt-1 whitespace-pre-wrap text-xs text-muted-foreground">{topic.notes}</p>}</div></div><div className="flex shrink-0"><Button size="sm" variant="ghost" onClick={()=>{setEditing({kind:"topic",id:topic.id});setDialog("topic");}}>Edit</Button><Button size="icon-sm" variant="ghost" onClick={()=>void archive("topic",topic.id)} aria-label={`Archive ${topic.title}`}><Archive className="size-4"/></Button></div></div>)}</div>
+                  <div className="mt-3 space-y-2">{chapterTopics.map(topic=><div key={topic.id} className="flex items-start justify-between gap-2 rounded-md bg-muted/40 px-3 py-2"><div className="flex min-w-0 items-start gap-2"><FileText className="mt-0.5 size-4 shrink-0 text-muted-foreground"/><div><button type="button" className="text-left text-sm font-medium hover:text-primary" onClick={()=>setSelectedTopicId(topic.id)}>{topic.order}. {topic.title}</button>{topic.notes && <p className="mt-1 whitespace-pre-wrap text-xs text-muted-foreground">{topic.notes}</p>}</div></div><div className="flex shrink-0"><Button size="sm" variant="ghost" onClick={()=>{setEditing({kind:"topic",id:topic.id});setDialog("topic");}}>Edit</Button><Button size="icon-sm" variant="ghost" onClick={()=>void archive("topic",topic.id)} aria-label={`Archive ${topic.title}`}><Archive className="size-4"/></Button></div></div>)}</div>
                   <Button size="sm" variant="outline" className="mt-3" onClick={()=>setDialog("topic")}><Plus className="size-4"/> Add topic</Button>
                 </CardContent></Card>;
               })}</div> : <EmptyState icon={FolderPlus} title="No chapters yet" description="Add a chapter or import a text outline. You can review every imported line before it is saved." action={<><Button onClick={()=>setDialog("chapter")}><Plus className="size-4"/> Add chapter</Button><Button variant="outline" onClick={()=>setDialog("import")}><Upload className="size-4"/> Import outline</Button></>}/>}
@@ -94,6 +97,7 @@ function SyllabusPage() {
       {dialog==="chapter" && model?.chosenSubject && <ChapterForm chapter={editing?.kind==="chapter" ? model.chapters.find(x=>x.id===editing.id) ?? null : null} subjectId={model.chosenSubject.id} nextPosition={nextOrder(model.subjectChapters)} onClose={close}/>}
       {dialog==="topic" && model?.chosenSubject && firstChapter && <TopicForm topic={editing?.kind==="topic" ? model.topics.find(x=>x.id===editing.id) ?? null : null} subjectId={model.chosenSubject.id} chapterId={firstChapter.id} chapters={model.subjectChapters} nextPosition={nextOrder(model.topics.filter(t=>t.chapterId===firstChapter.id))} onClose={close}/>}
       {dialog==="import" && model?.chosenSubject && <ImportOutlineDialog subjectId={model.chosenSubject.id} subjectName={model.chosenSubject.name} onClose={close}/>}
+      {selectedTopicId && model && model.topics.find(t=>t.id===selectedTopicId) && <TopicSheet topic={model.topics.find(t=>t.id===selectedTopicId)!} data={model.fullData} onEdit={()=>{setEditing({kind:"topic",id:selectedTopicId});setSelectedTopicId(null);setDialog("topic");}} onArchiveToggle={()=>{const t=model.topics.find(x=>x.id===selectedTopicId);if(t) void topicsRepo.setArchived(t.id,t.archivedAt===null);setSelectedTopicId(null);}} onClose={()=>setSelectedTopicId(null)}/>}
     </div>
   );
 }
