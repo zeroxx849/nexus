@@ -102,7 +102,8 @@ function DashboardPage() {
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
               <QuickLink to="/syllabus" title="Organise your syllabus" detail="Create academic years, subjects, chapters and topics." />
               <QuickLink to="/examinations" title="Plan examinations" detail="Record dates, subjects and assessment components." />
-              <QuickLink to="/resources" title="Collect resources" detail="Keep books, notes, videos and links in one place." />\n              <QuickLink to="/study-system" title="Run your study system" detail="Review weak topics, revise due work, log mistakes and plan today." />
+              <QuickLink to="/resources" title="Collect resources" detail="Keep books, notes, videos and links in one place." />
+              <QuickLink to="/study-system" title="Run your study system" detail="Review weak topics, revise due work, log mistakes and plan today." />
             </div>
           </Section>
         </>
