@@ -11,7 +11,7 @@
  */
 import { z } from "zod";
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 const timestamp = z.iso.datetime({ offset: true });
 
@@ -254,6 +254,15 @@ export const RevisionTaskInput = RevisionTask.omit({id:true,createdAt:true,updat
 export type RevisionTask = z.infer<typeof RevisionTask>;
 export type RevisionTaskInput = z.infer<typeof RevisionTaskInput>;
 
+export const RevisionReview = z.object({
+  id:z.uuid(), revisionTaskId:idRef, topicId:idRef, outcome:z.enum(REVISION_OUTCOMES),
+  intervalDays:z.number().int().min(1).max(3650), reviewedAt:timestamp, notes:text(2000),
+  createdAt:timestamp, updatedAt:timestamp,
+});
+export const RevisionReviewInput = RevisionReview.omit({id:true,createdAt:true,updatedAt:true});
+export type RevisionReview = z.infer<typeof RevisionReview>;
+export type RevisionReviewInput = z.infer<typeof RevisionReviewInput>;
+
 export const MISTAKE_CAUSES = ["concept_gap","recall_gap","careless_error","misread_question","method_error","time_pressure","other"] as const;
 export const MistakeRecord = z.object({
   id:z.uuid(), topicId:idRef, objectiveId:idRef.nullable(), title:name("Mistake",300),
@@ -400,7 +409,7 @@ export function emptyDataSet(): DataSet {
     examinations: [],
     assessmentComponents: [],
     masteryEvidence: [],
-    revisionTasks: [], mistakes: [], studySessions: [],
+    revisionTasks: [], revisionReviews: [], mistakes: [], studySessions: [],
   };
 }
 
@@ -439,7 +448,7 @@ export const REFERENCES: { [K in TableName]: { field: string; table: TableName; 
     { field: "topicId", table: "topics" },
     { field: "objectiveId", table: "learningObjectives" },
   ],
-  revisionTasks: [{field:"topicId",table:"topics"},{field:"objectiveId",table:"learningObjectives"}],
+  revisionTasks: [{field:"topicId",table:"topics"},{field:"objectiveId",table:"learningObjectives"}],\n  revisionReviews: [{field:"revisionTaskId",table:"revisionTasks"},{field:"topicId",table:"topics"}],
   mistakes: [{field:"topicId",table:"topics"},{field:"objectiveId",table:"learningObjectives"}],
   studySessions: [{field:"topicId",table:"topics"}],
 };
