@@ -89,6 +89,20 @@ describe("backup validation and restore planning", () => {
     }
   });
 
+
+  it("upgrades Phase 1 schema backups with an empty mastery evidence table", () => {
+    const backup = buildBackup(emptyDataSet(), DEFAULT_SETTINGS, new Date("2026-12-24T00:00:00.000Z"));
+    const legacy = { ...backup, schemaVersion: 1, data: { ...backup.data } } as Record<string, unknown>;
+    delete (legacy.data as Record<string, unknown>).masteryEvidence;
+    const parsed = parseBackup(JSON.stringify(legacy));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.backup.schemaVersion).toBe(1);
+      expect(parsed.backup.data.masteryEvidence).toEqual([]);
+      expect(parsed.backup.invalid).toEqual([]);
+    }
+  });
+
   it("rejects damaged JSON and non-Nexus files", () => {
     expect(parseBackup("{").ok).toBe(false);
     expect(parseBackup(JSON.stringify({ hello: "world" })).ok).toBe(false);
