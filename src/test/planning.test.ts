@@ -11,6 +11,10 @@ describe("Phase 2 planning rules",()=>{
   expect(result[0]?.reasons.some(x=>x.includes("Repeated low evidence"))).toBe(true);
   expect(result[0]?.reasons.some(x=>x.includes("unresolved mistake"))).toBe(true);
  });
+ it("does not label a merely lowest but strong dimension as a weakness",()=>{
+  const strong=[ev("a","recall",4),ev("b","recall",4),ev("c","understanding",4),ev("d","understanding",4)];
+  expect(findWeaknesses([topic("t1")],strong,[],[],new Date("2026-12-02T00:00:00Z"))).toEqual([]);
+ });
  it("uses bounded interval multipliers for revision ratings",()=>{
   expect(nextRevisionInterval("again",9)).toBe(1);
   expect(nextRevisionInterval("hard",5)).toBe(6);
