@@ -30,6 +30,7 @@ export class NexusDatabase extends Dexie {
   resources!: Table<TableRecords["resources"], string>;
   examinations!: Table<TableRecords["examinations"], string>;
   assessmentComponents!: Table<TableRecords["assessmentComponents"], string>;
+  masteryEvidence!: Table<TableRecords["masteryEvidence"], string>;
   meta!: Table<MetaRow, string>;
 
   constructor(name: string = DB_NAME) {
@@ -45,6 +46,20 @@ export class NexusDatabase extends Dexie {
       resources: "id, subjectId, chapterId, topicId",
       examinations: "id, academicYearId, startDate, *subjectIds",
       assessmentComponents: "id, examinationId, subjectId",
+      meta: "key",
+    });
+    this.version(2).stores({
+      academicLevels: "id",
+      academicYears: "id, levelId",
+      subjects: "id, academicYearId",
+      chapters: "id, subjectId",
+      topics: "id, subjectId, chapterId",
+      learningObjectives: "id, subjectId, topicId",
+      prerequisiteLinks: "id, topicId, requiresTopicId",
+      resources: "id, subjectId, chapterId, topicId",
+      examinations: "id, academicYearId, startDate, *subjectIds",
+      assessmentComponents: "id, examinationId, subjectId",
+      masteryEvidence: "id, topicId, objectiveId, dimension, occurredAt",
       meta: "key",
     });
     this.on("populate", (tx) => {
