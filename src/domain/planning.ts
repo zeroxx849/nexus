@@ -32,9 +32,11 @@ export function buildStudyPlan(topics:Topic[], flags:WeaknessFlag[], revisions:R
  const candidates=topics.filter(t=>!t.archivedAt&&!alreadyPlanned.has(t.id)).map(t=>{
   const f=map.get(t.id); const dueCount=due.filter(r=>r.topicId===t.id).length;
   const mistakeCount=mistakes.filter(m=>m.topicId===t.id&&m.status==="open").length;
-  const subjectExam=exams.some(e=>e.startDate>=today&&e.subjectIds.includes(t.subjectId));
-  const priority=(f?.priority??0)+dueCount*2+mistakeCount*2+(subjectExam?2:0);
-  return {topic:t,priority,reason:[f?.reasons[0],dueCount?dueCount+" revision(s) due":null,mistakeCount?mistakeCount+" open mistake(s)":null,subjectExam?"Upcoming subject exam":null].filter(Boolean).join(" · ")||"Continue syllabus coverage"};
+  const nextExam=exams.filter(e=>e.startDate>=today&&e.subjectIds.includes(t.subjectId)).sort((a,b)=>a.startDate.localeCompare(b.startDate))[0];
+  const daysToExam=nextExam?Math.max(0,Math.round((new Date(nextExam.startDate+"T00:00:00").getTime()-new Date(today+"T00:00:00").getTime())/86400000)):null;
+  const examUrgency=daysToExam===null?0:daysToExam<=7?4:daysToExam<=14?3:daysToExam<=30?2:1;
+  const priority=(f?.priority??0)+dueCount*2+mistakeCount*2+examUrgency;
+  return {topic:t,priority,reason:[f?.reasons[0],dueCount?dueCount+" revision(s) due":null,mistakeCount?mistakeCount+" open mistake(s)":null,nextExam?"Exam in "+daysToExam+" day(s)":null].filter(Boolean).join(" · ")||"Continue syllabus coverage"};
  }).sort((a,b)=>b.priority-a.priority);
  for(const c of candidates){if(remaining<15)break;const minutes=Math.min(45,remaining);result.push({topicId:c.topic.id,minutes,reason:c.reason,priority:c.priority});remaining-=minutes;}
  return result;
