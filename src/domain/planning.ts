@@ -27,9 +27,9 @@ export function nextRevisionInterval(outcome:"again"|"hard"|"good"|"easy",curren
 }
 export function buildStudyPlan(topics:Topic[], flags:WeaknessFlag[], revisions:RevisionTask[], mistakes:MistakeRecord[], exams:{startDate:string;subjectIds:string[]}[], sessions:StudySession[], capacityMinutes:number, from=new Date()):{topicId:string;minutes:number;reason:string;priority:number}[]{
  const today=from.toISOString().slice(0,10); const used=sessions.filter(s=>s.plannedFor===today&&s.status!=="skipped").reduce((n,s)=>n+s.minutes,0);
- let remaining=Math.max(0,capacityMinutes-used); const due=revisions.filter(r=>r.status!=="completed"&&r.dueAt.slice(0,10)<=today);
+ let remaining=Math.max(0,capacityMinutes-used); const alreadyPlanned=new Set(sessions.filter(s=>s.plannedFor===today&&s.status==="planned").map(s=>s.topicId)); const due=revisions.filter(r=>r.status!=="completed"&&r.dueAt.slice(0,10)<=today);
  const map=new Map(flags.map(f=>[f.topicId,f])); const result=[];
- const candidates=topics.filter(t=>!t.archivedAt).map(t=>{
+ const candidates=topics.filter(t=>!t.archivedAt&&!alreadyPlanned.has(t.id)).map(t=>{
   const f=map.get(t.id); const dueCount=due.filter(r=>r.topicId===t.id).length;
   const mistakeCount=mistakes.filter(m=>m.topicId===t.id&&m.status==="open").length;
   const subjectExam=exams.some(e=>e.startDate>=today&&e.subjectIds.includes(t.subjectId));
