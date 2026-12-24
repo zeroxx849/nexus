@@ -61,7 +61,7 @@ export class NexusDatabase extends Dexie {
       assessmentComponents: "id, examinationId, subjectId",
       masteryEvidence: "id, topicId, objectiveId, dimension, occurredAt",
       meta: "key",
-    });
+    }).upgrade((tx) => tx.table("meta").put({ key: "schemaVersion", value: SCHEMA_VERSION }));
     this.on("populate", (tx) => {
       const now = new Date().toISOString();
       void tx.table("meta").bulkAdd([
