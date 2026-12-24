@@ -61,7 +61,9 @@ const Envelope = z.object({
  * `MIGRATIONS[n]` converts version n data to version n + 1. Empty while there is
  * only schema version 1.
  */
-const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {};
+const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
+  1: (data) => ({ ...data, masteryEvidence: Array.isArray(data.masteryEvidence) ? data.masteryEvidence : [] }),
+};
 
 export interface InvalidRecord {
   table: TableName;
