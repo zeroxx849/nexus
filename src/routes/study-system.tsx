@@ -8,7 +8,7 @@ import { useLive } from "@/data/use-live";
 import { masteryEvidenceRepo, mistakesRepo, revisionRepo, revisionReviewsRepo, studySessionsRepo, topicsRepo, objectivesRepo, prerequisitesRepo, examsRepo, studyCapacityRepo } from "@/data/repository";
 import { findWeaknesses, buildStudyPlan, nextRevisionInterval } from "@/domain/planning";
 import { useApp } from "@/features/shell/app-context";
-import { emptyDataSet, type MistakeRecordInput, type RevisionTask } from "@/domain/schemas";
+import type { MistakeRecordInput, RevisionTask } from "@/domain/schemas";
 
 export const Route=createFileRoute("/study-system")({head:()=>({meta:[{title:"Study System · Nexus"}]}),component:StudySystemPage});
 type Tab="overview"|"revision"|"weaknesses"|"mistakes"|"planner";
@@ -19,7 +19,7 @@ function StudySystemPage(){
  const [mistakeTitle,setMistakeTitle]=useState(""); const [mistakeTopic,setMistakeTopic]=useState(""); const [mistakeCause,setMistakeCause]=useState<MistakeRecordInput["cause"]>("concept_gap"); const [mistakeDescription,setMistakeDescription]=useState(""); const [correction,setCorrection]=useState(""); const [mistakeFollowUp,setMistakeFollowUp]=useState("");
  const [revisionTopic,setRevisionTopic]=useState(""); const [revisionDate,setRevisionDate]=useState(today); const [manualTopic,setManualTopic]=useState(""); const [manualDate,setManualDate]=useState(today); const [manualMinutes,setManualMinutes]=useState(30);
  const data=useLive(async()=>{const [topics,objectives,evidence,revisions,reviews,mistakes,links,exams,sessions]=await Promise.all([topicsRepo.list(),objectivesRepo.list(),masteryEvidenceRepo.list(),revisionRepo.list(),revisionReviewsRepo.list(),mistakesRepo.list(),prerequisitesRepo.list(),examsRepo.list(),studySessionsRepo.list()]);return {topics,objectives,evidence,revisions,reviews,mistakes,links,exams,sessions};},[]);
- const live=data.data ?? emptyDataSet(); const activeTopics=live.topics.filter(t=>!t.archivedAt);
+ const live=data.data ?? {topics:[],objectives:[],evidence:[],revisions:[],reviews:[],mistakes:[],links:[],exams:[],sessions:[]}; const activeTopics=live.topics.filter(t=>!t.archivedAt);
  const flags=useMemo(()=>findWeaknesses(live.topics,live.evidence,live.mistakes,live.links,new Date()),[live]);
  const due=useMemo(()=>live.revisions.filter(r=>r.status!=="completed"&&r.dueAt.slice(0,10)<=today).sort((a,b)=>a.dueAt.localeCompare(b.dueAt)) ,[live,today]);
  const openMistakes=live.mistakes.filter(m=>m.status==="open");
