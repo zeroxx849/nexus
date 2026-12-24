@@ -104,7 +104,21 @@ describe("backup validation and restore planning", () => {
     }
   });
 
-  it("rejects damaged JSON and non-Nexus files", () => {
+\n  it("upgrades Phase 2 schema backups with empty planner, revision and mistake tables", () => {
+    const backup = buildBackup(emptyDataSet(), DEFAULT_SETTINGS, new Date("2026-12-24T00:00:00.000Z"));
+    const legacy = JSON.parse(JSON.stringify(backup)) as { schemaVersion: number; data: Record<string, unknown> };
+    legacy.schemaVersion = 2;
+    delete legacy.data["revisionTasks"]; delete legacy.data["mistakes"]; delete legacy.data["studySessions"];
+    const parsed = parseBackup(JSON.stringify(legacy));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.backup.data.revisionTasks).toEqual([]);
+      expect(parsed.backup.data.mistakes).toEqual([]);
+      expect(parsed.backup.data.studySessions).toEqual([]);
+      expect(parsed.backup.invalid).toEqual([]);
+    }
+  });
+\n  it("rejects damaged JSON and non-Nexus files", () => {
     expect(parseBackup("{").ok).toBe(false);
     expect(parseBackup(JSON.stringify({ hello: "world" })).ok).toBe(false);
   });
