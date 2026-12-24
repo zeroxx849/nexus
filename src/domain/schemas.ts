@@ -217,6 +217,7 @@ export const AssessmentComponent = componentFields
 // ---------- Mastery evidence ----------
 // Each event is a dated observation, not a permanent judgement about the student.
 export const MASTERY_DIMENSIONS = ["exposure", "understanding", "recall", "application"] as const;
+export type MasteryDimension = (typeof MASTERY_DIMENSIONS)[number];
 export const MASTERY_DIMENSION_LABELS: Record<(typeof MASTERY_DIMENSIONS)[number], string> = {
   exposure: "Exposure",
   understanding: "Understanding",
