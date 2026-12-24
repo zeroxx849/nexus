@@ -7,13 +7,13 @@ import { cn } from "@/lib/utils";
 import { BRAND_ICON as BrandIcon, NAV_ITEMS, TAGLINE } from "./nav";
 
 const itemClass =
-  "flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring";
+  "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring";
 const activeClass = "bg-sidebar-accent font-medium text-sidebar-accent-foreground";
 
 function Brand() {
   return (
     <div className="flex items-center gap-2.5 px-2.5">
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
         <BrandIcon className="size-4.5" aria-hidden />
       </span>
       <div className="min-w-0">
@@ -26,43 +26,42 @@ function Brand() {
 
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const click = onNavigate ? { onClick: onNavigate } : {};
+  const groups = [
+    { label: "Workspace", items: NAV_ITEMS.filter((item) => ["Dashboard", "My Syllabus", "Examinations", "Resources"].includes(item.label)) },
+    { label: "Learning intelligence", items: NAV_ITEMS.filter((item) => ["Learning Intelligence", "Weakness Radar", "Mistake Journal"].includes(item.label)) },
+    { label: "Planning", items: NAV_ITEMS.filter((item) => ["Study Planner", "Revision", "Past Papers", "Focus Tracker", "Academic History"].includes(item.label)) },
+    { label: "Preferences", items: NAV_ITEMS.filter((item) => item.label === "Settings") },
+  ];
   return (
-    <nav aria-label="Main" className="flex flex-col gap-0.5">
-      {NAV_ITEMS.map((item) => {
-        const Icon = item.icon;
-        if (item.kind === "active") {
-          return (
-            <Link
-              key={item.label}
-              to={item.to}
-              className={itemClass}
-              activeProps={{ className: activeClass }}
-              activeOptions={{ exact: item.to === "/" }}
-              {...click}
-            >
-              <Icon className="size-4 shrink-0" aria-hidden />
-              <span className="truncate">{item.label}</span>
-            </Link>
-          );
-        }
-        return (
-          <Link
-            key={item.label}
-            to="/planned/$moduleId"
-            params={{ moduleId: item.moduleId }}
-            className={cn(itemClass, "text-muted-foreground")}
-            activeProps={{ className: activeClass }}
-            aria-label={`${item.label}, planned for Phase ${item.phase}`}
-            {...click}
-          >
-            <Icon className="size-4 shrink-0" aria-hidden />
-            <span className="min-w-0 flex-1 truncate">{item.label}</span>
-            <span className="shrink-0 rounded-sm border border-border px-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-              Phase {item.phase}
-            </span>
-          </Link>
-        );
-      })}
+    <nav aria-label="Main" className="flex flex-col gap-5">
+      {groups.map((group) => group.items.length > 0 && (
+        <section key={group.label} className="space-y-1.5">
+          <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/70">{group.label}</p>
+          <div className="flex flex-col gap-0.5">
+            {group.items.map((item) => {
+              const Icon = item.icon;
+              if (item.kind === "active") {
+                return (
+                  <Link key={item.label} to={item.to} className={itemClass}
+                    activeProps={{ className: activeClass }} activeOptions={{ exact: item.to === "/" }} {...click}>
+                    <Icon className="size-4 shrink-0" aria-hidden />
+                    <span className="truncate">{item.label}</span>
+                  </Link>
+                );
+              }
+              return (
+                <Link key={item.label} to="/planned/$moduleId" params={{ moduleId: item.moduleId }}
+                  className={cn(itemClass, "text-muted-foreground")} activeProps={{ className: activeClass }}
+                  aria-label={`${item.label}, planned for Phase ${item.phase}`} {...click}>
+                  <Icon className="size-4 shrink-0" aria-hidden />
+                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                  <span className="shrink-0 rounded border border-border/70 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-muted-foreground">P{item.phase}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      ))}
     </nav>
   );
 }
@@ -106,7 +105,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
 
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col gap-4 border-r border-sidebar-border bg-sidebar py-4 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col gap-5 border-r border-sidebar-border bg-sidebar py-4 lg:flex">
         <div className="px-2">
           <Brand />
         </div>
@@ -139,7 +138,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <main id="main" className="lg:pl-60">
-        <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</div>
+        <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-10 lg:py-9">{children}</div>
       </main>
     </div>
   );
