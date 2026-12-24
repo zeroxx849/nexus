@@ -1,29 +1,49 @@
-# Welcome to your Lovable project
+# Nexus — Academic Intelligence
 
-This project was built with [Lovable](https://lovable.dev).
+**Understand. Plan. Execute. Improve.**
 
-## Build with Lovable
+Nexus is a private-by-design, local-first academic workspace for one student. It is being built in phases, with academic records stored in the browser rather than a hosted application database.
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+## Current implementation
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+The project uses TanStack Start and TanStack Router with React and TypeScript. Dexie/IndexedDB is the intended local persistence layer; Zod is used for data validation.
+
+The current Phase 1 source includes:
+- Initial app shell and route structure
+- Academic data schemas and IndexedDB database/repository layer
+- Backup/restore and erase-data operations
+- Syllabus parsing and assessment/date domain helpers
+- Shared UI components and initial route placeholders
+- A GitHub Actions workflow intended to run tests, type-checking, linting and a production build
+
+**Important:** Phase 1 is not complete yet. The dashboard, syllabus and examination workflows still need implementation and browser verification. The verification workflow has been added but has not yet produced a successful run. Do not treat the app as production-ready or assume offline behaviour is verified.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Requirements: Bun (latest stable) and a modern browser.
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+```bash
+bun install
+bun run dev
 ```
 
-## Built with
+Verification commands:
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+```bash
+bun run test
+bunx tsc --noEmit
+bun run lint
+bun run build
+```
+
+## Data and privacy principles
+
+- Academic records belong in IndexedDB on the user's device.
+- No hosted academic database, account system, analytics, advertising, or paid AI API is part of the current scope.
+- Backups are explicit user-initiated JSON exports.
+- Restores must be validated before data is changed.
+- Never send academic records to an external AI service without an explicit user-approved export.
+
+## Roadmap
+
+See [roadmap.md](./roadmap.md) for phase status and acceptance criteria.
