@@ -18,7 +18,7 @@ describe("Phase 2 planning rules",()=>{
  });
  it("keeps weakness confidence low when evidence covers exposure only",()=>{
   const evidence=[ev("e1","exposure",4),ev("e2","exposure",4),ev("e3","exposure",4),ev("e4","exposure",4)];
-  const result=findWeaknesses([topic("t1")],evidence,[],[],new Date("2026-12-02T00:00:00Z"));
+  const result=findWeaknesses([topic("t1")],evidence,[],[],new Date("2026-12-24T00:00:00Z"));
   expect(result[0]?.confidence).toBe("low");
  });
  it("raises confidence only when multiple core dimensions have repeated evidence",()=>{
