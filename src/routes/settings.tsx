@@ -101,7 +101,9 @@ function SettingsPage() {
     setRestore(null);setRestoreError(null);
     if(!file)return;
     if(file.size>25*1024*1024){setRestoreError("This file is larger than the 25 MB backup limit.");return;}
-    const result=parseBackup(await file.text());
+    let contents: string;
+    try { contents=await file.text(); } catch { setRestoreError("The selected file could not be read. Choose a valid Nexus JSON backup and try again."); return; }
+    const result=parseBackup(contents);
     if(!result.ok){setRestoreError(result.error);return;}
     if(result.backup.invalid.length){const sample=result.backup.invalid.slice(0,3).map(item=>`${item.table}[${item.index}]: ${item.reason}`).join("; ");setRestoreError(`The backup contains ${result.backup.invalid.length} invalid record(s). Nothing was restored. ${sample}${result.backup.invalid.length>3?" …":""}`);return;}
     const local=await readAllData();
