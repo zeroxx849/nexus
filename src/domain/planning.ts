@@ -15,7 +15,7 @@ export function findWeaknesses(topics:Topic[], evidence:MasteryEvidence[], mista
   if(!summary.totalEvidence){reasons.push("No mastery evidence recorded");priority+=1;} else if(summary.totalEvidence<2){reasons.push("Only one observation; more evidence is needed");priority+=1;}
   const prereq=links.filter(l=>l.topicId===topic.id).filter(l=>{const s=summarizeTopicMastery(l.requiresTopicId,evidence);return s.totalEvidence===0||(["recall","application","understanding"] as const).some(d=>s.dimensions[d].evidenceCount>=2&&s.dimensions[d].recentAverage!==null&&s.dimensions[d].recentAverage<2.5);});
   if(prereq.length){reasons.push("A prerequisite may need attention first");priority+=2;}
-  if(reasons.length) flags.push({topicId:topic.id,reasons,priority,confidence:summary.totalEvidence>=4?"high":summary.totalEvidence>=2?"medium":"low"});
+  const keyDimensions=["recall","understanding","application"] as const; const keyEvidence=keyDimensions.reduce((n,d)=>n+summary.dimensions[d].evidenceCount,0); const independentlyAssessed=keyDimensions.filter(d=>summary.dimensions[d].evidenceCount>=2).length; const confidence:WeaknessFlag["confidence"]=keyEvidence>=6&&independentlyAssessed>=2?"high":keyEvidence>=2&&independentlyAssessed>=1?"medium":"low"; if(reasons.length) flags.push({topicId:topic.id,reasons,priority,confidence});
  }
  return flags.sort((a,b)=>b.priority-a.priority);
 }
