@@ -1,6 +1,6 @@
 import {describe,expect,it} from "vitest";
 import {findWeaknesses,nextRevisionInterval,buildStudyPlan} from "@/domain/planning";
-import type {Topic,MasteryEvidence,MistakeRecord,RevisionTask,ExamResult} from "@/domain/schemas";
+import type {Topic,MasteryEvidence,MistakeRecord,RevisionTask,ExamResult,AssessmentComponent} from "@/domain/schemas";
 import { buildDailyBriefing, buildAcademicTimeline, forecastSubjectReadiness } from "@/domain/phase3-insights";
 const topic=(id:string):Topic=>({id,subjectId:"s",chapterId:"c",title:id,notes:"",order:1,createdAt:"2026-01-01T00:00:00Z",updatedAt:"2026-01-01T00:00:00Z",archivedAt:null});
 const ev=(id:string,dimension:MasteryEvidence["dimension"],level:number):MasteryEvidence=>({id,topicId:"t1",objectiveId:null,dimension,level,evidenceType:"practice_question",occurredAt:"2026-12-01T00:00:00Z",notes:"",createdAt:"2026-12-01T00:00:00Z",updatedAt:"2026-12-01T00:00:00Z"});
@@ -83,6 +83,12 @@ describe("Phase 3 academic insights",()=>{
   expect(forecast.low).toBeLessThanOrEqual(forecast.midpoint!);
   expect(forecast.high).toBeGreaterThanOrEqual(forecast.midpoint!);
   expect(forecast.sampleCount).toBe(3);
+ });
+ it("withholds a component-based forecast until every configured component is recorded",()=>{
+  const make=(id:string,componentId:string,marks:number):ExamResult=>({id,examinationId:"exam-a",subjectId:"s",componentId,satAt:"2026-12-20T00:00:00Z",marksAwarded:marks,maxMarks:50,grade:"",topicIds:[],objectiveIds:[],notes:"",createdAt:"2026-12-20T00:00:00Z",updatedAt:"2026-12-20T00:00:00Z"});
+  const component=(id:string):AssessmentComponent=>({id,examinationId:"exam-a",subjectId:"s",name:id,maxMarks:50,passMarks:null,weightPercent:null,order:1,createdAt:"2026-12-01T00:00:00Z",updatedAt:"2026-12-01T00:00:00Z"});
+  const forecast=forecastSubjectReadiness([make("r1","written",35)],"s",[component("written"),component("practical")]);
+  expect(forecast.sampleCount).toBe(0);
  });
  it("counts component rows from one exam as one readiness sample",()=>{
   const make=(id:string,componentId:string,marks:number):ExamResult=>({id,examinationId:"same-exam",subjectId:"s",componentId,satAt:"2026-12-20T00:00:00Z",marksAwarded:marks,maxMarks:50,grade:"",topicIds:[],objectiveIds:[],notes:"",createdAt:"2026-12-20T00:00:00Z",updatedAt:"2026-12-20T00:00:00Z"});
