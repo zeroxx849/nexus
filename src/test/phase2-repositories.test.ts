@@ -60,6 +60,15 @@ describe("Phase 2 local repositories",()=>{
   await studySessionsRepo.remove(session.id);
   expect(await studySessionsRepo.list()).toHaveLength(0);
  });
+ it("creates generated planner sessions atomically",async()=>{
+  const topic=await makeTopic();
+  const valid={topicId:topic.id,plannedFor:"2026-12-24",minutes:30,priority:"normal" as const,status:"planned" as const,notes:"Suggested"};
+  await expect(studySessionsRepo.createMany([valid,{...valid,topicId:"00000000-0000-4000-8000-000000000000"}])).rejects.toThrow();
+  expect(await studySessionsRepo.list()).toHaveLength(0);
+  const rows=await studySessionsRepo.createMany([valid,{...valid,plannedFor:"2026-12-25"}]);
+  expect(rows).toHaveLength(2);
+  expect(await studySessionsRepo.list()).toHaveLength(2);
+ });
  it("persists daily planner capacity in local metadata",async()=>{
   await studyCapacityRepo.setDailyCapacity(180);
   expect(await studyCapacityRepo.getDailyCapacity()).toBe(180);
