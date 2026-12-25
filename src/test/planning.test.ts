@@ -16,6 +16,16 @@ describe("Phase 2 planning rules",()=>{
   const result=findWeaknesses([topic("t1")],evidence,[],[],new Date("2026-12-02T00:00:00Z"));
   expect(result[0]?.reasons[0]).toContain("recall, application");
  });
+ it("keeps weakness confidence low when evidence covers exposure only",()=>{
+  const evidence=[ev("e1","exposure",4),ev("e2","exposure",4),ev("e3","exposure",4),ev("e4","exposure",4)];
+  const result=findWeaknesses([topic("t1")],evidence,[],[],new Date("2026-12-02T00:00:00Z"));
+  expect(result[0]?.confidence).toBe("low");
+ });
+ it("raises confidence only when multiple core dimensions have repeated evidence",()=>{
+  const evidence=[ev("r1","recall",2),ev("r2","recall",2),ev("a1","application",2),ev("a2","application",2),ev("u1","understanding",2),ev("u2","understanding",2)];
+  const result=findWeaknesses([topic("t1")],evidence,[],[],new Date("2026-12-02T00:00:00Z"));
+  expect(result[0]?.confidence).toBe("high");
+ });
  it("prioritises due mistake follow-up checks",()=>{
   const mistake={id:"m",topicId:"t1",objectiveId:null,title:"Error",description:"",cause:"concept_gap",correction:"",status:"open",followUpAt:"2026-12-23T00:00:00.000Z",createdAt:"2026-12-20T00:00:00.000Z",updatedAt:"2026-12-20T00:00:00.000Z"} as MistakeRecord;
   const plan=buildStudyPlan([topic("t1")],[],[],[mistake],[],[],60,new Date("2026-12-24T12:00:00Z"));
