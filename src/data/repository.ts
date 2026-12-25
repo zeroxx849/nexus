@@ -598,6 +598,9 @@ async function validateExamResult(input: ExamResultInput, excludeId?: string): P
       (component.subjectId !== null && component.subjectId !== input.subjectId)) {
       throw new ValidationError("Choose an assessment component belonging to this examination and subject.");
     }
+    if (input.maxMarks !== null && input.maxMarks !== component.maxMarks) {
+      throw new ValidationError("Full marks must match the configured assessment component.");
+    }
   }
   const topics = await Promise.all(input.topicIds.map((id) => db.topics.get(id)));
   if (topics.some((topic) => !topic || topic.archivedAt || topic.subjectId !== input.subjectId)) {
