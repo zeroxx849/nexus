@@ -130,7 +130,7 @@ Implementation sequence and privacy/acceptance contract: [Phase 4 implementation
 - [x] Phase 5 reliability plan and acceptance contract
 - [x] Backup parser enforces the 25 MB limit before JSON parsing
 - [x] Backup timestamp and record-count manifest validation, preserving legacy schema migration
-- [x] Restore preview surfaces unknown tables; invalid-record errors include actionable examples
+- [x] Restore preview surfaces unknown tables; invalid-record and relationship errors include actionable examples
 - [x] Offline shell reports warmed route coverage instead of claiming readiness after registration alone
 - [x] Optional browser storage estimate and explicit persistent-storage request
 - [x] Optional Devanagari digit display for dates and timestamps; stored academic dates remain canonical
