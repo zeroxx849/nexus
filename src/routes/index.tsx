@@ -30,7 +30,7 @@ function DashboardPage() {
     if (!data.data) return null;
     const live = <T extends { archivedAt?: string | null }>(items: T[]) => items.filter((item) => !item.archivedAt);
     const exams = data.data.exams
-      .filter((exam) => exam.startDate >= today)
+      .filter((exam) => (exam.endDate ?? exam.startDate) >= today)
       .sort((a, b) => a.startDate.localeCompare(b.startDate))
       .slice(0, 4);
     return {
@@ -91,7 +91,7 @@ function DashboardPage() {
             >
               {active.exams.length ? (
                 <div className="divide-y divide-border/80">
-                  {active.exams.map((exam, index) => {
+                  {active.exams.map((exam) => {
                     const days = Math.round((new Date(exam.startDate + "T00:00:00Z").getTime() - new Date(today + "T00:00:00Z").getTime()) / 86400000);
                     return (
                       <div key={exam.id} className="flex items-center gap-4 py-3.5 first:pt-0 last:pb-0">
@@ -102,7 +102,7 @@ function DashboardPage() {
                           <p className="truncate text-[13px] font-semibold">{exam.title}</p>
                           <p className="mt-1 truncate text-xs capitalize text-muted-foreground">{exam.kind.replaceAll("_", " ")}</p>
                         </div>
-                        <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-[10px] font-medium tabular-nums text-muted-foreground">{days === 0 ? "Today" : days === 1 ? "Tomorrow" : `${days} days`}</span>
+                        <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-[10px] font-medium tabular-nums text-muted-foreground">{exam.startDate < today && exam.endDate && exam.endDate >= today ? "In progress" : days === 0 ? "Today" : days === 1 ? "Tomorrow" : `${days} days`}</span>
                       </div>
                     );
                   })}
