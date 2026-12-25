@@ -101,7 +101,12 @@ See [Phase 2 implementation plan](./docs/phase2-implementation-plan.md).
 Implementation sequence and acceptance rules: [Phase 3 implementation plan](./docs/phase3-implementation-plan.md).
 
 ## Phase 4 — AI Integration
+
+**Implementation status: in progress on `nexus-phase4`.**
+
 Structured Nexus Intelligence Exchange using explicit JSON export/import, context packaging and validation. No automatic data transfer and no paid AI APIs.
+
+Implementation sequence and privacy/acceptance contract: [Phase 4 implementation plan](./docs/phase4-implementation-plan.md).
 
 ## Phase 5 — Reliability and Refinement
 Offline/PWA hardening, Nepali and mixed-language support, responsive usability, performance, data recovery, documentation and final QA.
