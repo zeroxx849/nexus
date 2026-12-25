@@ -228,6 +228,23 @@
 
 /* Nexus finishing layer: quiet editorial hierarchy and tactile controls. */
 @layer components {
+  .control {
+    min-height: 2.25rem;
+    width: 100%;
+    border: 1px solid var(--color-input);
+    border-radius: 0.5rem;
+    background: var(--color-card);
+    padding: 0.5rem 0.75rem;
+    color: var(--color-foreground);
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .control:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
   .nexus-surface {
     background:
       radial-gradient(ellipse at 12% 0%, oklch(0.99 0.018 86 / 0.72), transparent 38%),
