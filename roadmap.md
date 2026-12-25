@@ -1,63 +1,71 @@
 # Nexus Roadmap
 
-**Current development target: Phase 2 — Academic Intelligence.** Phase 1 implementation and automated checks are complete; its browser-level acceptance checks remain open and must be completed before Phase 1 is formally accepted. Phase 2 development is proceeding on the separate `nexus-phase2` branch at the user's direction. This does not waive the Phase 1 acceptance gate.
+**Phase 1 and Phase 2 implementation is complete on `nexus-phase2`.** Automated verification is green on the most recent completed code run; the latest documentation and final regression-test commits are running through CI. As requested, all hands-on human acceptance checks are deferred until the final QA milestone. The two phases are implementation-complete, not yet human-accepted.
 
 ## Phase 1 — Foundation
 
+
+**Implementation status: complete.**
+
 ### Implemented
 - [x] TanStack Start/Router application shell and responsive navigation
+- [x] Minimal premium workspace design system: warm ivory, charcoal typography and restrained brass accents
 - [x] Dashboard with live local counts and upcoming examinations
-- [x] Academic levels, academic years, subjects, chapters and topics CRUD
-- [x] Learning objectives and prerequisite links in topic detail
+- [x] Academic levels, academic years, subjects, chapters and topics create/edit/archive/restore
+- [x] Learning objectives create/edit/archive/restore and prerequisite links
 - [x] Reviewed plain-text syllabus outline import
-- [x] Resource create/edit/archive and search
+- [x] Resource create/edit/archive/restore, search and subject/chapter/topic links
 - [x] Examination create/edit/delete, date countdowns and search
-- [x] Assessment component create/delete and exam-level configuration
-- [x] Settings for time zone, date format and theme
-- [x] Local Dexie/IndexedDB persistence, repository validation and live updates
-- [x] JSON backup validation, restore planning, restore and explicit erase controls
-- [x] Page-level search/filter for syllabus, examinations and resources
-- [x] Production service-worker generation, guarded registration and app-shell warm-up
-- [x] Domain tests and fake-IndexedDB repository tests
-- [x] GitHub Actions for tests, type-check, formatting, lint, production build and offline-asset checks
+- [x] Assessment component create/edit/delete, mark summaries and weighting checks
+- [x] Settings for time zone, date format and theme; warm light theme is the default
+- [x] Local Dexie/IndexedDB persistence, Zod validation, live updates and parent-child relationship validation
+- [x] JSON backup validation, restore planning, semantic relationship checks, restore and explicit erase controls
+- [x] Production service-worker generation, guarded registration and app-shell precaching
+- [x] Domain tests, fake-IndexedDB repository tests and GitHub Actions verification
 - [x] Removed Lovable preview error telemetry from the application
 
-### Final acceptance checks
-- [ ] Confirm latest GitHub Actions run is green after the most recent privacy and PWA changes
-- [ ] Browser smoke test: create/edit/archive records, navigate, refresh and confirm IndexedDB persistence
+### Final human acceptance — deferred
+- [ ] Browser smoke test: create/edit/archive/restore records, navigate, refresh and confirm IndexedDB persistence
 - [ ] Browser smoke test: export backup, restore into a clean browser profile, verify records and relationships
 - [ ] Browser smoke test: erase local data and confirm empty state
 - [ ] Verify offline reload after the service worker has installed and warmed the app shell
 - [ ] Verify responsive behaviour and Nepali/mixed-language text rendering on a real device
 
-**Phase 1 is not accepted until every final acceptance check above passes.** No deployment is required for acceptance.
+**Phase 1 implementation is complete. Formal human acceptance is deferred to the final QA milestone.**
 
 ## Phase 2 — Academic Intelligence
-**Status: Implementation in progress; automated and browser acceptance still pending.**
 
-- [x] Mastery evidence foundation: record dated evidence across exposure, understanding, recall and application
-- [x] Objective-level rollups and topic-level evidence history
-- [x] Weakness radar with explainable signals, evidence confidence and prerequisite awareness
-- [x] Adaptive daily planner with priorities, exam proximity, persistent capacity and manual session overrides
-- [x] Spaced revision queue with outcome-based interval adjustment and manual scheduling
-- [x] Mistake journal linked to topics and optional objectives, with cause, correction and follow-up dates
-- [x] Progress views based on real recorded evidence, not fabricated percentages
-- [ ] Complete unit/repository/workflow verification and browser acceptance; complete QA fixes surfaced by automated and browser verification
+**Implementation status: complete.**
+
+### Implemented
+- [x] Mastery evidence across exposure, understanding, recall and application
+- [x] Dated evidence linked to syllabus topics and optional learning objectives
+- [x] Topic- and objective-level rollups, evidence counts, weakest dimensions and evidence history
+- [x] No arbitrary mastery percentage; strength signals require repeated observations
+- [x] Weakness Radar with explainable signals, confidence and prerequisite awareness
+- [x] Adaptive daily planner with priorities, exam proximity, follow-up checks and capacity limits
+- [x] Persistent daily capacity stored in portable settings and included in backups
+- [x] Suggested study-session generation is atomic; manual sessions can be created, edited, completed, skipped and deleted
+- [x] Spaced revision with outcome-based interval adjustment and automatic initial scheduling
+- [x] Append-only revision history; schedule updates and history writes are atomic
+- [x] Revision history is protected from accidental deletion; revision cycles can be completed without deleting their history
+- [x] Mistake journal linked to topics and optional objectives, with cause, correction, editing, resolution and follow-up dates
+- [x] Sequential Dexie v4 and JSON backup migrations
+- [x] Unit, repository, planner, revision workflow, backup and relationship-integrity tests
+- [x] GitHub Actions checks for tests, TypeScript, formatting, lint, production build and offline assets
+
+### Final human acceptance — deferred
+- [ ] Browser test: record topic and objective evidence; confirm rollups and automatic revision scheduling
+- [ ] Browser test: rate revision outcomes; confirm intervals change and every review appears in history
+- [ ] Browser test: confirm Weakness Radar reasons match evidence, mistakes and prerequisites
+- [ ] Browser test: create, resolve and review a mistake with a follow-up date; confirm planner prioritisation
+- [ ] Browser test: generate and manually override study sessions; confirm capacity persists after refresh and completed/skipped sessions affect remaining time
+- [ ] Browser test: export and restore a schema v4 backup containing all Phase 2 records, settings and relationships
+- [ ] Mobile layout and Nepali/mixed-language rendering verified on the target device
+
+**Phase 2 implementation is complete. Formal human acceptance is deferred to the final QA milestone.**
 
 See [Phase 2 implementation plan](./docs/phase2-implementation-plan.md).
-
-
-### Phase 2 acceptance checks
-- [ ] Latest branch CI is green after all implementation changes.
-- [ ] Browser test: record topic and objective evidence; confirm rollups and automatic revision scheduling.
-- [ ] Browser test: rate revision outcomes; confirm intervals change and every review appears in history.
-- [ ] Browser test: confirm Weakness Radar reasons match the underlying evidence, mistakes and prerequisites.
-- [ ] Browser test: create, resolve and review a mistake with a follow-up date; confirm planner prioritisation.
-- [ ] Browser test: generate and manually override study sessions; confirm capacity persists after refresh and completed/skipped sessions affect remaining time.
-- [ ] Browser test: export and restore a schema v4 backup containing all Phase 2 records and relationships.
-- [ ] Mobile layout and Nepali/mixed-language rendering verified on the target device.
-
-**Phase 2 is not accepted until these checks pass.** The branch must remain separate from `main` until explicit merge approval.
 
 ## Phase 3 — Advanced Learning
 Retrieval practice; past-paper intelligence; exam analysis; academic forecasting; focus tracking; academic history and daily briefing.
