@@ -36,7 +36,7 @@
 
 @theme inline {
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, "Segoe UI", "Noto Sans Devanagari",
-    "Kohinoor Devanagari", "Mangal", sans-serif;
+    "Noto Sans Devanagari", "Kohinoor Devanagari", "Mangal", sans-serif;
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
@@ -170,6 +170,7 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    line-height: 1.55;
     font-feature-settings: "tnum" 0;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -198,6 +199,10 @@
     border-color: var(--input);
     border-radius: 0.7rem;
     transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  }
+
+  textarea {
+    line-height: 1.65;
   }
 
   input::placeholder,
