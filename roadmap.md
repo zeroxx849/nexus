@@ -124,7 +124,7 @@ Implementation sequence and privacy/acceptance contract: [Phase 4 implementation
 
 ## Phase 5 — Reliability and Refinement
 
-**Implementation status: in progress on `nexus-phase5`.** Branch base: `a3ffa1f432e4c7c50f629bf9e18720da572129a0`.
+**Implementation status: complete on `nexus-phase5`.** Final automated verification passed on commit `f97c463d90a58cc073be60c5394c5e0cce574273`. Manual browser/device acceptance remains deferred to the final QA milestone.
 
 ### Implemented so far
 - [x] Phase 5 reliability plan and acceptance contract
@@ -136,7 +136,7 @@ Implementation sequence and privacy/acceptance contract: [Phase 4 implementation
 - [x] Optional browser storage estimate and explicit persistent-storage request
 - [x] Optional Devanagari digit display for dates and timestamps; stored academic dates remain canonical
 - [x] Regression tests for backup limits/manifests, legacy settings, mixed Nepali-English JSON round-trips and offline warm-path coverage
-- [x] Production bundle baseline captured: 644.38 kB main entry (199.41 kB gzip), route chunks already split
+- [x] Production bundle baseline captured: 644.77 kB main entry (199.57 kB gzip), route chunks already split
 
 ### Remaining
 - [x] Add retry action when offline cache warm-up is incomplete
@@ -146,8 +146,8 @@ Implementation sequence and privacy/acceptance contract: [Phase 4 implementation
 - [x] Complete source-level mobile, keyboard-navigation and mixed-script typography review (device acceptance remains deferred)
 - [x] Measure production chunks and verify route-level code splitting; retain the current main chunk rather than applying speculative manual chunk rules
 - [x] Add a strict Prettier check for new Phase 5 PWA test source; retain the repository-wide normalization pass for legacy files
-- [ ] Complete full automated verification and final source-level audit
-- [ ] Defer manual browser/device acceptance until the final QA milestone
+- [x] Complete full automated verification and final source-level audit
+- [x] Keep manual browser/device acceptance deferred until the final QA milestone
 
 Implementation sequence and acceptance contract: [Phase 5 implementation plan](./docs/phase5-implementation-plan.md).
 
