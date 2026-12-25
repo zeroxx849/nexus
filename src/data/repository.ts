@@ -373,13 +373,11 @@ export const studyCapacityRepo = {
 };
 
  
+/**
+ * Review history is append-only and is written only by revisionRepo.recordReview,
+ * in the same IndexedDB transaction as the updated schedule.
+ */
 export const revisionReviewsRepo = {
- list: ():Promise<RevisionReview[]> => getDb().revisionReviews.orderBy("reviewedAt").reverse().toArray(),
- async create(input:RevisionReviewInput):Promise<RevisionReview> {
-  const db=getDb();
-  const task=await db.revisionTasks.get(input.revisionTaskId);
-  if(!task || task.topicId!==input.topicId) throw new ValidationError("Revision history must belong to its revision task.");
-  await validateTopicObjective(input.topicId,null);
-  return createValidatedRepo("revisionReviews",RevisionReview,RevisionReviewInput).create(input);
- },
+  list: (): Promise<RevisionReview[]> =>
+    getDb().revisionReviews.orderBy("reviewedAt").reverse().toArray(),
 };
