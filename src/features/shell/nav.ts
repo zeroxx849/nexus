@@ -20,7 +20,7 @@ export interface ActiveNavItem {
   kind: "active";
   label: string;
   icon: LucideIcon;
-  to: "/" | "/syllabus" | "/learning-intelligence" | "/study-system" | "/examinations" | "/resources" | "/settings" | "/advanced-learning";
+  to: "/" | "/syllabus" | "/learning-intelligence" | "/study-system" | "/examinations" | "/resources" | "/settings" | "/advanced-learning" | "/academic-insights";
 }
 export interface PlannedNavItem {
   kind: "planned";
@@ -44,25 +44,15 @@ export const NAV_ITEMS: NavItem[] = [
   { kind: "active", label: "Mistake Journal", icon: NotebookPen, to: "/study-system" },
   { kind: "active", label: "Examinations", icon: CalendarClock, to: "/examinations" },
   { kind: "active", label: "Active Learning", icon: Brain, to: "/advanced-learning" },
+  { kind: "active", label: "Exam Results", icon: BookOpenCheck, to: "/academic-insights" },
+  { kind: "active", label: "Daily Briefing", icon: CalendarDays, to: "/academic-insights" },
+  { kind: "active", label: "Focus Tracker", icon: Timer, to: "/academic-insights" },
   {
     kind: "planned",
-    label: "Focus Tracker",
-    icon: Timer,
-    moduleId: "focus-tracker",
-    phase: 3,
-    summary: "Time focused study sessions and record what was covered.",
-    dependsOn: "It will build on the Study Planner from Phase 2.",
-  },
   { kind: "active", label: "Resources", icon: Library, to: "/resources" },
+  { kind: "active", label: "Academic History", icon: History, to: "/academic-insights" },
   {
     kind: "planned",
-    label: "Academic History",
-    icon: History,
-    moduleId: "academic-history",
-    phase: 3,
-    summary: "A long-term record of milestones and results across academic years.",
-    dependsOn: "Archived years and subjects are kept now so this history can be built later.",
-  },
   { kind: "active", label: "Settings", icon: Settings, to: "/settings" },
 ];
 
