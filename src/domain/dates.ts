@@ -66,18 +66,19 @@ export function examCountdown(startDate: string, endDate: string | null, today: 
 }
 
 /** Formats a stored `YYYY-MM-DD` date for display. Returns the raw value if invalid. */
-export function formatIsoDate(iso: string | null, pattern: string): string {
+export function formatIsoDate(iso: string | null, pattern: string, numberSystem: "latn" | "deva" = "latn"): string {
   if (!iso) return "";
   if (!isValidIsoDate(iso)) return iso;
   const [y, m, d] = iso.split("-").map(Number);
-  return format(new Date(y ?? 0, (m ?? 1) - 1, d ?? 1), pattern);
+  const formatted = format(new Date(y ?? 0, (m ?? 1) - 1, d ?? 1), pattern);
+  return numberSystem === "deva" ? formatted.replace(/[0-9]/g, (digit) => String.fromCharCode(0x0966 + Number(digit))) : formatted;
 }
 
 /** Formats a stored UTC timestamp in the configured time zone. */
-export function formatTimestamp(timestamp: string, timeZone: string): string {
+export function formatTimestamp(timestamp: string, timeZone: string, numberSystem: "latn" | "deva" = "latn"): string {
   const date = new Date(timestamp);
   if (Number.isNaN(date.getTime())) return timestamp;
-  return new Intl.DateTimeFormat("en-GB", {
+  const formatted = new Intl.DateTimeFormat("en-GB", {
     timeZone,
     year: "numeric",
     month: "short",
@@ -86,4 +87,5 @@ export function formatTimestamp(timestamp: string, timeZone: string): string {
     minute: "2-digit",
     hour12: false,
   }).format(date);
+  return numberSystem === "deva" ? formatted.replace(/[0-9]/g, (digit) => String.fromCharCode(0x0966 + Number(digit))) : formatted;
 }
