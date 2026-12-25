@@ -107,7 +107,7 @@ bun run build
 
 ## Roadmap
 
-See [roadmap.md](./roadmap.md) for implementation status and the deferred final human acceptance gate.
+See [roadmap.md](./roadmap.md) for implementation status. The remaining hands-on checks are documented in the [final acceptance checklist](./docs/final-acceptance-checklist.md).
 
 ## Nexus Intelligence Exchange
 
