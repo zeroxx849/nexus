@@ -134,7 +134,8 @@ Implementation sequence and privacy/acceptance contract: [Phase 4 implementation
 - [x] Offline shell reports warmed route coverage instead of claiming readiness after registration alone
 - [x] Optional browser storage estimate and explicit persistent-storage request
 - [x] Optional Devanagari digit display for dates and timestamps; stored academic dates remain canonical
-- [x] Regression tests for backup limits/manifests, legacy settings, and mixed Nepali-English JSON round-trips
+- [x] Regression tests for backup limits/manifests, legacy settings, mixed Nepali-English JSON round-trips and offline warm-path coverage
+- [x] Production bundle baseline captured: 644.38 kB main entry (199.41 kB gzip), route chunks already split
 
 ### Remaining
 - [ ] Broaden offline/PWA route and failure-path tests
