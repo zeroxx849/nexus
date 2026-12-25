@@ -60,7 +60,7 @@ Phase 3 turns the existing syllabus, evidence, revision and planning foundations
 5. [x] Focus tracking with resilient timer and manual logging.
 6. [x] Unified academic timeline and deterministic daily briefing.
 7. [x] Evidence-gated readiness bands with uncertainty and complete-component requirements.
-8. [x] Responsive UI polish, documentation and automated verification (latest CI confirmation pending).
+8. [x] Responsive UI polish, documentation and automated verification (final CI passed on commit `2b2ab1750cf76abd12290f599d092ce7a8005f04`).
 
 ## Acceptance gates
 
