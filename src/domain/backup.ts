@@ -65,6 +65,7 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
   1: (data) => ({ ...data, masteryEvidence: Array.isArray(data["masteryEvidence"]) ? data["masteryEvidence"] : [] }),
   2: (data) => ({ ...data, revisionTasks: [], mistakes: [], studySessions: [] }),
   3: (data) => ({ ...data, revisionReviews: [] }),
+  4: (data) => ({ ...data, retrievalPrompts: [], retrievalAttempts: [], pastPapers: [], paperQuestions: [] }),
 };
 
 export interface InvalidRecord {
@@ -330,6 +331,32 @@ export function findRelationshipIssues(data: DataSet): string[] {
   for (const mistake of data.mistakes) {
     if (mistake.objectiveId && objectives.get(mistake.objectiveId)?.topicId !== mistake.topicId) {
       issues.push("A mistake is linked to an objective from a different topic.");
+    }
+  }
+  const prompts = new Map(data.retrievalPrompts.map((record) => [record.id, record]));
+  const papers = new Map(data.pastPapers.map((record) => [record.id, record]));
+  for (const prompt of data.retrievalPrompts) {
+    if (prompt.objectiveId && objectives.get(prompt.objectiveId)?.topicId !== prompt.topicId) {
+      issues.push("A retrieval prompt is linked to an objective from a different topic.");
+    }
+  }
+  for (const attempt of data.retrievalAttempts) {
+    const prompt = prompts.get(attempt.promptId);
+    if (!prompt || prompt.topicId !== attempt.topicId || prompt.objectiveId !== attempt.objectiveId) {
+      issues.push("A retrieval attempt does not match its source prompt.");
+    }
+  }
+  for (const question of data.paperQuestions) {
+    const paper = papers.get(question.paperId);
+    if (!paper) continue;
+    if (question.topicIds.some((id) => topics.get(id)?.subjectId !== paper.subjectId)) {
+      issues.push("A past-paper question is mapped to a topic outside its paper subject.");
+    }
+    if (question.objectiveIds.some((id) => {
+      const objective = objectives.get(id);
+      return !objective || !question.topicIds.includes(objective.topicId) || objective.subjectId !== paper.subjectId;
+    })) {
+      issues.push("A past-paper question has an objective that does not match its mapped topics and subject.");
     }
   }
   return [...new Set(issues)];
