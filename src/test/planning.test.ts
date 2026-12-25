@@ -1,6 +1,6 @@
 import {describe,expect,it} from "vitest";
 import {findWeaknesses,nextRevisionInterval,buildStudyPlan} from "@/domain/planning";
-import type {Topic,MasteryEvidence,MistakeRecord} from "@/domain/schemas";
+import type {Topic,MasteryEvidence,MistakeRecord,RevisionTask} from "@/domain/schemas";
 const topic=(id:string):Topic=>({id,subjectId:"s",chapterId:"c",title:id,notes:"",order:1,createdAt:"2026-01-01T00:00:00Z",updatedAt:"2026-01-01T00:00:00Z",archivedAt:null});
 const ev=(id:string,dimension:MasteryEvidence["dimension"],level:number):MasteryEvidence=>({id,topicId:"t1",objectiveId:null,dimension,level,evidenceType:"practice_question",occurredAt:"2026-12-01T00:00:00Z",notes:"",createdAt:"2026-12-01T00:00:00Z",updatedAt:"2026-12-01T00:00:00Z"});
 describe("Phase 2 planning rules",()=>{
@@ -47,6 +47,12 @@ describe("Phase 2 planning rules",()=>{
   expect(nextRevisionInterval("good",3)).toBe(6);
   expect(nextRevisionInterval("easy",2)).toBe(5);
   expect(nextRevisionInterval("easy",3650)).toBe(3650);
+ });
+ it("counts only revision deadlines that have actually passed",()=>{
+  const task=(id:string,dueAt:string):RevisionTask=>({id,topicId:"t1",objectiveId:null,dueAt,intervalDays:1,status:"due",outcome:null,lastReviewedAt:null,notes:"",createdAt:"",updatedAt:""});
+  const revisions=[task("past","2026-12-24T11:59:00.000Z"),task("future","2026-12-24T12:01:00.000Z")];
+  const plan=buildStudyPlan([topic("t1")],[],revisions,[],[],[],60,new Date("2026-12-24T12:00:00.000Z"),"2026-12-24");
+  expect(plan[0]?.reason).toContain("1 revision(s) due");
  });
  it("respects remaining daily study capacity",()=>{
   const sessions=[{id:"x",topicId:"t1",plannedFor:"2026-12-24",minutes:60,priority:"normal" as const,status:"completed" as const,notes:"",createdAt:"",updatedAt:""}];
