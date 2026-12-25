@@ -80,7 +80,7 @@ describe("Phase 3 local repositories", () => {
     })).rejects.toThrow();
   });
 
-  it("migrates schema v4 backups without losing existing records", () => {
+  it("adds empty Phase 3 stores when migrating a schema v4 backup", () => {
     const backup = buildBackup(emptyDataSet(), DEFAULT_SETTINGS, new Date("2026-12-25T00:00:00.000Z"));
     const legacy = JSON.parse(JSON.stringify(backup)) as { schemaVersion: number; data: Record<string, unknown> };
     legacy.schemaVersion = 4;
