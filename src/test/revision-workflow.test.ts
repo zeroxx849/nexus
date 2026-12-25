@@ -63,7 +63,7 @@ describe("atomic revision review workflow", () => {
       },
     );
 
-    const updated = await revisionRepo.get(task.id);
+    const updated = await db.revisionTasks.get(task.id);
     const history = await revisionReviewsRepo.list();
     expect(updated?.dueAt).toBe("2026-12-27T10:00:00.000Z");
     expect(updated?.lastReviewedAt).toBe(reviewedAt);
@@ -98,6 +98,6 @@ describe("atomic revision review workflow", () => {
       ),
     ).rejects.toThrow();
     expect(await revisionReviewsRepo.list()).toHaveLength(0);
-    expect((await revisionRepo.get(task.id))?.dueAt).toBe(task.dueAt);
+    expect((await db.revisionTasks.get(task.id))?.dueAt).toBe(task.dueAt);
   });
 });
