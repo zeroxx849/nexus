@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Activity, BookOpenCheck, CalendarClock, Clock3, History, Plus, Sparkles, Timer, Trash2 } from "lucide-react";
-import { DataState, EmptyState, PageHeader, Section } from "@/components/app/page";
+import { EmptyState, PageHeader, Section } from "@/components/app/page";
 import { Button } from "@/components/ui/button";
 import { useLive } from "@/data/use-live";
 import {
   componentsRepo, examsRepo, examResultsRepo, focusSessionsRepo, masteryEvidenceRepo,
   mistakesRepo, revisionRepo, revisionReviewsRepo, retrievalPromptsRepo, studySessionsRepo,
-  subjectsRepo, topicsRepo,
+  objectivesRepo, subjectsRepo, topicsRepo,
 } from "@/data/repository";
 import { buildAcademicTimeline, buildDailyBriefing, forecastSubjectReadiness } from "@/domain/phase3-insights";
 import type { ExamResult, Examination, FocusSession, Topic } from "@/domain/schemas";
@@ -33,9 +33,9 @@ function isoFromLocal(value: string) {
 }
 function AcademicInsightsPage() {
   const data = useLive(async () => {
-    const [examinations, components, results, subjects, topics, objectives, focusSessions, revisions, mistakes, studySessions, prompts, reviews, evidence, attempts] = await Promise.all([
+    const [examinations, components, results, subjects, topics, objectives, focusSessions, revisions, mistakes, studySessions, prompts, reviews, evidence] = await Promise.all([
       examsRepo.list(), componentsRepo.list(), examResultsRepo.list(), subjectsRepo.list(), topicsRepo.list(),
-      (await import("@/data/repository")).objectivesRepo.list(), focusSessionsRepo.list(), revisionRepo.list(),
+      objectivesRepo.list(), focusSessionsRepo.list(), revisionRepo.list(),
       mistakesRepo.list(), studySessionsRepo.list(), retrievalPromptsRepo.list(), revisionReviewsRepo.list(),
       masteryEvidenceRepo.list(), Promise.resolve([] as Awaited<ReturnType<typeof retrievalPromptsRepo.attempts>>),
     ]);
@@ -219,6 +219,6 @@ function AcademicInsightsPage() {
 function Metric({ label, value }: { label: string; value: string | number }) {
   return <div className="rounded-xl border border-border/80 bg-card px-3 py-3"><p className="text-[10px] font-medium uppercase tracking-[0.13em] text-muted-foreground">{label}</p><p className="mt-1 text-xl font-semibold tabular-nums tracking-tight">{value}</p></div>;
 }
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, children }: { label: string; children: ReactNode }) {
   return <label className="grid min-w-0 gap-1 text-xs font-medium">{label}{children}</label>;
 }
