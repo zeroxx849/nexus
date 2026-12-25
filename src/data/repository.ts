@@ -246,7 +246,12 @@ export const examsRepo = {
 
 export const componentsRepo = {
   ...validatedComponentsBase,
-  remove: (id: string): Promise<void> => getDb().assessmentComponents.delete(id),
+  async remove(id: string): Promise<void> {
+    if (await getDb().examResults.where("componentId").equals(id).count()) {
+      throw new ValidationError("This component has recorded results. Preserve the component and its history.");
+    }
+    await getDb().assessmentComponents.delete(id);
+  },
 };
 
 export const prerequisitesRepo = {
@@ -603,9 +608,8 @@ async function validateExamResult(input: ExamResultInput, excludeId?: string): P
     !input.topicIds.includes(objective.topicId) || objective.subjectId !== input.subjectId)) {
     throw new ValidationError("Every mapped objective must belong to one of the selected topics.");
   }
-  const existing = await db.examResults.where("[examinationId+subjectId]").equals([input.examinationId, input.subjectId]).toArray().catch(async () =>
-    (await db.examResults.where("examinationId").equals(input.examinationId).toArray())
-      .filter((row) => row.subjectId === input.subjectId));
+  const existing = (await db.examResults.where("examinationId").equals(input.examinationId).toArray())
+    .filter((row) => row.subjectId === input.subjectId);
   const others = existing.filter((row) => row.id !== excludeId);
   if (others.some((row) => row.componentId === input.componentId)) {
     throw new ValidationError("A result for this examination, subject and component already exists.");
