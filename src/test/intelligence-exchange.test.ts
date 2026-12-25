@@ -67,7 +67,7 @@ describe("Nexus Intelligence Exchange", () => {
     expect(context.data["learningObjectives"]).toHaveLength(1);
     expect(context.data["masteryEvidence"]).toHaveLength(1);
     expect(context.data["mistakes"]).toBeUndefined();
-    expect(context.counts.masteryEvidence).toBe(1);
+    expect(context.counts["masteryEvidence"]).toBe(1);
     expect(context.scope.includesFreeText).toBe(false);
   });
 
