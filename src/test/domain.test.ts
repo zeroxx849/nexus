@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { summarizeComponents, marksNeededToPass } from "@/domain/assessment";
-import { buildBackup, parseBackup, planRestore } from "@/domain/backup";
+import { buildBackup, findRelationshipIssues, parseBackup, planRestore } from "@/domain/backup";
 import { daysBetween, examCountdown, todayInZone, isValidTimeZone } from "@/domain/dates";
 import { prerequisiteProblem } from "@/domain/prerequisites";
 import { emptyDataSet, DEFAULT_SETTINGS } from "@/domain/schemas";
@@ -131,6 +131,32 @@ describe("backup validation and restore planning", () => {
       expect(parsed.backup.data.revisionReviews).toEqual([]);
       expect(parsed.backup.invalid).toEqual([]);
     }
+  });
+
+  it("detects semantically mismatched academic relationships", () => {
+    const data = emptyDataSet();
+    data.subjects.push(
+      { id: "subject-a", academicYearId: "year-a" } as (typeof data.subjects)[number],
+      { id: "subject-b", academicYearId: "year-b" } as (typeof data.subjects)[number],
+    );
+    data.chapters.push(
+      { id: "chapter-a", subjectId: "subject-a" } as (typeof data.chapters)[number],
+      { id: "chapter-b", subjectId: "subject-b" } as (typeof data.chapters)[number],
+    );
+    data.topics.push(
+      { id: "topic-a", subjectId: "subject-a", chapterId: "chapter-b" } as (typeof data.topics)[number],
+    );
+    data.learningObjectives.push(
+      { id: "objective-a", subjectId: "subject-b", topicId: "topic-a" } as (typeof data.learningObjectives)[number],
+    );
+    data.masteryEvidence.push(
+      { id: "evidence-a", topicId: "topic-a", objectiveId: "objective-a" } as (typeof data.masteryEvidence)[number],
+    );
+
+    const issues = findRelationshipIssues(data);
+    expect(issues).toContain("A topic is linked to a chapter from a different subject.");
+    expect(issues).toContain("A learning objective is linked to a different subject than its topic.");
+    expect(issues).toContain("Mastery evidence is linked to an objective from a different topic.");
   });
 
   it("rejects damaged JSON and non-Nexus files", () => {
