@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { NexusDatabase, setDbForTests } from "@/data/db";
 import { buildBackup, parseBackup } from "@/domain/backup";
 import { DEFAULT_SETTINGS, emptyDataSet } from "@/domain/schemas";
-import { levelsRepo, yearsRepo, subjectsRepo, chaptersRepo, topicsRepo, objectivesRepo, retrievalPromptsRepo, pastPapersRepo, paperQuestionsRepo } from "@/data/repository";
+import { levelsRepo, yearsRepo, subjectsRepo, chaptersRepo, topicsRepo, objectivesRepo, retrievalPromptsRepo, pastPapersRepo, paperQuestionsRepo, examsRepo, componentsRepo, examResultsRepo, focusSessionsRepo } from "@/data/repository";
 
 let db: NexusDatabase;
 beforeEach(() => { db = new NexusDatabase("nexus-phase3-" + crypto.randomUUID()); setDbForTests(db); });
@@ -80,17 +80,79 @@ describe("Phase 3 local repositories", () => {
     })).rejects.toThrow();
   });
 
-  it("adds empty Phase 3 stores when migrating a schema v4 backup", () => {
+  it("records component-level exam results with validated syllabus coverage", async () => {
+    const { subject, topic, objective } = await makeSubject();
+    const exam = await examsRepo.create({
+      title: "Accountancy terminal", kind: "terminal", academicYearId: null,
+      subjectIds: [subject.id], startDate: "2026-12-20", endDate: null, startTime: null,
+      location: "", resultScale: "marks", passPercentage: 40, preparationNotes: "",
+    });
+    const component = await componentsRepo.create({
+      examinationId: exam.id, subjectId: subject.id, name: "Written", maxMarks: 100,
+      passMarks: 40, weightPercent: 100, order: 1,
+    });
+    const result = await examResultsRepo.create({
+      examinationId: exam.id, subjectId: subject.id, componentId: component.id,
+      satAt: "2026-12-20T04:00:00.000Z", marksAwarded: 76, maxMarks: 100,
+      grade: "A", topicIds: [topic.id], objectiveIds: [objective.id], notes: "Good method, improve presentation.",
+    });
+    expect(result.marksAwarded).toBe(76);
+    expect((await examResultsRepo.list())[0]?.id).toBe(result.id);
+    await expect(examResultsRepo.create({
+      examinationId: exam.id, subjectId: subject.id, componentId: component.id,
+      satAt: "2026-12-20T04:00:00.000Z", marksAwarded: 80, maxMarks: 100,
+      grade: "", topicIds: [], objectiveIds: [], notes: "",
+    })).rejects.toThrow("already exists");
+    await expect(componentsRepo.remove(component.id)).rejects.toThrow("recorded results");
+  });
+
+  it("prevents mixing overall and component results for the same exam subject", async () => {
+    const { subject } = await makeSubject();
+    const exam = await examsRepo.create({
+      title: "Business test", kind: "unit_test", academicYearId: null, subjectIds: [subject.id],
+      startDate: "2026-12-21", endDate: null, startTime: null, location: "",
+      resultScale: "marks", passPercentage: null, preparationNotes: "",
+    });
+    await examResultsRepo.create({
+      examinationId: exam.id, subjectId: subject.id, componentId: null,
+      satAt: "2026-12-21T04:00:00.000Z", marksAwarded: 32, maxMarks: 50,
+      grade: "", topicIds: [], objectiveIds: [], notes: "",
+    });
+    await expect(examResultsRepo.create({
+      examinationId: exam.id, subjectId: subject.id, componentId: null,
+      satAt: "2026-12-21T04:00:00.000Z", marksAwarded: 35, maxMarks: 50,
+      grade: "", topicIds: [], objectiveIds: [], notes: "",
+    })).rejects.toThrow("already exists");
+  });
+
+  it("tracks focus sessions and permits only one active timer", async () => {
+    const { topic } = await makeSubject();
+    const session = await focusSessionsRepo.start({
+      topicId: topic.id, plannedMinutes: 25, startedAt: "2026-12-25T10:00:00.000Z", notes: "Closed-book practice",
+    });
+    await expect(focusSessionsRepo.start({
+      topicId: null, plannedMinutes: 15, startedAt: "2026-12-25T10:01:00.000Z", notes: "",
+    })).rejects.toThrow("Finish the active focus session");
+    const finished = await focusSessionsRepo.finish(session.id, "2026-12-25T10:25:00.000Z", 1, "One interruption");
+    expect(finished.actualMinutes).toBe(25);
+    expect(finished.status).toBe("completed");
+  });
+
+  it("adds empty exam and focus stores when migrating a schema v5 backup", () => {
     const backup = buildBackup(emptyDataSet(), DEFAULT_SETTINGS, new Date("2026-12-25T00:00:00.000Z"));
     const legacy = JSON.parse(JSON.stringify(backup)) as { schemaVersion: number; data: Record<string, unknown> };
-    legacy.schemaVersion = 4;
+    legacy.schemaVersion = 5;
     delete legacy.data["retrievalPrompts"];
     delete legacy.data["retrievalAttempts"];
     delete legacy.data["pastPapers"];
     delete legacy.data["paperQuestions"];
+    delete legacy.data["examResults"];
+    delete legacy.data["focusSessions"];
     const parsed = parseBackup(JSON.stringify(legacy));
     expect(parsed.ok).toBe(true);
     if (parsed.ok) {
+      expect(parsed.backup.data.examResults).toEqual([]);
+      expect(parsed.backup.data.focusSessions).toEqual([]);
       expect(parsed.backup.data.retrievalPrompts).toEqual([]);
       expect(parsed.backup.data.retrievalAttempts).toEqual([]);
       expect(parsed.backup.data.pastPapers).toEqual([]);
