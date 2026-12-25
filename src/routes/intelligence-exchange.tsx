@@ -5,7 +5,8 @@ import { AlertTriangle, ArrowDownToLine, Clipboard, FileJson, ShieldCheck, Spark
 import { DataState, EmptyState, PageHeader, Section } from "@/components/app/page";
 import { Button } from "@/components/ui/button";
 import { useLive } from "@/data/use-live";
-import { readAllData } from "@/data/repository";
+import { readAllData, studySessionsRepo } from "@/data/repository";
+import { useApp } from "@/features/shell/app-context";
 import {
   buildContextPackage,
   buildExchangePrompt,
@@ -29,6 +30,7 @@ export const Route = createFileRoute("/intelligence-exchange")({
 
 function IntelligenceExchangePage() {
   const local = useLive(readAllData, []);
+  const { today } = useApp();
   const [subjectIds, setSubjectIds] = useState<string[]>([]);
   const [categories, setCategories] = useState<ContextCategory[]>([...CONTEXT_CATEGORIES]);
   const [includeFreeText, setIncludeFreeText] = useState(false);
@@ -36,11 +38,14 @@ function IntelligenceExchangePage() {
   const [review, setReview] = useState<IntelligenceResponse | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [selectedRecommendationIndices, setSelectedRecommendationIndices] = useState<number[]>([]);
+  const [planDate, setPlanDate] = useState(today);
 
   const invalidatePreview = () => {
     setContext(null);
     setReview(null);
     setImportError(null);
+    setSelectedRecommendationIndices([]);
   };
 
   const toggleSubject = (id: string) => {
@@ -104,10 +109,33 @@ function IntelligenceExchangePage() {
         return;
       }
       setReview(result.response);
+      setSelectedRecommendationIndices([]);
     } catch {
       setImportError("The selected file could not be read.");
     } finally {
       setBusy(false);
+    }
+  };
+
+  const approveRecommendations = async () => {
+    if (!review || !context || !local.data || selectedRecommendationIndices.length === 0) return;
+    const selected = selectedRecommendationIndices
+      .map((index) => review.recommendations[index])
+      .filter((item): item is IntelligenceResponse["recommendations"][number] => Boolean(item?.topicId));
+    if (selected.length === 0) return;
+    try {
+      await studySessionsRepo.createMany(selected.map((item) => ({
+        topicId: item.topicId!,
+        plannedFor: planDate,
+        minutes: item.suggestedMinutes,
+        priority: item.priority,
+        status: "planned" as const,
+        notes: `User-approved external AI suggestion: ${item.title}\\nRationale: ${item.rationale.slice(0, 1300)}\\nContext package: ${context.packageId}`,
+      })));
+      toast.success(`${selected.length} approved suggestion(s) added to the Study Planner.`);
+      setSelectedRecommendationIndices([]);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not add the approved suggestions.");
     }
   };
 
@@ -128,7 +156,7 @@ function IntelligenceExchangePage() {
         </div>
         <div className="rounded-xl border border-border bg-card p-4">
           <div className="flex items-center gap-2 text-sm font-semibold"><FileJson className="size-4 text-primary" /> Structured, not automatic</div>
-          <p className="mt-2 text-xs leading-5 text-muted-foreground">Imported suggestions are validated and displayed for review. They never change your academic records or study plan automatically.</p>
+          <p className="mt-2 text-xs leading-5 text-muted-foreground">Imported suggestions are validated and displayed for review. Nothing is applied unless you separately approve selected, topic-linked study suggestions.</p>
         </div>
       </div>
 
@@ -228,14 +256,27 @@ function IntelligenceExchangePage() {
                       {insight.caveat && <p className="mt-2 text-xs text-muted-foreground">Limit: {insight.caveat}</p>}
                     </article>)}
                   </div>}
-                  {review.recommendations.length > 0 && <div className="space-y-2"><h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Suggested actions · Not applied</h3>
+                  {review.recommendations.length > 0 && <div className="space-y-3"><h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Suggested actions · Approval required</h3>
                     {review.recommendations.map((item, index) => <article key={index} className="rounded-lg border bg-card p-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-sm font-semibold">{item.title}</h4><span className="text-xs text-muted-foreground">{item.suggestedMinutes} min · {item.priority} priority</span></div>
-                      <p className="mt-2 text-sm leading-6">{item.rationale}</p>
-                      {item.topicId && <p className="mt-2 break-all text-[10px] text-muted-foreground">Topic ID: {item.topicId}</p>}
+                      <div className="flex items-start gap-3">
+                        {item.topicId && <input aria-label={`Select ${item.title}`} type="checkbox" checked={selectedRecommendationIndices.includes(index)} onChange={(event) => setSelectedRecommendationIndices((current) => event.target.checked ? [...current, index] : current.filter((value) => value !== index))} className="mt-1 accent-primary" />}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-sm font-semibold">{item.title}</h4><span className="text-xs text-muted-foreground">{item.suggestedMinutes} min · {item.priority} priority</span></div>
+                          <p className="mt-2 text-sm leading-6">{item.rationale}</p>
+                          {item.topicId && <p className="mt-2 text-xs text-muted-foreground">Topic: {local.data?.topics.find((topic) => topic.id === item.topicId)?.title ?? "Linked topic"}</p>}
+                          {!item.topicId && <p className="mt-2 text-xs text-muted-foreground">No topic is linked. This suggestion can be reviewed, but cannot be added to the planner automatically.</p>}
+                        </div>
+                      </div>
                     </article>)}
+                    {selectedRecommendationIndices.length > 0 && <div className="flex flex-col gap-3 rounded-lg border border-primary/20 bg-primary/5 p-3 sm:flex-row sm:items-end sm:justify-between">
+                      <label className="space-y-1 text-xs font-medium">Schedule approved sessions from
+                        <input type="date" min={today} value={planDate} onChange={(event) => setPlanDate(event.target.value)} className="mt-1 block h-9 rounded-md border bg-background px-3 text-sm" />
+                      </label>
+                      <Button onClick={() => void approveRecommendations()} disabled={!planDate}>Approve selected · Add to Study Planner</Button>
+                    </div>}
+                    <p className="text-xs leading-5 text-muted-foreground">Approval creates planned study sessions for the selected topic-linked suggestions only. Importing or reviewing the response never writes to your academic records.</p>
                   </div>}
-                  <div className="flex items-start gap-2 rounded-lg border border-amber-700/20 bg-amber-700/5 p-3 text-xs leading-5 text-muted-foreground"><AlertTriangle className="mt-0.5 size-4 shrink-0" /> External AI output may be inaccurate. Nexus has checked the format and references, not the truth of the analysis. No academic records have been changed.</div>
+                  <div className="flex items-start gap-2 rounded-lg border border-amber-700/20 bg-amber-700/5 p-3 text-xs leading-5 text-muted-foreground"><AlertTriangle className="mt-0.5 size-4 shrink-0" /> External AI output may be inaccurate. Nexus has checked the format and references, not the truth of the analysis. Importing this response has not changed your academic records.</div>
                 </div>}
               </div>
             </Section>
