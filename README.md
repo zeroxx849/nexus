@@ -108,3 +108,7 @@ bun run build
 ## Roadmap
 
 See [roadmap.md](./roadmap.md) for implementation status and the deferred final human acceptance gate.
+
+## Nexus Intelligence Exchange
+
+The Intelligence Exchange is a manual, provider-neutral workflow. Nexus prepares a subject-scoped JSON context package locally; the user reviews and downloads it, then chooses whether to share it with an external AI tool. Nexus makes no AI-provider requests and has no API keys, account connection, automatic upload, or paid AI API dependency. Free-text notes and answers are excluded unless explicitly enabled. Structured external responses are size-limited, schema-checked, bound to the exact context package, and displayed for review only; they never update academic records automatically. See [the Phase 4 implementation plan](./docs/phase4-implementation-plan.md).
