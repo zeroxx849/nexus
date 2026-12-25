@@ -165,6 +165,24 @@ describe("Phase 3 local repositories", () => {
     expect(finished.status).toBe("completed");
   });
 
+  it("can finish a persisted focus timer after an overnight or multi-day gap", async () => {
+    const { topic } = await makeSubject();
+    const session = await focusSessionsRepo.start({
+      topicId: topic.id,
+      plannedMinutes: 25,
+      startedAt: "2026-12-20T04:00:00.000Z",
+      notes: "Timer persisted while the app was closed",
+    });
+    const finished = await focusSessionsRepo.finish(
+      session.id,
+      "2026-12-21T05:00:00.000Z",
+      3,
+      "Resumed after more than 24 hours",
+    );
+    expect(finished.actualMinutes).toBe(1500);
+    expect(finished.status).toBe("completed");
+  });
+
   it("rejects cross-subject exam-result mappings during backup parsing", () => {
     const data = emptyDataSet();
     const stamp = "2026-12-25T00:00:00.000Z";
