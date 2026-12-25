@@ -149,8 +149,11 @@ describe("backup validation and restore planning", () => {
     data.learningObjectives.push(
       { id: "objective-a", subjectId: "subject-b", topicId: "topic-a" } as (typeof data.learningObjectives)[number],
     );
+    data.topics.push(
+      { id: "topic-b", subjectId: "subject-b", chapterId: "chapter-b" } as (typeof data.topics)[number],
+    );
     data.masteryEvidence.push(
-      { id: "evidence-a", topicId: "topic-a", objectiveId: "objective-a" } as (typeof data.masteryEvidence)[number],
+      { id: "evidence-a", topicId: "topic-b", objectiveId: "objective-a" } as (typeof data.masteryEvidence)[number],
     );
 
     const issues = findRelationshipIssues(data);
