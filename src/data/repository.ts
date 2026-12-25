@@ -317,6 +317,27 @@ export const revisionRepo = {
  ...createValidatedRepo("revisionTasks",RevisionTask,RevisionTaskInput),
  async create(input:RevisionTaskInput){await validateTopicObjective(input.topicId,input.objectiveId);return createValidatedRepo("revisionTasks",RevisionTask,RevisionTaskInput).create(input);},
  async update(id:string,input:RevisionTaskInput){await validateTopicObjective(input.topicId,input.objectiveId);return createValidatedRepo("revisionTasks",RevisionTask,RevisionTaskInput).update(id,input);},
+ /** Commits a review event and its next schedule together, so history cannot drift from task state. */
+ async recordReview(reviewInput:RevisionReviewInput,nextTaskInput:RevisionTaskInput):Promise<void>{
+  const db=getDb();
+  const now=nowIso();
+  const reviewData=parseOrThrow(RevisionReviewInput,reviewInput);
+  const nextData=parseOrThrow(RevisionTaskInput,nextTaskInput);
+  if(reviewData.topicId!==nextData.topicId || reviewData.revisionTaskId===""){
+   throw new ValidationError("Revision history and next schedule must refer to the same task.");
+  }
+  await validateTopicObjective(nextData.topicId,nextData.objectiveId);
+  const review=parseOrThrow(RevisionReview,{...reviewData,id:newId(),createdAt:now,updatedAt:now});
+  await db.transaction("rw",db.revisionTasks,db.revisionReviews,async()=>{
+   const current=await db.revisionTasks.get(reviewData.revisionTaskId);
+   if(!current || current.topicId!==reviewData.topicId){
+    throw new ValidationError("This revision task no longer exists.");
+   }
+   const updated=parseOrThrow(RevisionTask,{...current,...nextData,updatedAt:now});
+   await db.revisionTasks.put(updated);
+   await db.revisionReviews.add(review);
+  });
+ },
 };
 export const mistakesRepo = {
  ...createValidatedRepo("mistakes",MistakeRecord,MistakeRecordInput),
