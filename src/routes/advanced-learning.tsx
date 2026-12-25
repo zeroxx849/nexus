@@ -8,7 +8,7 @@ import {
   objectivesRepo, paperQuestionsRepo, pastPapersRepo, retrievalPromptsRepo,
   subjectsRepo, topicsRepo,
 } from "@/data/repository";
-import type { PaperQuestion, PastPaper, RetrievalAttemptInput, RetrievalPrompt } from "@/domain/schemas";
+import type { PaperQuestion, PastPaper, RetrievalAttempt, RetrievalAttemptInput, RetrievalPrompt } from "@/domain/schemas";
 
 export const Route = createFileRoute("/advanced-learning")({
   head: () => ({
@@ -88,12 +88,13 @@ function AdvancedLearningPage() {
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not save the prompt."); }
   }
 
-  async function recordAttempt(prompt: RetrievalPrompt, input: RetrievalAttemptInput) {
+  async function recordAttempt(prompt: RetrievalPrompt, input: RetrievalAttemptInput): Promise<boolean> {
     setError(""); setNotice("");
     try {
       await retrievalPromptsRepo.recordAttempt(input);
       setNotice("Attempt saved. The next review date has been updated.");
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not save this attempt."); }
+      return true;
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not save this attempt."); return false; }
   }
 
   async function savePaper(event: FormEvent<HTMLFormElement>) {
@@ -255,8 +256,8 @@ function AdvancedLearningPage() {
 function RetrievalPromptCard({ prompt, topicLabel, attempts, onAttempt }: {
   prompt: RetrievalPrompt;
   topicLabel: string;
-  attempts: { id: string; attemptedAt: string; outcome: string; confidence: number; intervalDays: number; answer: string; notes: string }[];
-  onAttempt: (input: RetrievalAttemptInput) => void;
+  attempts: RetrievalAttempt[];
+  onAttempt: (input: RetrievalAttemptInput) => Promise<boolean>;
 }) {
   const [answer, setAnswer] = useState("");
   const [confidence, setConfidence] = useState("3");
@@ -267,7 +268,7 @@ function RetrievalPromptCard({ prompt, topicLabel, attempts, onAttempt }: {
       <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="text-xs text-muted-foreground">{topicLabel} · {prompt.promptType.replaceAll("_", " ")}</p><h3 className="mt-1 font-semibold">{prompt.title}</h3></div><span className="rounded-full border border-border px-2.5 py-1 text-[11px] text-muted-foreground">{prompt.lastAttemptAt ? `Next · ${new Date(prompt.dueAt).toLocaleDateString()}` : "New prompt"}</span></div>
       <p className="mt-3 whitespace-pre-wrap text-sm">{prompt.prompt}</p>
       <details className="mt-2 text-sm"><summary className="cursor-pointer text-xs font-medium text-primary">Show reference answer after checking</summary><p className="mt-2 whitespace-pre-wrap rounded-lg bg-muted/40 p-3 text-muted-foreground">{prompt.referenceAnswer || "No reference answer saved."}</p></details>
-      <form onSubmit={(event) => { event.preventDefault(); onAttempt({ promptId: prompt.id, topicId: prompt.topicId, objectiveId: prompt.objectiveId, attemptedAt: new Date().toISOString(), answer: answer.trim(), confidence: Number(confidence), outcome, notes: "" }); setAnswer(""); }}>
+      <form onSubmit={async (event) => { event.preventDefault(); const saved = await onAttempt({ promptId: prompt.id, topicId: prompt.topicId, objectiveId: prompt.objectiveId, attemptedAt: new Date().toISOString(), answer: answer.trim(), confidence: Number(confidence), outcome, notes: "" }); if (saved) setAnswer(""); }}>
         <label className="mt-3 grid gap-1 text-xs font-medium">Your answer<textarea required value={answer} onChange={(event) => setAnswer(event.target.value)} rows={2} placeholder="Attempt from memory before checking the reference." className="rounded-md border bg-card p-2 text-sm font-normal" /></label>
         <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
           <label className="grid gap-1 text-xs font-medium">Confidence<select value={confidence} onChange={(event) => setConfidence(event.target.value)} className="h-9 rounded-md border bg-card px-2 text-sm font-normal"><option value="1">1 · Very low</option><option value="2">2 · Low</option><option value="3">3 · Moderate</option><option value="4">4 · High</option><option value="5">5 · Very high</option></select></label>
