@@ -1,0 +1,70 @@
+# Phase 5 — Refinement & Reliability
+
+**Branch:** `nexus-phase5`  
+**Base:** Phase 4 verified commit `a3ffa1f432e4c7c50f629bf9e18720da572129a0`  
+**Status:** In progress  
+**Non-goals:** no merge to `main`, no production deployment, no manual device acceptance until implementation and automated verification are complete.
+
+## Objective
+
+Make Nexus dependable for daily academic use on a student's own device, including unreliable connectivity, limited storage, long-running sessions, and English/Nepali mixed-language content. Preserve the existing local-first architecture and warm-ivory visual identity.
+
+## Workstreams
+
+### 1. Data integrity and recovery
+- Enforce the documented 25 MB backup size limit before parsing JSON.
+- Validate backup envelope metadata and any declared record-count manifest.
+- Improve restore preview with explicit invalid-record and unknown-table warnings.
+- Preserve atomic restore semantics and add regression tests for malformed, oversized, truncated and inconsistent backups.
+- Surface browser storage availability/usage estimates where supported; never imply that a browser estimate is a guarantee.
+- Explain that browser storage can be evicted and recommend regular external JSON backups.
+
+### 2. Offline/PWA reliability
+- Replace the binary online/offline hint with an honest connectivity and offline-readiness status.
+- Report service-worker support, registration, cache warm-up and unsupported/disabled states without claiming offline readiness prematurely.
+- Add an explicit retry/prewarm action where it can be safely invoked.
+- Keep previews and development environments from registering a service worker.
+- Expand automated tests for warm-path coverage and status decisions.
+
+### 3. Nepali and mixed-language usability
+- Preserve UTF-8 throughout import, export, backup, search and forms.
+- Improve Devanagari font fallback and line-height/wrapping for mixed English/Nepali text.
+- Add a locale preference for display formatting where supported; stored dates remain canonical Gregorian ISO dates.
+- Do not claim Bikram Sambat conversion unless a verified conversion implementation and test dataset are included. Calendar conversion is a separate explicit feature, not a cosmetic formatting change.
+- Test Nepali characters, combining marks, punctuation, and mixed-script search/display.
+
+### 4. Performance and responsive refinement
+- Audit production chunk output and identify avoidable shared-bundle weight.
+- Lazy-load heavy visualisation/secondary workspace code where it measurably reduces initial payload.
+- Reduce unnecessary re-renders and large-list work only where profiling or code inspection supports it.
+- Refine narrow mobile layouts, touch targets, long labels and dense tables without changing the warm ivory/charcoal/brass design language.
+- Respect reduced-motion preferences and keyboard navigation.
+
+### 5. Automated quality gates and documentation
+- Strengthen formatting CI so it detects committed formatting drift instead of silently rewriting files during verification.
+- Keep tests, type-check, lint, production build and offline asset checks green.
+- Document storage limitations, backup cadence, offline behaviour, locale scope and recovery steps.
+
+## Implementation order
+
+1. Establish this plan and capture the Phase 4 baseline.
+2. Harden backup parsing and restore reporting with focused tests.
+3. Implement truthful storage and offline status surfaces.
+4. Improve Nepali/mixed-language formatting and typography.
+5. Audit and improve production bundle splitting and mobile layouts.
+6. Strengthen CI and documentation.
+7. Run the full automated suite and a final source-level audit.
+
+## Acceptance criteria
+
+Phase 5 is implementation-complete only when:
+- Backup parsing rejects oversized and structurally inconsistent files before restore planning.
+- Restore remains atomic and clearly reports records that will be skipped or unknown data that will be ignored.
+- Storage and offline indicators report only capabilities actually detected; unsupported browser APIs degrade gracefully.
+- English/Nepali mixed-script text remains readable and round-trips through JSON import/export without corruption.
+- The locale setting affects supported display formatting without changing stored academic dates.
+- Production bundle output is reviewed and avoidable heavy code is split where practical, with measured build evidence.
+- Mobile and keyboard usability regressions are covered by automated tests where feasible.
+- CI passes on `nexus-phase5`.
+
+Manual browser/device acceptance (real offline launch, persistence, backup/restore, erasure, responsive device inspection and Nepali rendering) remains intentionally deferred to the final QA milestone after all implementation phases.
