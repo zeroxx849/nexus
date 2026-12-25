@@ -39,6 +39,7 @@ function IntelligenceExchangePage() {
   const [importError, setImportError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [selectedRecommendationIndices, setSelectedRecommendationIndices] = useState<number[]>([]);
+  const [appliedRecommendationIndices, setAppliedRecommendationIndices] = useState<number[]>([]);
   const [planDate, setPlanDate] = useState(today);
 
   const invalidatePreview = () => {
@@ -46,6 +47,7 @@ function IntelligenceExchangePage() {
     setReview(null);
     setImportError(null);
     setSelectedRecommendationIndices([]);
+    setAppliedRecommendationIndices([]);
   };
 
   const toggleSubject = (id: string) => {
@@ -110,6 +112,7 @@ function IntelligenceExchangePage() {
       }
       setReview(result.response);
       setSelectedRecommendationIndices([]);
+      setAppliedRecommendationIndices([]);
     } catch {
       setImportError("The selected file could not be read.");
     } finally {
@@ -133,6 +136,7 @@ function IntelligenceExchangePage() {
         notes: `User-approved external AI suggestion: ${item.title}\\nRationale: ${item.rationale.slice(0, 1300)}\\nContext package: ${context.packageId}`,
       })));
       toast.success(`${selected.length} approved suggestion(s) added to the Study Planner.`);
+      setAppliedRecommendationIndices((current) => [...new Set([...current, ...selectedRecommendationIndices])]);
       setSelectedRecommendationIndices([]);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not add the approved suggestions.");
@@ -198,7 +202,7 @@ function IntelligenceExchangePage() {
 
               <label className="flex items-start gap-3 rounded-lg border border-amber-700/20 bg-amber-700/5 p-3 text-sm">
                 <input type="checkbox" checked={includeFreeText} onChange={(event) => { setIncludeFreeText(event.target.checked); invalidatePreview(); }} className="mt-0.5 accent-primary" />
-                <span><span className="font-medium">Include free-text notes and answers</span><span className="mt-1 block text-xs leading-5 text-muted-foreground">Off by default. May include personal notes, mistake details, corrections, prompts, answers, or other information you would not want to share externally.</span></span>
+                <span><span className="font-medium">Include free-text notes and answers</span><span className="mt-1 block text-xs leading-5 text-muted-foreground">Off by default. Excludes free-form notes, descriptions, corrections, prompts, answers, locations, and URLs. Record names and syllabus text remain for context, so inspect the exact JSON before sharing.</span></span>
               </label>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -245,7 +249,7 @@ function IntelligenceExchangePage() {
                 {review && <div className="space-y-4 rounded-xl border border-border bg-muted/15 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div><p className="text-sm font-semibold">External analysis · Review only</p><p className="text-xs text-muted-foreground">{review.providerLabel || "Unspecified provider"} · {new Date(review.generatedAt).toLocaleString()}</p></div>
-                    <Button variant="ghost" size="sm" onClick={() => setReview(null)}>Clear review</Button>
+                    <Button variant="ghost" size="sm" onClick={() => { setReview(null); setSelectedRecommendationIndices([]); setAppliedRecommendationIndices([]); }}>Clear review</Button>
                   </div>
                   <p className="whitespace-pre-wrap text-sm leading-6">{review.summary}</p>
                   {review.insights.length > 0 && <div className="space-y-2"><h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Insights</h3>
@@ -259,11 +263,12 @@ function IntelligenceExchangePage() {
                   {review.recommendations.length > 0 && <div className="space-y-3"><h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Suggested actions · Approval required</h3>
                     {review.recommendations.map((item, index) => <article key={index} className="rounded-lg border bg-card p-3">
                       <div className="flex items-start gap-3">
-                        {item.topicId && <input aria-label={`Select ${item.title}`} type="checkbox" checked={selectedRecommendationIndices.includes(index)} onChange={(event) => setSelectedRecommendationIndices((current) => event.target.checked ? [...current, index] : current.filter((value) => value !== index))} className="mt-1 accent-primary" />}
+                        {item.topicId && !appliedRecommendationIndices.includes(index) && <input aria-label={`Select ${item.title}`} type="checkbox" checked={selectedRecommendationIndices.includes(index)} onChange={(event) => setSelectedRecommendationIndices((current) => event.target.checked ? [...current, index] : current.filter((value) => value !== index))} className="mt-1 accent-primary" />}
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-sm font-semibold">{item.title}</h4><span className="text-xs text-muted-foreground">{item.suggestedMinutes} min · {item.priority} priority</span></div>
                           <p className="mt-2 text-sm leading-6">{item.rationale}</p>
                           {item.topicId && <p className="mt-2 text-xs text-muted-foreground">Topic: {local.data?.topics.find((topic) => topic.id === item.topicId)?.title ?? "Linked topic"}</p>}
+                          {appliedRecommendationIndices.includes(index) && <p className="mt-2 text-xs font-medium text-primary">Added to Study Planner</p>}
                           {!item.topicId && <p className="mt-2 text-xs text-muted-foreground">No topic is linked. This suggestion can be reviewed, but cannot be added to the planner automatically.</p>}
                         </div>
                       </div>
