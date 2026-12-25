@@ -65,6 +65,17 @@ describe("Phase 3 local repositories", () => {
       objectiveIds: [objective.id], notes: "",
     });
     expect((await paperQuestionsRepo.list(paper.id))[0]?.id).toBe(question.id);
+    const secondChapter = await chaptersRepo.create({ subjectId: subject.id, title: "Company accounts", description: "", order: 2 });
+    const secondTopic = await topicsRepo.create({ subjectId: subject.id, chapterId: secondChapter.id, title: "Share capital", notes: "", order: 1 });
+    const secondObjective = await objectivesRepo.create({ subjectId: subject.id, topicId: secondTopic.id, text: "Explain share capital", order: 1 });
+    const mappedQuestion = await paperQuestionsRepo.create({
+      paperId: paper.id, questionNumber: "Q3", subQuestion: "",
+      prompt: "Analyse the accounting treatment and explain the capital structure.", marks: 10,
+      difficulty: "challenging", questionType: "long_answer", topicIds: [topic.id, secondTopic.id],
+      objectiveIds: [objective.id, secondObjective.id], notes: "",
+    });
+    expect(mappedQuestion.topicIds).toHaveLength(2);
+    expect(mappedQuestion.objectiveIds).toHaveLength(2);
     const otherLevel = await levelsRepo.create({ name: "A Level", description: "" });
     const otherYear = await yearsRepo.create({ name: "2084", levelId: otherLevel.id, startDate: null, endDate: null, notes: "" });
     const otherSubject = await subjectsRepo.create({ academicYearId: otherYear.id, name: "Business Studies", code: "", description: "" });
