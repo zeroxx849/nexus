@@ -164,7 +164,7 @@ describe("Nexus Intelligence Exchange", () => {
       ok: false, error: expect.stringContaining("different context package"),
     });
     expect(parseIntelligenceResponse(JSON.stringify(base), context)).toMatchObject({
-      ok: false, error: expect.stringContaining("not in this package"),
+      ok: false, error: expect.stringContaining("evidence record"),
     });
     expect(parseIntelligenceResponse(JSON.stringify({
       ...base,
