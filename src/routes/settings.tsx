@@ -91,7 +91,7 @@ function SettingsPage() {
       const url=URL.createObjectURL(blob);
       const anchor=document.createElement("a");
       anchor.href=url;anchor.download=backupFileName();anchor.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       await markBackupExported();
       toast.success("Backup exported. Keep a copy somewhere safe.");
     } catch(e) { toast.error(e instanceof Error?e.message:"Could not create backup."); }
@@ -103,7 +103,7 @@ function SettingsPage() {
     if(file.size>25*1024*1024){setRestoreError("This file is larger than the 25 MB backup limit.");return;}
     const result=parseBackup(await file.text());
     if(!result.ok){setRestoreError(result.error);return;}
-    if(result.backup.invalid.length){setRestoreError(`The backup contains ${result.backup.invalid.length} invalid record(s). Nothing was restored. Export a fresh backup from the source device.`);return;}
+    if(result.backup.invalid.length){const sample=result.backup.invalid.slice(0,3).map(item=>`${item.table}[${item.index}]: ${item.reason}`).join("; ");setRestoreError(`The backup contains ${result.backup.invalid.length} invalid record(s). Nothing was restored. ${sample}${result.backup.invalid.length>3?" …":""}`);return;}
     const local=await readAllData();
     const plan=planRestore(local,result.backup,"replace","backup");
     if(plan.danglingReferences.length){setRestoreError("The backup contains broken links between records. Nothing was restored.");return;}
@@ -157,7 +157,7 @@ function SettingsPage() {
         <div className="flex flex-wrap gap-2"><Button onClick={()=>void exportBackup()}><Download className="size-4"/> Export backup</Button><label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm font-medium hover:bg-muted"><Upload className="size-4"/> Choose backup<input className="sr-only" type="file" accept=".json,application/json" onChange={e=>void readRestore(e.currentTarget.files?.item(0) ?? undefined)}/></label></div>
         {data.data.lastRestore && <p className="mt-3 text-xs text-muted-foreground">Last restore: {new Date(data.data.lastRestore).toLocaleString()}</p>}
         {restoreError && <p role="alert" className="mt-3 text-sm text-destructive">{restoreError}</p>}
-        {restore && <div className="mt-4 rounded-lg border border-primary/30 bg-primary/5 p-4"><p className="font-medium">Backup ready: {restore.file.name}</p><p className="mt-1 text-sm text-muted-foreground">Validated backup from {new Date(restore.backup.exportedAt).toLocaleString()}. This will replace {total} existing record(s) on this device.</p><div className="mt-3 flex gap-2"><Button disabled={busy} onClick={()=>{setBusy(true);void doRestore().catch(e=>toast.error(e instanceof Error?e.message:"Restore failed.")).finally(()=>setBusy(false));}}>Restore and replace</Button><Button variant="outline" onClick={()=>setRestore(null)}>Cancel</Button></div></div>}
+        {restore && <div className="mt-4 rounded-lg border border-primary/30 bg-primary/5 p-4"><p className="font-medium">Backup ready: {restore.file.name}</p><p className="mt-1 text-sm text-muted-foreground">Validated backup from {new Date(restore.backup.exportedAt).toLocaleString()}. This will replace {total} existing record(s) on this device.</p>{restore.backup.unknownTables.length>0&&<p className="mt-2 text-xs leading-5 text-amber-800 dark:text-amber-200">Unknown tables will be ignored: {restore.backup.unknownTables.join(", ")}.</p>}<div className="mt-3 flex gap-2"><Button disabled={busy} onClick={()=>{setBusy(true);void doRestore().catch(e=>toast.error(e instanceof Error?e.message:"Restore failed.")).finally(()=>setBusy(false));}}>Restore and replace</Button><Button variant="outline" onClick={()=>setRestore(null)}>Cancel</Button></div></div>}
       </Section>
       <Section title="Erase local data" description="This permanently removes academic records and settings from this browser. Export a backup first if you may need them later.">
         <Button variant="destructive" onClick={()=>setConfirmErase(true)}><Trash2 className="size-4"/> Erase all local data</Button>
