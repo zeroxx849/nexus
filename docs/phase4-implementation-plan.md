@@ -15,7 +15,7 @@ Provide a provider-neutral, user-controlled bridge between Nexus and external AI
 - A package contains only the selected academic scope and selected record categories.
 - Imported content is untrusted data: strict size limits, schema validation, plain text only, no HTML/Markdown execution, no URLs opened automatically, no code execution, and no direct database writes.
 - An imported response must reference the exact context package ID and only source record IDs present in that package.
-- Import produces a reviewable report. Suggestions never alter syllabus, mastery, revision schedules, marks, or study sessions automatically.
+- Import produces a reviewable report. Suggestions never alter syllabus, mastery, revision schedules, marks, or study sessions automatically. A separate user approval action may create only selected, topic-linked recommendations as planned study sessions, with a user-chosen date; this action is explicit, validated, and never triggered by import.
 - No user-facing copy may imply that Nexus itself contacted an AI provider or generated the response.
 
 ## Deliverables
