@@ -31,6 +31,10 @@ function localDateTime() {
 function isoFromLocal(value: string) {
   return new Date(value).toISOString();
 }
+function localFromIso(value: string) {
+  const date = new Date(value);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
 function AcademicInsightsPage() {
   const data = useLive(async () => {
     const [examinations, components, results, subjects, topics, objectives, focusSessions, revisions, mistakes, studySessions, prompts, reviews, evidence] = await Promise.all([
@@ -53,6 +57,7 @@ function AcademicInsightsPage() {
   const [mappedTopics, setMappedTopics] = useState<string[]>([]);
   const [mappedObjectives, setMappedObjectives] = useState<string[]>([]);
   const [resultNotes, setResultNotes] = useState("");
+  const [editingResultId, setEditingResultId] = useState<string | null>(null);
   const [topicId, setTopicId] = useState("");
   const [plannedMinutes, setPlannedMinutes] = useState("25");
   const [focusNotes, setFocusNotes] = useState("");
@@ -94,13 +99,15 @@ function AcademicInsightsPage() {
     event.preventDefault(); clearMessages();
     if (!examId || !subjectId) { setError("Choose an examination and subject."); return; }
     try {
-      await examResultsRepo.create({
+      const input = {
         examinationId: examId, subjectId, componentId: componentId || null, satAt: isoFromLocal(satAt),
         marksAwarded: marks === "" ? null : Number(marks), maxMarks: maxMarks === "" ? null : Number(maxMarks),
         grade: grade.trim(), topicIds: mappedTopics, objectiveIds: mappedObjectives, notes: resultNotes.trim(),
-      });
-      setMarks(""); setGrade(""); setMappedTopics([]); setMappedObjectives([]); setResultNotes("");
-      setNotice("Exam result saved locally and added to your academic history.");
+      };
+      if (editingResultId) await examResultsRepo.update(editingResultId, input);
+      else await examResultsRepo.create(input);
+      setEditingResultId(null); setMarks(""); setMaxMarks(""); setGrade(""); setMappedTopics([]); setMappedObjectives([]); setResultNotes("");
+      setNotice(editingResultId ? "Exam result updated." : "Exam result saved locally and added to your academic history.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not save this result."); }
   }
   async function startFocus(event: FormEvent<HTMLFormElement>) {
@@ -118,6 +125,17 @@ function AcademicInsightsPage() {
       setFocusNotes(""); setInterruptions("0");
       setNotice(status === "completed" ? "Focus session recorded." : "Focus session closed and retained in your history.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not finish the focus session."); }
+  }
+  function editResult(result: ExamResult) {
+    setEditingResultId(result.id);
+    setExamId(result.examinationId); setSubjectId(result.subjectId); setComponentId(result.componentId ?? "");
+    setSatAt(localFromIso(result.satAt)); setMarks(result.marksAwarded === null ? "" : String(result.marksAwarded));
+    setMaxMarks(result.maxMarks === null ? "" : String(result.maxMarks)); setGrade(result.grade);
+    setMappedTopics(result.topicIds); setMappedObjectives(result.objectiveIds); setResultNotes(result.notes);
+    setTab("results"); clearMessages();
+  }
+  function cancelResultEdit() {
+    setEditingResultId(null); setMarks(""); setMaxMarks(""); setGrade(""); setMappedTopics([]); setMappedObjectives([]); setResultNotes("");
   }
   const percent = (result: ExamResult) => result.marksAwarded === null || !result.maxMarks ? null : Math.round(result.marksAwarded / result.maxMarks * 100);
   const examTitle = (id: string) => data.data?.examinations.find((exam) => exam.id === id)?.title ?? "Examination";
@@ -161,15 +179,15 @@ function AcademicInsightsPage() {
                     <div className="space-y-2"><p className="text-[11px] font-medium text-muted-foreground">Learning objectives</p>{availableObjectives.length ? availableObjectives.map((objective) => <label key={objective.id} className="flex items-start gap-2 text-xs"><input type="checkbox" checked={mappedObjectives.includes(objective.id)} onChange={(event) => setMappedObjectives((old) => event.target.checked ? [...old, objective.id] : old.filter((id) => id !== objective.id))} />{objective.text}</label>) : <p className="text-xs text-muted-foreground">Select topics to show their objectives.</p>}</div>
                   </div> : <p className="mt-2 text-xs text-muted-foreground">Choose a subject to map syllabus coverage.</p>}
                 </div>
-                <div className="sm:col-span-2"><Button type="submit" disabled={!examId || !subjectId}><Plus className="mr-1 size-4" /> Save result</Button></div>
+                <div className="sm:col-span-2"><div className="flex flex-wrap gap-2"><Button type="submit" disabled={!examId || !subjectId}><Plus className="mr-1 size-4" /> {editingResultId ? "Update result" : "Save result"}</Button>{editingResultId && <Button type="button" variant="outline" onClick={cancelResultEdit}>Cancel edit</Button>}</div></div>
               </form>
             )}
           </Section>
           <Section title="Recorded results" description="Scores are shown only when both marks and full marks are present.">
             {(data.data?.results.length ?? 0) ? <div className="space-y-3">{data.data!.results.map((result) => <article key={result.id} className="rounded-xl border border-border/80 bg-background p-3">
-              <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-xs text-muted-foreground">{subjectTitle(result.subjectId)} · {new Date(result.satAt).toLocaleDateString()}</p><h3 className="mt-1 text-sm font-semibold">{examTitle(result.examinationId)}</h3><p className="mt-1 text-xs text-muted-foreground">{result.componentId ? data.data?.components.find((item) => item.id === result.componentId)?.name ?? "Component" : "Overall subject result"}</p></div><div className="text-right"><p className="text-sm font-semibold tabular-nums">{result.marksAwarded === null ? "—" : `${result.marksAwarded}/${result.maxMarks}`}</p><p className="text-xs text-muted-foreground">{percent(result) === null ? result.grade || "Not scored" : `${percent(result)}%`}</p></div></div>
+              <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-xs text-muted-foreground">{subjectTitle(result.subjectId)} · {new Date(result.satAt).toLocaleDateString()}</p><h3 className="mt-1 text-sm font-semibold">{examTitle(result.examinationId)}</h3><p className="mt-1 text-xs text-muted-foreground">{result.componentId ? data.data?.components.find((item) => item.id === result.componentId)?.name ?? "Component" : "Overall subject result"}</p></div><div className="text-right"><p className="text-sm font-semibold tabular-nums">{result.marksAwarded === null ? "—" : `${result.marksAwarded}/${result.maxMarks}`}</p><p className="text-xs text-muted-foreground">{percent(result) === null ? result.grade || "Not scored" : `${percent(result)}%${result.grade ? ` · ${result.grade}` : ""}`}</p></div></div>
               {result.topicIds.length > 0 && <p className="mt-2 text-xs text-muted-foreground">Coverage: {result.topicIds.map(topicTitle).join(", ")}</p>}
-              <div className="mt-2 flex justify-end"><button type="button" onClick={async () => { if (!window.confirm("Delete this exam result?")) return; await examResultsRepo.remove(result.id); setNotice("Exam result deleted."); }} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive"><Trash2 className="size-3" /> Delete</button></div>
+              <div className="mt-2 flex justify-end gap-3"><button type="button" onClick={() => editResult(result)} className="text-xs font-medium text-primary hover:underline">Edit</button><button type="button" onClick={async () => { if (!window.confirm("Delete this exam result?")) return; await examResultsRepo.remove(result.id); if (editingResultId === result.id) cancelResultEdit(); setNotice("Exam result deleted."); }} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive"><Trash2 className="size-3" /> Delete</button></div>
             </article>)}</div> : <EmptyState icon={BookOpenCheck} title="No results recorded" description="Results you add will appear here, with syllabus links and component breakdowns." />}
           </Section>
         </div>
