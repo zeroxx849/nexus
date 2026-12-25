@@ -20,7 +20,7 @@ export default defineConfig({
     plugins: [
       // Offline app shell. Registration is guarded in src/lib/pwa.ts (published app only).
       VitePWA({
-        outDir: "dist/client",
+        outDir: ".vercel/output/static",
         filename: "sw.js",
         registerType: "autoUpdate",
         injectRegister: null,
