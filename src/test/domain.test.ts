@@ -90,6 +90,14 @@ describe("backup validation and restore planning", () => {
   });
 
 
+  it("preserves daily planner capacity in backup settings", () => {
+    const settings = { ...DEFAULT_SETTINGS, dailyStudyCapacityMinutes: 210 };
+    const backup = buildBackup(emptyDataSet(), settings, new Date("2026-12-24T00:00:00.000Z"));
+    const parsed = parseBackup(JSON.stringify(backup));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) expect(parsed.backup.settings?.dailyStudyCapacityMinutes).toBe(210);
+  });
+
   it("upgrades Phase 1 schema backups with an empty mastery evidence table", () => {
     const backup = buildBackup(emptyDataSet(), DEFAULT_SETTINGS, new Date("2026-12-24T00:00:00.000Z"));
     const legacy = JSON.parse(JSON.stringify(backup)) as { schemaVersion: number; data: Record<string, unknown> };
