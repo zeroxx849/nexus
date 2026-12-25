@@ -71,15 +71,24 @@ See [Phase 2 implementation plan](./docs/phase2-implementation-plan.md).
 
 **Implementation status: in progress on `nexus-phase3`, branched from the verified Phase 2 head.**
 
+### Implemented so far
+- [x] IndexedDB schema v5 and portable backup migration from schema v4
+- [x] Validated local repositories with parent/subject/topic/objective integrity checks
+- [x] Retrieval prompt creation, answer attempts, confidence ratings and append-only attempt history
+- [x] Explainable retrieval interval scheduling with bounded intervals
+- [x] Past-paper catalogue and question bank with syllabus-linked topic/objective mappings
+- [x] Active Learning workspace and navigation entry
+- [x] Repository, migration, scheduling and route-registration tests
+
 ### Scope
-- [ ] Retrieval practice and active-recall workflows with dated attempt history
-- [ ] Past-paper catalogue and question bank linked to syllabus topics/objectives
+- [x] Retrieval practice and active-recall workflows with dated attempt history
+- [x] Past-paper catalogue and question bank linked to syllabus topics/objectives
 - [ ] Exam attempts, component results and evidence-backed performance analysis
 - [ ] Transparent academic forecasting with minimum-evidence gates and uncertainty ranges
 - [ ] Focus tracking with timer and manual logging
 - [ ] Unified academic timeline/history
 - [ ] Deterministic daily briefing with explainable priorities
-- [ ] Versioned IndexedDB and backup migrations, repository validation and regression tests
+- [ ] Extend versioned IndexedDB and backup migrations for exam results, focus logs and any further Phase 3 records; retain regression coverage
 - [ ] Responsive warm-ivory UI, documentation and full CI verification
 
 Implementation sequence and acceptance rules: [Phase 3 implementation plan](./docs/phase3-implementation-plan.md).
