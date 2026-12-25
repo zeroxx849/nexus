@@ -217,7 +217,7 @@ function AdvancedLearningPage() {
                   <button key={paper.id} type="button" onClick={() => setSelectedPaperId(paper.id)} className={`w-full rounded-xl border p-3 text-left transition-colors ${selectedPaperId === paper.id ? "border-primary/40 bg-primary/5" : "border-border/80 bg-background hover:bg-muted/40"}`}>
                     <span className="block text-sm font-semibold">{paper.title}</span>
                     <span className="mt-1 block text-xs text-muted-foreground">{subjectName(paper.subjectId)} · {paper.year} · {paper.session || "Session not set"}</span>
-                    <span className="mt-1 block text-xs text-muted-foreground">{data.data.questions.filter((item) => item.paperId === paper.id).length} questions</span>
+                    <span className="mt-1 block text-xs text-muted-foreground">{data.data?.questions.filter((item) => item.paperId === paper.id).length ?? 0} questions</span>
                   </button>
                 ))}
                 {data.data.papers.length === 0 && <EmptyState icon={FileStack} title="No papers catalogued" description="Add a paper record to start organising questions." />}
