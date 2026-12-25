@@ -139,7 +139,8 @@ Implementation sequence and privacy/acceptance contract: [Phase 4 implementation
 
 ### Remaining
 - [x] Add retry action when offline cache warm-up is incomplete
-- [x] Add unit tests for full versus partial offline warm-up classification
+- [x] Add unit tests for full versus partial offline warm-up classification and generated Vercel preview worker guard
+- [x] Prevent service-worker registration on temporary Nexus Vercel preview URLs
 - [ ] Broaden offline/PWA route and failure-path tests
 - [ ] Finish mobile, keyboard and mixed-script typography review
 - [ ] Measure production chunks and split heavy code where justified
