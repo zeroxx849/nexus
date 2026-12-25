@@ -36,6 +36,7 @@ import {
 import { prerequisiteProblem } from "@/domain/prerequisites";
 import { groupOutline, type OutlineItem } from "@/domain/syllabus-parse";
 import { getDb } from "./db";
+import { loadSettings, saveSettings } from "./settings";
 
 export class ValidationError extends Error {
   constructor(
@@ -475,12 +476,12 @@ export const studySessionsRepo = {
 /** Local planner preference stored in the same device-only metadata table. */
 export const studyCapacityRepo = {
  async getDailyCapacity():Promise<number> {
-  const row=await getDb().meta.get("dailyStudyCapacity");
-  return typeof row?.value==="number"&&Number.isFinite(row.value)?Math.max(0,Math.min(720,row.value)):120;
+  return (await loadSettings()).dailyStudyCapacityMinutes;
  },
  async setDailyCapacity(minutes:number):Promise<void> {
+  const settings=await loadSettings();
   const value=Math.max(0,Math.min(720,Math.round(minutes)));
-  await getDb().meta.put({key:"dailyStudyCapacity",value});
+  await saveSettings({...settings,dailyStudyCapacityMinutes:value});
  },
 };
 
