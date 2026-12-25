@@ -29,6 +29,16 @@ describe("Phase 2 local repositories",()=>{
   expect((await mistakesRepo.list())[0]?.id).toBe(mistake.id);
   expect((await studySessionsRepo.list())[0]?.id).toBe(session.id);
  });
+ it("preserves a successful review interval when fresh evidence is recorded",async()=>{
+  const topic=await makeTopic();
+  const task=await revisionRepo.create({topicId:topic.id,objectiveId:null,dueAt:"2027-01-10T09:00:00.000Z",intervalDays:16,status:"due",outcome:"good",lastReviewedAt:"2026-12-24T09:00:00.000Z",notes:""});
+  await masteryEvidenceRepo.create({topicId:topic.id,objectiveId:null,dimension:"recall",level:3,evidenceType:"closed_book_recall",occurredAt:"2026-12-25T10:00:00.000Z",notes:""});
+  const updated=(await revisionRepo.list())[0];
+  expect(updated?.intervalDays).toBe(16);
+  expect(updated?.outcome).toBe("good");
+  expect(updated?.lastReviewedAt).toBe("2026-12-24T09:00:00.000Z");
+  expect(updated?.dueAt).toBe("2026-12-26T10:00:00.000Z");
+ });
  it("supports updating and deleting mistake and session records",async()=>{
   const topic=await makeTopic();
   const mistake=await mistakesRepo.create({topicId:topic.id,objectiveId:null,title:"Initial error",description:"Old note",cause:"concept_gap",correction:"Old correction",status:"open",followUpAt:null});
