@@ -45,6 +45,15 @@ Make Nexus dependable for daily academic use on a student's own device, includin
 - Keep tests, type-check, lint, production build and offline asset checks green.
 - Document storage limitations, backup cadence, offline behaviour, locale scope and recovery steps.
 
+## Initial performance baseline
+
+The first Phase 5 production build (CI run [#51740899520](https://github.com/zeroxx849/nexus/actions/runs/51740899520)) reports:
+- Main client entry: **644.38 kB raw / 199.41 kB gzip**.
+- Route chunks are already split; the measured page chunks are approximately 6–30 kB raw each.
+- Main stylesheet: **103.53 kB raw / 17.21 kB gzip**.
+
+The raw entry exceeds Vite's default 500 kB warning threshold, but its gzip transfer size is materially smaller. Phase 5 will not hide the warning by raising the threshold. Further splitting will be based on chunk composition and dependency evidence rather than speculative manual chunk rules.
+
 ## Implementation order
 
 1. Establish this plan and capture the Phase 4 baseline.
