@@ -5,7 +5,7 @@
  * It never performs network requests or writes to IndexedDB.
  */
 import { z } from "zod";
-import type { DataSet } from "./schemas";
+import { SCHEMA_VERSION, type DataSet } from "./schemas";
 
 export const CONTEXT_CATEGORIES = [
   "resources",
@@ -62,6 +62,8 @@ const FREE_TEXT_KEYS = new Set([
   "answer",
   "prompt",
   "location",
+  "url",
+  "sourceUrl",
 ]);
 
 function omitFreeText(value: unknown): unknown {
@@ -86,7 +88,7 @@ function sorted<T extends { id: string }>(rows: T[]): T[] {
 export function buildContextPackage(
   source: DataSet,
   options: ContextPackageOptions,
-  schemaVersion = 6,
+  schemaVersion = SCHEMA_VERSION,
 ): ContextPackage {
   const subjectIds = [...new Set(options.subjectIds)].sort();
   const selectedSubjects = new Set(subjectIds);
@@ -129,7 +131,9 @@ export function buildContextPackage(
 
   if (selected("resources")) {
     data.resources = sorted(source.resources.filter(
-      (row) => selectedSubjects.has(row.subjectId ?? "") &&
+      (row) => (selectedSubjects.has(row.subjectId ?? "") ||
+        (row.topicId !== null && topicIds.has(row.topicId)) ||
+        (row.chapterId !== null && chapterIds.has(row.chapterId))) &&
         (!row.topicId || topicIds.has(row.topicId)) &&
         (!row.chapterId || chapterIds.has(row.chapterId)),
     ));
