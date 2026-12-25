@@ -34,6 +34,14 @@ describe("App routing", () => {
     expect(router.matchRoutes("/intelligence-exchange").at(-1)?.routeId).toBe("/intelligence-exchange");
     expect(WARM_PATHS).toContain("/intelligence-exchange");
   });
+  it("keeps the offline warm-path list unique and covers every core workspace", () => {
+    expect(new Set(WARM_PATHS).size).toBe(WARM_PATHS.length);
+    expect(WARM_PATHS).toEqual(expect.arrayContaining([
+      "/", "/syllabus", "/examinations", "/resources", "/settings",
+      "/learning-intelligence", "/study-system", "/advanced-learning",
+      "/academic-insights", "/intelligence-exchange",
+    ]));
+  });
   it("registers the integrated Phase 2 study system route", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     const matches = router.matchRoutes("/study-system");
