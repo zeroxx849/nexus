@@ -33,9 +33,9 @@ function isoFromLocal(value: string) {
 }
 function AcademicInsightsPage() {
   const data = useLive(async () => {
-    const [examinations, components, results, subjects, topics, objectives, focusSessions, revisions, mistakes, studySessions, prompts, reviews, evidence, attempts] = await Promise.all([
+    const [examinations, components, results, subjects, topics, objectives, focusSessions, revisions, mistakes, studySessions, prompts, reviews, evidence] = await Promise.all([
       examsRepo.list(), componentsRepo.list(), examResultsRepo.list(), subjectsRepo.list(), topicsRepo.list(),
-      (await import("@/data/repository")).objectivesRepo.list(), focusSessionsRepo.list(), revisionRepo.list(),
+      objectivesRepo.list(), focusSessionsRepo.list(), revisionRepo.list(),
       mistakesRepo.list(), studySessionsRepo.list(), retrievalPromptsRepo.list(), revisionReviewsRepo.list(),
       masteryEvidenceRepo.list(),
     ]);
