@@ -103,6 +103,14 @@ function StorageNote() {
         {offlineStatus?.state === "disabled" && "Offline caching disabled in this environment"}
         {offlineStatus?.state === "unsupported" && "Offline caching unavailable in this browser"}
       </p>
+      {online && offlineStatus?.state === "partial" && (
+        <Button variant="ghost" size="sm" className="h-7 px-1 text-xs" onClick={() => {
+          setOfflineStatus(null);
+          void setupOfflineSupport().then(setOfflineStatus);
+        }}>
+          Retry offline setup
+        </Button>
+      )}
     </div>
   );
 }
