@@ -115,6 +115,6 @@ The Intelligence Exchange is a manual, provider-neutral workflow. Nexus prepares
 
 ## Phase 5 — Reliability & Refinement
 
-**Implementation in progress on `nexus-phase5`.** The current implementation hardens backup validation and restore diagnostics, reports actual offline cache readiness with retry support, prevents stale service workers on temporary Vercel previews, adds browser storage estimates and an explicit persistence request, and supports optional Devanagari digits in displayed dates. Mixed Nepali and English text is preserved in JSON backups. Browser storage estimates are not guarantees, and persistent storage is not a substitute for an external backup.
+**Implementation complete on `nexus-phase5`.** Final automated verification passed; real browser/device acceptance remains deferred to the final QA milestone. The current implementation hardens backup validation and restore diagnostics, reports actual offline cache readiness with retry support, prevents stale service workers on temporary Vercel previews, adds browser storage estimates and an explicit persistence request, and supports optional Devanagari digits in displayed dates. Mixed Nepali and English text is preserved in JSON backups. Browser storage estimates are not guarantees, and persistent storage is not a substitute for an external backup.
 
 See [the Phase 5 implementation plan](./docs/phase5-implementation-plan.md).
