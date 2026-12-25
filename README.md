@@ -59,7 +59,9 @@ The Advanced Learning workspace includes:
 - Academic timeline across results, focus, revisions, mistakes, study sessions, retrieval attempts and mastery evidence
 - Readiness planning band withheld until at least three distinct fully scored sittings are available; component-based sittings require all configured components. The band shows the historical evidence window and uncertainty, and is not a grade prediction.
 
-Settings also exposes browser-reported storage usage/quota where supported, an optional user-triggered persistent-storage request, and an optional Devanagari digit display. These are display/browser hints only: browser storage is not a backup, and stored academic dates remain Gregorian ISO values. Mixed Nepali and English text is preserved in JSON backups.\n\nThe Active Learning workspace is available at `/advanced-learning`; Exam Results, Focus Tracker, Daily Briefing, Academic History and Readiness are available at `/academic-insights`.
+Settings also exposes browser-reported storage usage/quota where supported, an optional user-triggered persistent-storage request, and an optional Devanagari digit display. These are display/browser hints only: browser storage is not a backup, and stored academic dates remain Gregorian ISO values. Mixed Nepali and English text is preserved in JSON backups.
+
+The Active Learning workspace is available at `/advanced-learning`; Exam Results, Focus Tracker, Daily Briefing, Academic History and Readiness are available at `/academic-insights`.
 
 Phase 3 uses Dexie schema v6 and a sequential JSON backup migration from schema v5. Result-to-topic links record assessment coverage; they do not imply that a whole component's marks belong to each mapped topic.
 
