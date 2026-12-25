@@ -203,7 +203,10 @@ export const masteryEvidenceRepo = {
         .filter((task) => task.objectiveId === record.objectiveId && task.status !== "completed")
         .first();
       if (existing) {
-        await db.revisionTasks.put({ ...existing, dueAt: due, intervalDays: 1, status: "due", outcome: null, lastReviewedAt: null, updatedAt: now });
+        // New evidence may bring a review forward, but must not erase a learner's
+        // established interval or the historical result of their last review.
+        const nextDueAt = existing.dueAt < due ? existing.dueAt : due;
+        await db.revisionTasks.put({ ...existing, dueAt: nextDueAt, updatedAt: now });
       } else {
         const revision = parseOrThrow(RevisionTask, {
           id: newId(), topicId: record.topicId, objectiveId: record.objectiveId, dueAt: due,
