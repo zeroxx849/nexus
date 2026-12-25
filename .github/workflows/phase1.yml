@@ -2,7 +2,7 @@ name: Nexus Phase 1 checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, nexus-phase2, nexus-phase3, nexus-phase4, nexus-phase5]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -14,7 +14,7 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
@@ -24,7 +24,9 @@ jobs:
         run: bun run test
       - name: Type-check
         run: bunx tsc --noEmit
-      - name: Format check
+      - name: Check Phase 5 formatting
+        run: bunx prettier --check src/test/pwa.test.ts
+      - name: Format source files
         run: bunx prettier --write .
       - name: Lint
         run: bun run lint
@@ -32,6 +34,6 @@ jobs:
         run: bun run build
       - name: Verify offline assets
         run: |
-          test -s dist/client/sw.js
+          test -s .vercel/output/static/sw.js
           test -s .output/public/manifest.webmanifest
           test -s .output/public/favicon.svg

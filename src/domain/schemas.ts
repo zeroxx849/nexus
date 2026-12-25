@@ -1,5 +1,5 @@
 /**
- * Domain models for Nexus (schema version 1).
+ * Domain models for Nexus (schema version 6).
  *
  * Conventions:
  * - `id` is a stable UUID generated on the device.
@@ -11,7 +11,7 @@
  */
 import { z } from "zod";
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 6;
 
 const timestamp = z.iso.datetime({ offset: true });
 
@@ -213,21 +213,213 @@ export const AssessmentComponent = componentFields
   .extend(base)
   .refine(passWithinMax, passWithinMaxMsg);
 
+
+// ---------- Mastery evidence ----------
+// Each event is a dated observation, not a permanent judgement about the student.
+export const MASTERY_DIMENSIONS = ["exposure", "understanding", "recall", "application"] as const;
+export type MasteryDimension = (typeof MASTERY_DIMENSIONS)[number];
+export const MASTERY_DIMENSION_LABELS: Record<(typeof MASTERY_DIMENSIONS)[number], string> = {
+  exposure: "Exposure",
+  understanding: "Understanding",
+  recall: "Recall",
+  application: "Application",
+};
+export const MASTERY_EVIDENCE_TYPES = [
+  "lesson", "reading", "self_explanation", "closed_book_recall", "practice_question", "exam_question", "teaching", "other",
+] as const;
+const masteryEvidenceFields = z.object({
+  topicId: idRef,
+  objectiveId: idRef.nullable(),
+  dimension: z.enum(MASTERY_DIMENSIONS),
+  level: z.number().int().min(0).max(4),
+  evidenceType: z.enum(MASTERY_EVIDENCE_TYPES),
+  occurredAt: timestamp,
+  notes: text(5000),
+});
+export const MasteryEvidenceInput = masteryEvidenceFields;
+export const MasteryEvidence = masteryEvidenceFields.extend(base);
+
+
+ 
+// ---------- Phase 2: revision, mistakes and study planning ----------
+export const REVISION_OUTCOMES = ["again", "hard", "good", "easy"] as const;
+export const RevisionTask = z.object({
+  id: z.uuid(), topicId: idRef, objectiveId: idRef.nullable(),
+  dueAt: timestamp, intervalDays: z.number().int().min(0).max(3650),
+  status: z.enum(["due", "completed", "snoozed"]),
+  outcome: z.enum(REVISION_OUTCOMES).nullable(), lastReviewedAt: timestamp.nullable(),
+  notes: text(5000), createdAt: timestamp, updatedAt: timestamp,
+});
+export const RevisionTaskInput = RevisionTask.omit({id:true,createdAt:true,updatedAt:true});
+export type RevisionTask = z.infer<typeof RevisionTask>;
+export type RevisionTaskInput = z.infer<typeof RevisionTaskInput>;
+
+export const RevisionReview = z.object({
+  id:z.uuid(), revisionTaskId:idRef, topicId:idRef, outcome:z.enum(REVISION_OUTCOMES),
+  intervalDays:z.number().int().min(1).max(3650), reviewedAt:timestamp, notes:text(2000),
+  createdAt:timestamp, updatedAt:timestamp,
+});
+export const RevisionReviewInput = RevisionReview.omit({id:true,createdAt:true,updatedAt:true});
+export type RevisionReview = z.infer<typeof RevisionReview>;
+export type RevisionReviewInput = z.infer<typeof RevisionReviewInput>;
+
+export const MISTAKE_CAUSES = ["concept_gap","recall_gap","careless_error","misread_question","method_error","time_pressure","other"] as const;
+export const MistakeRecord = z.object({
+  id:z.uuid(), topicId:idRef, objectiveId:idRef.nullable(), title:name("Mistake",300),
+  description:text(5000), cause:z.enum(MISTAKE_CAUSES), correction:text(5000),
+  status:z.enum(["open","resolved"]), followUpAt:timestamp.nullable(),
+  createdAt:timestamp, updatedAt:timestamp,
+});
+export const MistakeRecordInput = MistakeRecord.omit({id:true,createdAt:true,updatedAt:true});
+export type MistakeRecord = z.infer<typeof MistakeRecord>;
+export type MistakeRecordInput = z.infer<typeof MistakeRecordInput>;
+
+export const StudySession = z.object({
+  id:z.uuid(), topicId:idRef, plannedFor:isoDate, minutes:z.number().int().min(5).max(600),
+  priority:z.enum(["low","normal","high"]), status:z.enum(["planned","completed","skipped"]),
+  notes:text(2000), createdAt:timestamp, updatedAt:timestamp,
+});
+export const StudySessionInput = StudySession.omit({id:true,createdAt:true,updatedAt:true});
+export type StudySession = z.infer<typeof StudySession>;
+export type StudySessionInput = z.infer<typeof StudySessionInput>;
+
+
+// ---------- Phase 3: retrieval practice and past-paper intelligence ----------
+export const RETRIEVAL_PROMPT_TYPES = ["free_recall", "explain", "compare", "apply", "worked_method"] as const;
+export const RETRIEVAL_OUTCOMES = ["again", "hard", "good", "easy"] as const;
+const retrievalPromptFields = z.object({
+  topicId: idRef,
+  objectiveId: idRef.nullable(),
+  title: name("Prompt title", 300),
+  prompt: name("Prompt", 10000),
+  referenceAnswer: text(10000),
+  promptType: z.enum(RETRIEVAL_PROMPT_TYPES),
+  intervalDays: z.number().int().min(0).max(3650),
+  dueAt: timestamp,
+  lastAttemptAt: timestamp.nullable(),
+  lastOutcome: z.enum(RETRIEVAL_OUTCOMES).nullable(),
+  status: z.enum(["active", "archived"]),
+});
+export const RetrievalPromptInput = retrievalPromptFields;
+export const RetrievalPrompt = retrievalPromptFields.extend(base);
+export type RetrievalPrompt = z.infer<typeof RetrievalPrompt>;
+export type RetrievalPromptInput = z.infer<typeof RetrievalPromptInput>;
+
+const retrievalAttemptFields = z.object({
+  promptId: idRef,
+  topicId: idRef,
+  objectiveId: idRef.nullable(),
+  attemptedAt: timestamp,
+  answer: text(10000),
+  confidence: z.number().int().min(1).max(5),
+  outcome: z.enum(RETRIEVAL_OUTCOMES),
+  notes: text(5000),
+  intervalDays: z.number().int().min(1).max(3650),
+});
+export const RetrievalAttemptInput = retrievalAttemptFields.omit({ intervalDays: true });
+export const RetrievalAttempt = retrievalAttemptFields.extend(base);
+export type RetrievalAttempt = z.infer<typeof RetrievalAttempt>;
+export type RetrievalAttemptInput = z.infer<typeof RetrievalAttemptInput>;
+
+const pastPaperFields = z.object({
+  subjectId: idRef,
+  title: name("Paper title", 300),
+  examinationKind: z.enum(EXAM_KINDS),
+  year: z.number().int().min(1900).max(2200),
+  session: z.string().trim().max(100),
+  paperCode: z.string().trim().max(100),
+  sourceUrl: z.string().trim().max(2000).refine(v => v === "" || /^https?:\/\/\S+$/i.test(v), "Enter a valid http(s) link"),
+  notes: text(5000),
+  archivedAt: timestamp.nullable(),
+});
+export const PastPaperInput = pastPaperFields;
+export const PastPaper = pastPaperFields.extend(base);
+export type PastPaper = z.infer<typeof PastPaper>;
+export type PastPaperInput = z.infer<typeof PastPaperInput>;
+
+const paperQuestionFields = z.object({
+  paperId: idRef,
+  questionNumber: name("Question number", 40),
+  subQuestion: z.string().trim().max(40),
+  prompt: name("Question text", 10000),
+  marks: z.number().positive().max(100000).nullable(),
+  difficulty: z.enum(["unrated", "introductory", "standard", "challenging"]),
+  questionType: z.enum(["short_answer", "long_answer", "numerical", "case_study", "multiple_choice", "practical", "other"]),
+  topicIds: z.array(idRef).max(100),
+  objectiveIds: z.array(idRef).max(200),
+  notes: text(5000),
+});
+export const PaperQuestionInput = paperQuestionFields;
+export const PaperQuestion = paperQuestionFields.extend(base);
+export type PaperQuestion = z.infer<typeof PaperQuestion>;
+export type PaperQuestionInput = z.infer<typeof PaperQuestionInput>;
+
+// ---------- Phase 3: exam outcomes and focus records ----------
+const examResultFields = z.object({
+  examinationId: idRef,
+  subjectId: idRef,
+  componentId: idRef.nullable(),
+  satAt: timestamp,
+  marksAwarded: z.number().min(0).max(100000).nullable(),
+  maxMarks: z.number().positive().max(100000).nullable(),
+  grade: z.string().trim().max(40),
+  topicIds: z.array(idRef).max(100),
+  objectiveIds: z.array(idRef).max(200),
+  notes: text(5000),
+}).refine((value) => (value.marksAwarded === null) === (value.maxMarks === null), {
+  message: "Enter both marks awarded and full marks, or leave both blank.",
+  path: ["maxMarks"],
+}).refine((value) => value.marksAwarded === null || value.marksAwarded <= (value.maxMarks ?? 0), {
+  message: "Marks awarded cannot exceed full marks.",
+  path: ["marksAwarded"],
+});
+export const ExamResultInput = examResultFields;
+export const ExamResult = examResultFields.extend(base);
+export type ExamResult = z.infer<typeof ExamResult>;
+export type ExamResultInput = z.infer<typeof ExamResultInput>;
+
+const focusSessionFields = z.object({
+  topicId: idRef.nullable(),
+  plannedMinutes: z.number().int().min(1).max(600),
+  startedAt: timestamp,
+  endedAt: timestamp.nullable(),
+  actualMinutes: z.number().int().min(0).max(525600).nullable(),
+  interruptionCount: z.number().int().min(0).max(10000),
+  notes: text(5000),
+  status: z.enum(["active", "completed", "abandoned"]),
+}).refine((value) => value.status === "active"
+  ? value.endedAt === null && value.actualMinutes === null
+  : value.endedAt !== null && value.actualMinutes !== null, {
+  message: "Active sessions have no end time; finished sessions require an end time and duration.",
+  path: ["status"],
+});
+export const FocusSessionInput = focusSessionFields;
+export const FocusSession = focusSessionFields.extend(base);
+export type FocusSession = z.infer<typeof FocusSession>;
+export type FocusSessionInput = z.infer<typeof FocusSessionInput>;
+
 // ---------- Settings ----------
 export const DATE_FORMATS = ["d MMM yyyy", "yyyy-MM-dd", "dd/MM/yyyy"] as const;
 export const THEMES = ["system", "light", "dark"] as const;
+export const NUMBER_SYSTEMS = ["latn", "deva"] as const;
 export const Settings = z.object({
   timeZone: z.string().min(1),
   dateFormat: z.enum(DATE_FORMATS),
+  /** Display digits only; stored values remain canonical ASCII/Gregorian data. */
+  numberSystem: z.enum(NUMBER_SYSTEMS).default("latn"),
   /** Display calendar. Stored dates are always Gregorian; "bs" is reserved for later. */
   calendar: z.enum(["gregorian"]),
   theme: z.enum(THEMES),
+  /** Daily planning capacity is a portable preference and belongs in backups. */
+  dailyStudyCapacityMinutes: z.number().int().min(0).max(720).default(120),
 });
 export const DEFAULT_SETTINGS: Settings = {
   timeZone: "Asia/Kathmandu",
   dateFormat: "d MMM yyyy",
+  numberSystem: "latn",
   calendar: "gregorian",
-  theme: "system",
+  theme: "light",
+  dailyStudyCapacityMinutes: 120,
 };
 
 // ---------- Types ----------
@@ -252,6 +444,8 @@ export type ExaminationInput = z.infer<typeof ExaminationInput>;
 export type AssessmentComponent = z.infer<typeof AssessmentComponent>;
 export type AssessmentComponentInput = z.infer<typeof AssessmentComponentInput>;
 export type Settings = z.infer<typeof Settings>;
+export type MasteryEvidence = z.infer<typeof MasteryEvidence>;
+export type MasteryEvidenceInput = z.infer<typeof MasteryEvidenceInput>;
 
 /** Every academic-data table, in dependency order (parents first). */
 export const TABLE_NAMES = [
@@ -265,6 +459,17 @@ export const TABLE_NAMES = [
   "resources",
   "examinations",
   "assessmentComponents",
+  "masteryEvidence",
+  "revisionTasks",
+  "revisionReviews",
+  "mistakes",
+  "studySessions",
+  "retrievalPrompts",
+  "retrievalAttempts",
+  "pastPapers",
+  "paperQuestions",
+  "examResults",
+  "focusSessions",
 ] as const;
 export type TableName = (typeof TABLE_NAMES)[number];
 
@@ -279,6 +484,17 @@ export interface TableRecords {
   resources: Resource;
   examinations: Examination;
   assessmentComponents: AssessmentComponent;
+  masteryEvidence: MasteryEvidence;
+  revisionTasks: RevisionTask;
+  revisionReviews: RevisionReview;
+  mistakes: MistakeRecord;
+  studySessions: StudySession;
+  retrievalPrompts: RetrievalPrompt;
+  retrievalAttempts: RetrievalAttempt;
+  pastPapers: PastPaper;
+  paperQuestions: PaperQuestion;
+  examResults: ExamResult;
+  focusSessions: FocusSession;
 }
 export type DataSet = { [K in TableName]: TableRecords[K][] };
 
@@ -293,6 +509,17 @@ export const RECORD_SCHEMAS: { [K in TableName]: z.ZodType<TableRecords[K]> } = 
   resources: Resource,
   examinations: Examination,
   assessmentComponents: AssessmentComponent,
+  masteryEvidence: MasteryEvidence,
+  revisionTasks: RevisionTask,
+  revisionReviews: RevisionReview,
+  mistakes: MistakeRecord,
+  studySessions: StudySession,
+  retrievalPrompts: RetrievalPrompt,
+  retrievalAttempts: RetrievalAttempt,
+  pastPapers: PastPaper,
+  paperQuestions: PaperQuestion,
+  examResults: ExamResult,
+  focusSessions: FocusSession,
 };
 
 export const TABLE_LABELS: Record<TableName, string> = {
@@ -306,6 +533,17 @@ export const TABLE_LABELS: Record<TableName, string> = {
   resources: "Resources",
   examinations: "Examinations",
   assessmentComponents: "Assessment components",
+  masteryEvidence: "Mastery evidence",
+  revisionTasks: "Revision tasks",
+  revisionReviews: "Revision history",
+  mistakes: "Mistake journal",
+  studySessions: "Study sessions",
+  retrievalPrompts: "Retrieval prompts",
+  retrievalAttempts: "Retrieval attempts",
+  pastPapers: "Past papers",
+  paperQuestions: "Past-paper questions",
+  examResults: "Exam results",
+  focusSessions: "Focus sessions",
 };
 
 export function emptyDataSet(): DataSet {
@@ -320,6 +558,10 @@ export function emptyDataSet(): DataSet {
     resources: [],
     examinations: [],
     assessmentComponents: [],
+    masteryEvidence: [],
+    revisionTasks: [], revisionReviews: [], mistakes: [], studySessions: [],
+    retrievalPrompts: [], retrievalAttempts: [], pastPapers: [], paperQuestions: [],
+    examResults: [], focusSessions: [],
   };
 }
 
@@ -354,4 +596,18 @@ export const REFERENCES: { [K in TableName]: { field: string; table: TableName; 
     { field: "examinationId", table: "examinations" },
     { field: "subjectId", table: "subjects" },
   ],
+  masteryEvidence: [
+    { field: "topicId", table: "topics" },
+    { field: "objectiveId", table: "learningObjectives" },
+  ],
+  revisionTasks: [{field:"topicId",table:"topics"},{field:"objectiveId",table:"learningObjectives"}],
+  revisionReviews: [{field:"revisionTaskId",table:"revisionTasks"},{field:"topicId",table:"topics"}],
+  mistakes: [{field:"topicId",table:"topics"},{field:"objectiveId",table:"learningObjectives"}],
+  studySessions: [{field:"topicId",table:"topics"}],
+  retrievalPrompts: [{field:"topicId",table:"topics"},{field:"objectiveId",table:"learningObjectives"}],
+  retrievalAttempts: [{field:"promptId",table:"retrievalPrompts"},{field:"topicId",table:"topics"},{field:"objectiveId",table:"learningObjectives"}],
+  pastPapers: [{field:"subjectId",table:"subjects"}],
+  paperQuestions: [{field:"paperId",table:"pastPapers"},{field:"topicIds",table:"topics",many:true},{field:"objectiveIds",table:"learningObjectives",many:true}],
+  examResults: [{field:"examinationId",table:"examinations"},{field:"subjectId",table:"subjects"},{field:"componentId",table:"assessmentComponents"},{field:"topicIds",table:"topics",many:true},{field:"objectiveIds",table:"learningObjectives",many:true}],
+  focusSessions: [{field:"topicId",table:"topics"}],
 };

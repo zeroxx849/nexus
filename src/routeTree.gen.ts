@@ -14,6 +14,11 @@ import { Route as ExaminationsRouteImport } from './routes/examinations'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SyllabusRouteImport } from './routes/syllabus'
+import { Route as LearningIntelligenceRouteImport } from './routes/learning-intelligence'
+import { Route as StudySystemRouteImport } from './routes/study-system'
+import { Route as AdvancedLearningRouteImport } from './routes/advanced-learning'
+import { Route as AcademicInsightsRouteImport } from './routes/academic-insights'
+import { Route as IntelligenceExchangeRouteImport } from './routes/intelligence-exchange'
 import { Route as PlannedModuleIdRouteImport } from './routes/planned.$moduleId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -41,6 +46,31 @@ const SyllabusRoute = SyllabusRouteImport.update({
   path: '/syllabus',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LearningIntelligenceRoute = LearningIntelligenceRouteImport.update({
+  id: '/learning-intelligence',
+  path: '/learning-intelligence',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudySystemRoute = StudySystemRouteImport.update({
+  id: '/study-system',
+  path: '/study-system',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdvancedLearningRoute = AdvancedLearningRouteImport.update({
+  id: '/advanced-learning',
+  path: '/advanced-learning',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademicInsightsRoute = AcademicInsightsRouteImport.update({
+  id: '/academic-insights',
+  path: '/academic-insights',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IntelligenceExchangeRoute = IntelligenceExchangeRouteImport.update({
+  id: '/intelligence-exchange',
+  path: '/intelligence-exchange',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlannedModuleIdRoute = PlannedModuleIdRouteImport.update({
   id: '/planned/$moduleId',
   path: '/planned/$moduleId',
@@ -48,22 +78,34 @@ const PlannedModuleIdRoute = PlannedModuleIdRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/learning-intelligence': typeof LearningIntelligenceRoute
+  '/study-system': typeof StudySystemRoute
   '/': typeof IndexRoute
   '/examinations': typeof ExaminationsRoute
   '/resources': typeof ResourcesRoute
   '/settings': typeof SettingsRoute
   '/syllabus': typeof SyllabusRoute
   '/planned/$moduleId': typeof PlannedModuleIdRoute
+  '/advanced-learning': typeof AdvancedLearningRoute
+  '/academic-insights': typeof AcademicInsightsRoute
+  '/intelligence-exchange': typeof IntelligenceExchangeRoute
 }
 export interface FileRoutesByTo {
+  '/learning-intelligence': typeof LearningIntelligenceRoute
+  '/study-system': typeof StudySystemRoute
   '/': typeof IndexRoute
   '/examinations': typeof ExaminationsRoute
   '/resources': typeof ResourcesRoute
   '/settings': typeof SettingsRoute
   '/syllabus': typeof SyllabusRoute
   '/planned/$moduleId': typeof PlannedModuleIdRoute
+  '/advanced-learning': typeof AdvancedLearningRoute
+  '/academic-insights': typeof AcademicInsightsRoute
+  '/intelligence-exchange': typeof IntelligenceExchangeRoute
 }
 export interface FileRoutesById {
+  '/learning-intelligence': typeof LearningIntelligenceRoute
+  '/study-system': typeof StudySystemRoute
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/examinations': typeof ExaminationsRoute
@@ -71,10 +113,18 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/syllabus': typeof SyllabusRoute
   '/planned/$moduleId': typeof PlannedModuleIdRoute
+  '/advanced-learning': typeof AdvancedLearningRoute
+  '/academic-insights': typeof AcademicInsightsRoute
+  '/intelligence-exchange': typeof IntelligenceExchangeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/learning-intelligence'
+    | '/study-system'
+    | '/advanced-learning'
+    | '/academic-insights'
+    | '/intelligence-exchange'
     | '/'
     | '/examinations'
     | '/resources'
@@ -83,6 +133,11 @@ export interface FileRouteTypes {
     | '/planned/$moduleId'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/learning-intelligence'
+    | '/study-system'
+    | '/advanced-learning'
+    | '/academic-insights'
+    | '/intelligence-exchange'
     | '/'
     | '/examinations'
     | '/resources'
@@ -90,6 +145,11 @@ export interface FileRouteTypes {
     | '/syllabus'
     | '/planned/$moduleId'
   id:
+    | '/learning-intelligence'
+    | '/study-system'
+    | '/advanced-learning'
+    | '/academic-insights'
+    | '/intelligence-exchange'
     | '__root__'
     | '/'
     | '/examinations'
@@ -100,6 +160,11 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  LearningIntelligenceRoute: typeof LearningIntelligenceRoute
+  StudySystemRoute: typeof StudySystemRoute
+  AdvancedLearningRoute: typeof AdvancedLearningRoute
+  AcademicInsightsRoute: typeof AcademicInsightsRoute
+  IntelligenceExchangeRoute: typeof IntelligenceExchangeRoute
   IndexRoute: typeof IndexRoute
   ExaminationsRoute: typeof ExaminationsRoute
   ResourcesRoute: typeof ResourcesRoute
@@ -145,6 +210,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SyllabusRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/learning-intelligence': {
+      id: '/learning-intelligence'
+      path: '/learning-intelligence'
+      fullPath: '/learning-intelligence'
+      preLoaderRoute: typeof LearningIntelligenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/study-system': {
+      id: '/study-system'
+      path: '/study-system'
+      fullPath: '/study-system'
+      preLoaderRoute: typeof StudySystemRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/advanced-learning': {
+      id: '/advanced-learning'
+      path: '/advanced-learning'
+      fullPath: '/advanced-learning'
+      preLoaderRoute: typeof AdvancedLearningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academic-insights': {
+      id: '/academic-insights'
+      path: '/academic-insights'
+      fullPath: '/academic-insights'
+      preLoaderRoute: typeof AcademicInsightsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/intelligence-exchange': {
+      id: '/intelligence-exchange'
+      path: '/intelligence-exchange'
+      fullPath: '/intelligence-exchange'
+      preLoaderRoute: typeof IntelligenceExchangeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/planned/$moduleId': {
       id: '/planned/$moduleId'
       path: '/planned/$moduleId'
@@ -156,6 +256,11 @@ declare module '@tanstack/react-router' {
 }
 
 const rootRouteChildren: RootRouteChildren = {
+  LearningIntelligenceRoute: LearningIntelligenceRoute,
+  StudySystemRoute: StudySystemRoute,
+  AdvancedLearningRoute: AdvancedLearningRoute,
+  AcademicInsightsRoute: AcademicInsightsRoute,
+  IntelligenceExchangeRoute: IntelligenceExchangeRoute,
   IndexRoute: IndexRoute,
   ExaminationsRoute: ExaminationsRoute,
   ResourcesRoute: ResourcesRoute,

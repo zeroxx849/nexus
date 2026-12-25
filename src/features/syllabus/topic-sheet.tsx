@@ -37,6 +37,8 @@ export function TopicSheet({
 }) {
   const [objectiveText, setObjectiveText] = useState("");
   const [objectiveError, setObjectiveError] = useState<string | null>(null);
+  const [editingObjectiveId, setEditingObjectiveId] = useState<string | null>(null);
+  const [editingObjectiveText, setEditingObjectiveText] = useState("");
   const [requires, setRequires] = useState("");
   const [linkError, setLinkError] = useState<string | null>(null);
   const [showArchived, setShowArchived] = useState(false);
@@ -75,6 +77,24 @@ export function TopicSheet({
         order: nextOrder(objectives),
       });
       setObjectiveText("");
+    } catch (err) {
+      setObjectiveError(message(err));
+    }
+  };
+
+  const saveObjective = async (objectiveId: string) => {
+    setObjectiveError(null);
+    const objective = objectives.find((item) => item.id === objectiveId);
+    if (!objective) return;
+    try {
+      await objectivesRepo.update(objective.id, {
+        subjectId: topic.subjectId,
+        topicId: topic.id,
+        text: editingObjectiveText,
+        order: objective.order,
+      });
+      setEditingObjectiveId(null);
+      setEditingObjectiveText("");
     } catch (err) {
       setObjectiveError(message(err));
     }
@@ -148,18 +168,26 @@ export function TopicSheet({
             ) : (
               <ul className="mt-2 divide-y divide-border rounded-md border border-border">
                 {activeObjectives.map((o) => (
-                  <li key={o.id} className="flex items-start gap-2 px-3 py-2 text-sm">
-                    <span lang="mul" className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                      {o.text}
-                    </span>
-                    <Button
-                      variant="ghost"
-                      size="icon-xs"
-                      aria-label={`Archive objective: ${o.text}`}
-                      onClick={() => void objectivesRepo.setArchived(o.id, true)}
-                    >
-                      <Archive aria-hidden />
-                    </Button>
+                  <li key={o.id} className="flex flex-col gap-2 px-3 py-2.5 text-sm">
+                    {editingObjectiveId === o.id ? (
+                      <div className="space-y-2">
+                        <Input lang="mul" value={editingObjectiveText} onChange={(event) => setEditingObjectiveText(event.target.value)} aria-label="Edit learning objective" />
+                        <div className="flex gap-2">
+                          <Button size="xs" onClick={() => void saveObjective(o.id)}>Save</Button>
+                          <Button size="xs" variant="outline" onClick={() => setEditingObjectiveId(null)}>Cancel</Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-start gap-2">
+                        <span lang="mul" className="min-w-0 flex-1 [overflow-wrap:anywhere]">{o.text}</span>
+                        <Button variant="ghost" size="icon-xs" aria-label={`Edit objective: ${o.text}`} onClick={() => { setEditingObjectiveId(o.id); setEditingObjectiveText(o.text); }}>
+                          <Pencil aria-hidden />
+                        </Button>
+                        <Button variant="ghost" size="icon-xs" aria-label={`Archive objective: ${o.text}`} onClick={() => void objectivesRepo.setArchived(o.id, true)}>
+                          <Archive aria-hidden />
+                        </Button>
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>

@@ -45,7 +45,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     () => ({
       settings,
       today,
-      formatDate: (iso) => formatIsoDate(iso, settings.dateFormat),
+      formatDate: (iso) => formatIsoDate(iso, settings.dateFormat, settings.numberSystem),
     }),
     [settings, today],
   );

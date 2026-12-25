@@ -51,8 +51,9 @@ const Envelope = z.object({
   format: z.literal(BACKUP_FORMAT),
   formatVersion: z.number().int().positive(),
   schemaVersion: z.number().int().positive(),
-  exportedAt: z.string(),
+  exportedAt: z.iso.datetime({ offset: true }),
   settings: z.unknown().optional(),
+  counts: z.record(z.string(), z.number().int().min(0)).optional(),
   data: z.record(z.string(), z.unknown()),
 });
 
@@ -61,7 +62,13 @@ const Envelope = z.object({
  * `MIGRATIONS[n]` converts version n data to version n + 1. Empty while there is
  * only schema version 1.
  */
-const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {};
+const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
+  1: (data) => ({ ...data, masteryEvidence: Array.isArray(data["masteryEvidence"]) ? data["masteryEvidence"] : [] }),
+  2: (data) => ({ ...data, revisionTasks: [], mistakes: [], studySessions: [] }),
+  3: (data) => ({ ...data, revisionReviews: [] }),
+  4: (data) => ({ ...data, retrievalPrompts: [], retrievalAttempts: [], pastPapers: [], paperQuestions: [] }),
+  5: (data) => ({ ...data, examResults: [], focusSessions: [] }),
+};
 
 export interface InvalidRecord {
   table: TableName;
@@ -90,6 +97,9 @@ function describeIssue(error: z.ZodError): string {
 }
 
 export function parseBackup(text: string): ParseResult {
+  if (new TextEncoder().encode(text).byteLength > MAX_BACKUP_BYTES) {
+    return { ok: false, error: "The backup exceeds the 25 MB size limit." };
+  }
   if (text.trim().length === 0) return { ok: false, error: "The file is empty." };
   let raw: unknown;
   try {
@@ -102,6 +112,20 @@ export function parseBackup(text: string): ParseResult {
     return { ok: false, error: "This is not a Nexus backup file." };
   }
   const env = envelope.data;
+  if (env.counts) {
+    for (const [table, count] of Object.entries(env.counts)) {
+      const rows = env.data[table];
+      const actualCount = Array.isArray(rows) ? rows.length : 0;
+      if (actualCount !== count) {
+        return { ok: false, error: `The backup record count for "${table}" does not match its contents.` };
+      }
+    }
+    for (const [table, rows] of Object.entries(env.data)) {
+      if (Array.isArray(rows) && env.counts[table] === undefined) {
+        return { ok: false, error: `The backup is missing a record count for "${table}".` };
+      }
+    }
+  }
   if (env.formatVersion > BACKUP_FORMAT_VERSION || env.schemaVersion > SCHEMA_VERSION) {
     return {
       ok: false,
@@ -143,6 +167,53 @@ export function parseBackup(text: string): ParseResult {
     });
   }
 
+  // Cross-parent validation complements the generic foreign-key checks used by restore planning.
+  // Invalid child records are excluded from the parsed dataset so they cannot be restored accidentally.
+  const rejectRelationship = (table: TableName, id: string, reason: string) => {
+    const rows = data[table] as { id: string }[];
+    const index = rows.findIndex((row) => row.id === id);
+    if (index < 0) return;
+    invalid.push({ table, index, id, reason });
+    rows.splice(index, 1);
+  };
+  for (const prompt of [...data.retrievalPrompts]) {
+    const topic = data.topics.find((row) => row.id === prompt.topicId);
+    const objective = prompt.objectiveId ? data.learningObjectives.find((row) => row.id === prompt.objectiveId) : null;
+    if (!topic || (objective && (objective.topicId !== topic.id || objective.subjectId !== topic.subjectId))) {
+      rejectRelationship("retrievalPrompts", prompt.id, "Prompt topic and objective must belong to the same syllabus location");
+    }
+  }
+  for (const attempt of [...data.retrievalAttempts]) {
+    const prompt = data.retrievalPrompts.find((row) => row.id === attempt.promptId);
+    if (!prompt || prompt.topicId !== attempt.topicId || prompt.objectiveId !== attempt.objectiveId) {
+      rejectRelationship("retrievalAttempts", attempt.id, "Attempt must match its source retrieval prompt");
+    }
+  }
+  for (const question of [...data.paperQuestions]) {
+    const paper = data.pastPapers.find((row) => row.id === question.paperId);
+    const topics = question.topicIds.map((id) => data.topics.find((row) => row.id === id));
+    const objectives = question.objectiveIds.map((id) => data.learningObjectives.find((row) => row.id === id));
+    if (!paper || topics.some((topic) => !topic || topic.subjectId !== paper.subjectId) ||
+      objectives.some((objective) => !objective || !question.topicIds.includes(objective.topicId) || objective.subjectId !== paper.subjectId)) {
+      rejectRelationship("paperQuestions", question.id, "Question syllabus links must belong to the past paper's subject and selected topics");
+    }
+  }
+  for (const result of [...data.examResults]) {
+    const exam = data.examinations.find((row) => row.id === result.examinationId);
+    const component = result.componentId ? data.assessmentComponents.find((row) => row.id === result.componentId) : null;
+    const topics = result.topicIds.map((id) => data.topics.find((row) => row.id === id));
+    const objectives = result.objectiveIds.map((id) => data.learningObjectives.find((row) => row.id === id));
+    if (!exam || !exam.subjectIds.includes(result.subjectId) ||
+      (result.componentId && (!component || component.examinationId !== result.examinationId ||
+        (component.subjectId !== null && component.subjectId !== result.subjectId))) ||
+      topics.some((topic) => !topic || topic.subjectId !== result.subjectId) ||
+      objectives.some((objective) => !objective || !result.topicIds.includes(objective.topicId) || objective.subjectId !== result.subjectId)) {
+      rejectRelationship("examResults", result.id, "Result exam, subject, component and syllabus links must belong to the same academic context");
+    }
+    if (component && result.maxMarks !== null && component.maxMarks !== result.maxMarks) {
+      rejectRelationship("examResults", result.id, "Recorded full marks must match the configured assessment component");
+    }
+  }
   const settings = Settings.safeParse(env.settings);
   const known = new Set<string>(TABLE_NAMES);
   return {
@@ -263,8 +334,98 @@ export function planRestore(
     tables,
     toWrite,
     totals,
-    danglingReferences: findDanglingReferences(result, toWrite),
+    danglingReferences: [
+      ...findDanglingReferences(result, toWrite),
+      ...findRelationshipIssues(result),
+    ],
   };
+}
+
+/**
+ * Checks relationships that cannot be expressed as simple foreign keys. This
+ * runs against the complete post-restore dataset so updating a parent cannot
+ * silently leave an existing child linked to the wrong academic record.
+ */
+export function findRelationshipIssues(data: DataSet): string[] {
+  const subjects = new Map(data.subjects.map((record) => [record.id, record]));
+  const chapters = new Map(data.chapters.map((record) => [record.id, record]));
+  const topics = new Map(data.topics.map((record) => [record.id, record]));
+  const objectives = new Map(data.learningObjectives.map((record) => [record.id, record]));
+  const exams = new Map(data.examinations.map((record) => [record.id, record]));
+  const revisions = new Map(data.revisionTasks.map((record) => [record.id, record]));
+  const issues: string[] = [];
+
+  for (const topic of data.topics) {
+    const chapter = chapters.get(topic.chapterId);
+    if (chapter && chapter.subjectId !== topic.subjectId) issues.push("A topic is linked to a chapter from a different subject.");
+  }
+  for (const objective of data.learningObjectives) {
+    const topic = topics.get(objective.topicId);
+    if (topic && topic.subjectId !== objective.subjectId) issues.push("A learning objective is linked to a different subject than its topic.");
+  }
+  for (const resource of data.resources) {
+    const chapter = resource.chapterId ? chapters.get(resource.chapterId) : null;
+    const topic = resource.topicId ? topics.get(resource.topicId) : null;
+    if (chapter && resource.subjectId !== chapter.subjectId) issues.push("A resource's chapter does not belong to its selected subject.");
+    if (topic && (resource.subjectId !== topic.subjectId || (resource.chapterId && resource.chapterId !== topic.chapterId))) issues.push("A resource's topic does not match its selected subject and chapter.");
+  }
+  for (const exam of data.examinations) {
+    if (exam.academicYearId && exam.subjectIds.some((id) => subjects.get(id)?.academicYearId !== exam.academicYearId)) {
+      issues.push("An examination contains a subject outside its selected academic year.");
+    }
+  }
+  for (const component of data.assessmentComponents) {
+    if (component.subjectId && !exams.get(component.examinationId)?.subjectIds.includes(component.subjectId)) {
+      issues.push("An assessment component is linked to a subject outside its examination.");
+    }
+  }
+  for (const evidence of data.masteryEvidence) {
+    if (evidence.objectiveId && objectives.get(evidence.objectiveId)?.topicId !== evidence.topicId) {
+      issues.push("Mastery evidence is linked to an objective from a different topic.");
+    }
+  }
+  for (const task of data.revisionTasks) {
+    if (task.objectiveId && objectives.get(task.objectiveId)?.topicId !== task.topicId) {
+      issues.push("A revision task is linked to an objective from a different topic.");
+    }
+  }
+  for (const review of data.revisionReviews) {
+    if (revisions.get(review.revisionTaskId)?.topicId !== review.topicId) {
+      issues.push("Revision history does not match its revision task.");
+    }
+  }
+  for (const mistake of data.mistakes) {
+    if (mistake.objectiveId && objectives.get(mistake.objectiveId)?.topicId !== mistake.topicId) {
+      issues.push("A mistake is linked to an objective from a different topic.");
+    }
+  }
+  const prompts = new Map(data.retrievalPrompts.map((record) => [record.id, record]));
+  const papers = new Map(data.pastPapers.map((record) => [record.id, record]));
+  for (const prompt of data.retrievalPrompts) {
+    if (prompt.objectiveId && objectives.get(prompt.objectiveId)?.topicId !== prompt.topicId) {
+      issues.push("A retrieval prompt is linked to an objective from a different topic.");
+    }
+  }
+  for (const attempt of data.retrievalAttempts) {
+    const prompt = prompts.get(attempt.promptId);
+    if (!prompt || prompt.topicId !== attempt.topicId || prompt.objectiveId !== attempt.objectiveId) {
+      issues.push("A retrieval attempt does not match its source prompt.");
+    }
+  }
+  for (const question of data.paperQuestions) {
+    const paper = papers.get(question.paperId);
+    if (!paper) continue;
+    if (question.topicIds.some((id) => topics.get(id)?.subjectId !== paper.subjectId)) {
+      issues.push("A past-paper question is mapped to a topic outside its paper subject.");
+    }
+    if (question.objectiveIds.some((id) => {
+      const objective = objectives.get(id);
+      return !objective || !question.topicIds.includes(objective.topicId) || objective.subjectId !== paper.subjectId;
+    })) {
+      issues.push("A past-paper question has an objective that does not match its mapped topics and subject.");
+    }
+  }
+  return [...new Set(issues)];
 }
 
 /** Lists references from `subset` records to ids missing from `all`. */

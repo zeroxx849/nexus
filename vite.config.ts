@@ -9,6 +9,7 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { VitePWA } from "vite-plugin-pwa";
+import { NAVIGATION_CACHE_NAME } from "./src/lib/pwa-constants";
 
 export default defineConfig({
   tanstackStart: {
@@ -20,7 +21,7 @@ export default defineConfig({
     plugins: [
       // Offline app shell. Registration is guarded in src/lib/pwa.ts (published app only).
       VitePWA({
-        outDir: "dist/client",
+        outDir: ".vercel/output/static",
         filename: "sw.js",
         registerType: "autoUpdate",
         injectRegister: null,
@@ -34,7 +35,7 @@ export default defineConfig({
               urlPattern: ({ request, url }) =>
                 request.mode === "navigate" && !url.pathname.startsWith("/~oauth"),
               handler: "NetworkFirst",
-              options: { networkTimeoutSeconds: 4 },
+              options: { cacheName: NAVIGATION_CACHE_NAME, networkTimeoutSeconds: 4 },
             },
           ],
         },

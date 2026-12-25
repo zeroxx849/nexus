@@ -15,14 +15,14 @@ export function PageHeader({
   eyebrow?: ReactNode;
 }) {
   return (
-    <header className="mb-6 flex flex-col gap-3 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <header className="mb-8 flex flex-col gap-4 border-b border-border/80 pb-6 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        {eyebrow && <div className="mb-1 text-xs text-muted-foreground">{eyebrow}</div>}
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground [overflow-wrap:anywhere]">
+        {eyebrow && <div className="mb-2 text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">{eyebrow}</div>}
+        <h1 className="text-[1.8rem] font-semibold leading-tight tracking-[-0.045em] text-foreground [overflow-wrap:anywhere] sm:text-[2.1rem]">
           {title}
         </h1>
         {description && (
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p>
+          <p className="mt-2 max-w-2xl text-[13px] leading-6 text-muted-foreground">{description}</p>
         )}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
@@ -44,15 +44,15 @@ export function Section({
   className?: string;
 }) {
   return (
-    <section className={cn("rounded-lg border border-border bg-card", className)}>
-      <div className="flex flex-col gap-2 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+    <section className={cn("overflow-hidden rounded-2xl border border-border/90 bg-card shadow-[0_2px_8px_oklch(0.3_0.02_60_/_0.025)]", className)}>
+      <div className="flex flex-col gap-2 border-b border-border/80 bg-muted/20 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-foreground">{title}</h2>
-          {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
+          <h2 className="text-[13px] font-semibold tracking-[-0.015em] text-foreground">{title}</h2>
+          {description && <p className="mt-1 text-xs leading-5 text-muted-foreground">{description}</p>}
         </div>
         {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
       </div>
-      <div className="p-4">{children}</div>
+      <div className="p-5">{children}</div>
     </section>
   );
 }
@@ -69,10 +69,10 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center rounded-lg border border-dashed border-border px-4 py-10 text-center">
-      <Icon className="size-6 text-muted-foreground" aria-hidden />
-      <h3 className="mt-3 text-sm font-semibold text-foreground">{title}</h3>
-      <p className="mt-1 max-w-md text-sm text-muted-foreground">{description}</p>
+    <div className="flex flex-col items-center rounded-2xl border border-dashed border-border bg-muted/15 px-5 py-12 text-center">
+      <span className="flex size-11 items-center justify-center rounded-2xl border border-border bg-card shadow-sm"><Icon className="size-5 text-muted-foreground" aria-hidden /></span>
+      <h3 className="mt-4 text-sm font-semibold tracking-tight text-foreground">{title}</h3>
+      <p className="mt-1 max-w-md text-[13px] leading-6 text-muted-foreground">{description}</p>
       {action && <div className="mt-4 flex flex-wrap justify-center gap-2">{action}</div>}
     </div>
   );
