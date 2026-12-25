@@ -11,6 +11,11 @@ describe("Phase 2 planning rules",()=>{
   expect(result[0]?.reasons.some(x=>x.includes("Repeated low evidence"))).toBe(true);
   expect(result[0]?.reasons.some(x=>x.includes("unresolved mistake"))).toBe(true);
  });
+ it("flags every repeatedly weak learning dimension, not only the single lowest one",()=>{
+  const evidence=[ev("r1","recall",1),ev("r2","recall",1),ev("a1","application",2),ev("a2","application",2),ev("u1","understanding",4),ev("u2","understanding",4)];
+  const result=findWeaknesses([topic("t1")],evidence,[],[],new Date("2026-12-02T00:00:00Z"));
+  expect(result[0]?.reasons[0]).toContain("recall, application");
+ });
  it("prioritises due mistake follow-up checks",()=>{
   const mistake={id:"m",topicId:"t1",objectiveId:null,title:"Error",description:"",cause:"concept_gap",correction:"",status:"open",followUpAt:"2026-12-23T00:00:00.000Z",createdAt:"2026-12-20T00:00:00.000Z",updatedAt:"2026-12-20T00:00:00.000Z"} as MistakeRecord;
   const plan=buildStudyPlan([topic("t1")],[],[],[mistake],[],[],60,new Date("2026-12-24T12:00:00Z"));
