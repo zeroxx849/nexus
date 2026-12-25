@@ -41,7 +41,7 @@ function AcademicInsightsPage() {
       examsRepo.list(), componentsRepo.list(), examResultsRepo.list(), subjectsRepo.list(), topicsRepo.list(),
       objectivesRepo.list(), focusSessionsRepo.list(), revisionRepo.list(),
       mistakesRepo.list(), studySessionsRepo.list(), retrievalPromptsRepo.list(), revisionReviewsRepo.list(),
-      masteryEvidenceRepo.list(), Promise.resolve([] as Awaited<ReturnType<typeof retrievalPromptsRepo.attempts>>),
+      masteryEvidenceRepo.list(),
     ]);
     const attemptGroups = await Promise.all(prompts.map((prompt) => retrievalPromptsRepo.attempts(prompt.id)));
     return { examinations, components, results, subjects, topics, objectives, focusSessions, revisions, mistakes, studySessions, prompts, reviews, evidence, attempts: attemptGroups.flat() };
@@ -262,7 +262,7 @@ function AcademicInsightsPage() {
         <div className="max-w-sm"><Field label="Subject"><select value={forecastSubjectId} onChange={(event) => setForecastSubjectId(event.target.value)} className="control"><option value="">Choose subject</option>{activeSubjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}</select></Field></div>
         {!forecastSubjectId ? <p className="mt-4 text-sm text-muted-foreground">Choose a subject to inspect available evidence.</p> : forecast.available ? <div className="mt-5 space-y-4">
           <div className="grid grid-cols-3 gap-3"><Metric label="Lower band" value={`${forecast.low}%`} /><Metric label="Historical midpoint" value={`${forecast.midpoint}%`} /><Metric label="Upper band" value={`${forecast.high}%`} /></div>
-          <div className="rounded-xl border border-border bg-muted/20 p-4"><p className="text-sm font-semibold">Observed trend: {forecast.trend}</p><p className="mt-1 text-xs text-muted-foreground">{forecast.sampleCount} distinct scored examination sittings. {forecast.reason}</p></div>
+          <div className="rounded-xl border border-border bg-muted/20 p-4"><p className="text-sm font-semibold">Observed trend: {forecast.trend}</p><p className="mt-1 text-xs text-muted-foreground">{forecast.sampleCount} distinct scored examination sittings from {forecast.evidenceFrom ? new Date(forecast.evidenceFrom).toLocaleDateString() : "—"} to {forecast.evidenceTo ? new Date(forecast.evidenceTo).toLocaleDateString() : "—"}. The band uses the historical median and median absolute deviation with a five-point minimum margin. {forecast.reason}</p></div>
         </div> : <div className="mt-4 rounded-xl border border-dashed border-border p-4"><p className="text-sm font-semibold">Not enough evidence yet</p><p className="mt-1 text-xs leading-5 text-muted-foreground">{forecast.reason} Current qualifying sittings: {forecast.sampleCount}/3.</p></div>}
       </Section>}
     </div>
