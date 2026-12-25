@@ -95,9 +95,8 @@ function DashboardPage() {
                     const days = Math.round((new Date(exam.startDate + "T00:00:00Z").getTime() - new Date(today + "T00:00:00Z").getTime()) / 86400000);
                     return (
                       <div key={exam.id} className="flex items-center gap-4 py-3.5 first:pt-0 last:pb-0">
-                        <div className="flex size-11 shrink-0 flex-col items-center justify-center rounded-xl border border-border bg-muted/35">
-                          <span className="text-[9px] font-semibold uppercase text-muted-foreground">{formatDate(exam.startDate).split(" ")[1]?.slice(0, 3) ?? ""}</span>
-                          <span className="text-base font-semibold leading-none tabular-nums">{formatDate(exam.startDate).split(" ")[0]}</span>
+                        <div className="flex min-h-11 min-w-14 shrink-0 items-center justify-center rounded-xl border border-border bg-muted/35 px-2 text-center text-[11px] font-semibold tabular-nums text-muted-foreground">
+                          {formatDate(exam.startDate)}
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-[13px] font-semibold">{exam.title}</p>
