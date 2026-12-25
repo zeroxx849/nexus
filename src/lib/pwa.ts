@@ -7,7 +7,7 @@
 const SW_URL = "/sw.js";
 
 /** Pages fetched once after install so they open after a reload without a connection. */
-const WARM_PATHS = ["/", "/syllabus", "/examinations", "/resources", "/settings"];
+const WARM_PATHS = ["/", "/syllabus", "/examinations", "/resources", "/settings", "/learning-intelligence", "/study-system"];
 
 export type OfflineStatus = "ready" | "disabled" | "unsupported";
 
