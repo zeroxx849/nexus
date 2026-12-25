@@ -115,3 +115,22 @@ export function summarizeTopicMastery(
       .at(-1) ?? null,
   };
 }
+
+/** Summarises evidence explicitly attached to one learning objective. */
+export interface ObjectiveMasterySummary extends TopicMasterySummary {
+  objectiveId: string;
+}
+
+export function summarizeObjectiveMastery(
+  topicId: string,
+  objectiveId: string,
+  allEvidence: MasteryEvidence[],
+): ObjectiveMasterySummary {
+  const evidence = allEvidence.filter(
+    (item) => item.topicId === topicId && item.objectiveId === objectiveId,
+  );
+  return {
+    ...summarizeTopicMastery(topicId, evidence),
+    objectiveId,
+  };
+}
