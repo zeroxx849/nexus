@@ -76,16 +76,16 @@ describe("Nexus Intelligence Exchange", () => {
     const safe = buildContextPackage(data, {
       subjectIds: [ids.subject], categories: ["mastery", "mistakes"], packageId: ids.evidence,
     });
-    expect(safe.data.topics?.[0]).not.toHaveProperty("notes");
-    expect(safe.data.masteryEvidence?.[0]).not.toHaveProperty("notes");
-    expect(safe.data.mistakes?.[0]).not.toHaveProperty("description");
-    expect(safe.data.mistakes?.[0]).not.toHaveProperty("correction");
+    expect(safe.data["topics"]?.[0]).not.toHaveProperty("notes");
+    expect(safe.data["masteryEvidence"]?.[0]).not.toHaveProperty("notes");
+    expect(safe.data["mistakes"]?.[0]).not.toHaveProperty("description");
+    expect(safe.data["mistakes"]?.[0]).not.toHaveProperty("correction");
 
     const optedIn = buildContextPackage(data, {
       subjectIds: [ids.subject], categories: ["mastery", "mistakes"], includeFreeText: true,
       packageId: ids.evidence,
     });
-    expect(optedIn.data.topics?.[0]).toHaveProperty("notes", "Private topic note");
+    expect(optedIn.data["topics"]?.[0]).toHaveProperty("notes", "Private topic note");
     expect(optedIn.scope.includesFreeText).toBe(true);
   });
 
