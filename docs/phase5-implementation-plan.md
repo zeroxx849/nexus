@@ -2,8 +2,8 @@
 
 **Branch:** `nexus-phase5`  
 **Base:** Phase 4 verified commit `a3ffa1f432e4c7c50f629bf9e18720da572129a0`  
-**Status:** In progress  
-**Non-goals:** no merge to `main`, no production deployment, no manual device acceptance until implementation and automated verification are complete.
+**Status:** Implementation complete; human acceptance pending  
+**Release boundary:** no merge to `main` or production deployment without explicit user approval. Human acceptance is tracked in [the final acceptance checklist](./final-acceptance-checklist.md).
 
 ## Objective
 
@@ -87,3 +87,8 @@ Manual browser/device acceptance (real offline launch, persistence, backup/resto
 The source-level audit verified the shared Workbox navigation cache contract, preview-host service-worker guard, backup size/manifest checks, restore diagnostics, browser-storage safeguards, Devanagari display-only formatting and local-only data flow. Production output was reviewed: the main client entry is 644.77 kB raw / 199.57 kB gzip; route chunks are already split. No speculative manual chunk rules or warning-threshold increase were introduced.
 
 Manual acceptance is intentionally still deferred: real offline launch, device persistence, backup/restore and erasure, mobile/keyboard interaction, and Nepali/mixed-script rendering must be verified on the target browser/device at the final QA milestone. No merge to `main` or production deployment was performed.
+
+
+## Finalization update
+
+The post-implementation polish pass is recorded on the current branch head. The latest verified application commit fixes active multi-day examination status in dashboard/schedule views and aligns browser/PWA theme metadata. The corresponding GitHub Actions run [#51744079302](https://github.com/zeroxx849/nexus/actions/runs/51744079302) passed the complete CI job. The formal human acceptance procedure is maintained in [the final acceptance checklist](./final-acceptance-checklist.md).
