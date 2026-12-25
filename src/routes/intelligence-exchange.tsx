@@ -12,6 +12,7 @@ import {
   buildExchangePrompt,
   CONTEXT_CATEGORIES,
   CONTEXT_CATEGORY_LABELS,
+  parseContextPackage,
   parseIntelligenceResponse,
   type ContextCategory,
   type ContextPackage,
@@ -37,6 +38,7 @@ function IntelligenceExchangePage() {
   const [context, setContext] = useState<ContextPackage | null>(null);
   const [review, setReview] = useState<IntelligenceResponse | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
+  const [contextLoadError, setContextLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [selectedRecommendationIndices, setSelectedRecommendationIndices] = useState<number[]>([]);
   const [appliedRecommendationIndices, setAppliedRecommendationIndices] = useState<number[]>([]);
@@ -46,6 +48,7 @@ function IntelligenceExchangePage() {
     setContext(null);
     setReview(null);
     setImportError(null);
+    setContextLoadError(null);
     setSelectedRecommendationIndices([]);
     setAppliedRecommendationIndices([]);
   };
@@ -96,6 +99,32 @@ function IntelligenceExchangePage() {
       toast.success("Exchange instructions copied. Attach the context JSON separately.");
     } catch {
       toast.error("Clipboard access is unavailable. You can still download the context package.");
+    }
+  };
+
+  const loadPreviousContext = async (file?: File) => {
+    setContextLoadError(null);
+    if (!file) return;
+    setBusy(true);
+    try {
+      const result = parseContextPackage(await file.text());
+      if (!result.ok) {
+        setContextLoadError(result.error);
+        return;
+      }
+      setContext(result.context);
+      setSubjectIds(result.context.scope.subjectIds);
+      setCategories(result.context.scope.categories);
+      setIncludeFreeText(result.context.scope.includesFreeText);
+      setReview(null);
+      setSelectedRecommendationIndices([]);
+      setAppliedRecommendationIndices([]);
+      setImportError(null);
+      toast.success("Previous context package loaded locally.");
+    } catch {
+      setContextLoadError("The selected context package could not be read.");
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -286,6 +315,14 @@ function IntelligenceExchangePage() {
               </div>
             </Section>
           )}
+
+          {!context && <Section title="Resume a previous exchange" description="If Nexus was reloaded or closed while you were using an external AI tool, load the same context JSON file you shared. It is validated locally and not uploaded.">
+            <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm font-medium hover:bg-muted/40">
+              <FileJson className="size-4" /> {busy ? "Checking context package…" : "Load previous context JSON"}
+              <input type="file" accept=".json,application/json" className="sr-only" disabled={busy} onChange={(event) => void loadPreviousContext(event.currentTarget.files?.item(0) ?? undefined)} />
+            </label>
+            {contextLoadError && <p role="alert" className="mt-3 text-sm text-destructive">{contextLoadError}</p>}
+          </Section>}
 
           {!context && (
             <EmptyState
