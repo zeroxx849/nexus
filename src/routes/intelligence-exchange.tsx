@@ -133,7 +133,7 @@ function IntelligenceExchangePage() {
         minutes: item.suggestedMinutes,
         priority: item.priority,
         status: "planned" as const,
-        notes: `User-approved external AI suggestion: ${item.title}\\nRationale: ${item.rationale.slice(0, 1300)}\\nContext package: ${context.packageId}`,
+        notes: `User-approved external AI suggestion: ${item.title}\nRationale: ${item.rationale.slice(0, 1300)}\nContext package: ${context.packageId}`,
       })));
       toast.success(`${selected.length} approved suggestion(s) added to the Study Planner.`);
       setAppliedRecommendationIndices((current) => [...new Set([...current, ...selectedRecommendationIndices])]);
