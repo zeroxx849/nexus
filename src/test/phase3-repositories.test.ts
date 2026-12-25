@@ -111,6 +111,11 @@ describe("Phase 3 local repositories", () => {
     expect((await examResultsRepo.list())[0]?.id).toBe(result.id);
     await expect(examResultsRepo.create({
       examinationId: exam.id, subjectId: subject.id, componentId: component.id,
+      satAt: "2026-12-20T04:00:00.000Z", marksAwarded: 76, maxMarks: 90,
+      grade: "", topicIds: [], objectiveIds: [], notes: "",
+    })).rejects.toThrow("Full marks must match");
+    await expect(examResultsRepo.create({
+      examinationId: exam.id, subjectId: subject.id, componentId: component.id,
       satAt: "2026-12-20T04:00:00.000Z", marksAwarded: 80, maxMarks: 100,
       grade: "", topicIds: [], objectiveIds: [], notes: "",
     })).rejects.toThrow("already exists");
