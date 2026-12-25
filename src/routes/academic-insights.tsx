@@ -1,16 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Activity, BookOpenCheck, CalendarClock, Clock3, History, Plus, Sparkles, Timer, Trash2 } from "lucide-react";
-import { EmptyState, PageHeader, Section } from "@/components/app/page";
+import { DataState, EmptyState, PageHeader, Section } from "@/components/app/page";
 import { Button } from "@/components/ui/button";
 import { useLive } from "@/data/use-live";
 import {
   componentsRepo, examsRepo, examResultsRepo, focusSessionsRepo, masteryEvidenceRepo,
   mistakesRepo, revisionRepo, revisionReviewsRepo, retrievalPromptsRepo, studySessionsRepo,
-  objectivesRepo, subjectsRepo, topicsRepo,
+  subjectsRepo, topicsRepo,
 } from "@/data/repository";
 import { buildAcademicTimeline, buildDailyBriefing, forecastSubjectReadiness } from "@/domain/phase3-insights";
-import type { ExamResult } from "@/domain/schemas";
+import type { ExamResult, Examination, FocusSession, Topic } from "@/domain/schemas";
 
 export const Route = createFileRoute("/academic-insights")({
   head: () => ({ meta: [{ title: "Exam & Progress · Nexus" }, { name: "description", content: "Record exam outcomes, track focus and review academic progress." }] }),
@@ -33,11 +33,11 @@ function isoFromLocal(value: string) {
 }
 function AcademicInsightsPage() {
   const data = useLive(async () => {
-    const [examinations, components, results, subjects, topics, objectives, focusSessions, revisions, mistakes, studySessions, prompts, reviews, evidence] = await Promise.all([
+    const [examinations, components, results, subjects, topics, objectives, focusSessions, revisions, mistakes, studySessions, prompts, reviews, evidence, attempts] = await Promise.all([
       examsRepo.list(), componentsRepo.list(), examResultsRepo.list(), subjectsRepo.list(), topicsRepo.list(),
-      objectivesRepo.list(), focusSessionsRepo.list(), revisionRepo.list(),
+      (await import("@/data/repository")).objectivesRepo.list(), focusSessionsRepo.list(), revisionRepo.list(),
       mistakesRepo.list(), studySessionsRepo.list(), retrievalPromptsRepo.list(), revisionReviewsRepo.list(),
-      masteryEvidenceRepo.list(),
+      masteryEvidenceRepo.list(), Promise.resolve([] as Awaited<ReturnType<typeof retrievalPromptsRepo.attempts>>),
     ]);
     const attemptGroups = await Promise.all(prompts.map((prompt) => retrievalPromptsRepo.attempts(prompt.id)));
     return { examinations, components, results, subjects, topics, objectives, focusSessions, revisions, mistakes, studySessions, prompts, reviews, evidence, attempts: attemptGroups.flat() };
