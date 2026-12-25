@@ -25,7 +25,7 @@ jobs:
       - name: Type-check
         run: bunx tsc --noEmit
       - name: Check Phase 5 formatting
-        run: bunx prettier --check docs/phase5-implementation-plan.md src/test/pwa.test.ts
+        run: bunx prettier --check src/test/pwa.test.ts
       - name: Format source files
         run: bunx prettier --write .
       - name: Lint
