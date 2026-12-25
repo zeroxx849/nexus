@@ -361,7 +361,7 @@ export function parseIntelligenceResponse(
     if (recommendation.objectiveId) {
       const parentTopicId = objectiveToTopic.get(recommendation.objectiveId);
       if (!parentTopicId || !includedIds.has(recommendation.objectiveId) ||
-        (recommendation.topicId && recommendation.topicId !== parentTopicId)) {
+        recommendation.topicId !== parentTopicId) {
         return { ok: false, error: `Recommendation ${index + 1} has an invalid objective reference.` };
       }
     }
