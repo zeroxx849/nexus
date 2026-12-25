@@ -89,8 +89,6 @@ export interface FileRoutesByFullPath {
   '/advanced-learning': typeof AdvancedLearningRoute
   '/academic-insights': typeof AcademicInsightsRoute
   '/intelligence-exchange': typeof IntelligenceExchangeRoute
-  '/intelligence-exchange': typeof IntelligenceExchangeRoute
-  '/intelligence-exchange': typeof IntelligenceExchangeRoute
 }
 export interface FileRoutesByTo {
   '/learning-intelligence': typeof LearningIntelligenceRoute
@@ -103,6 +101,7 @@ export interface FileRoutesByTo {
   '/planned/$moduleId': typeof PlannedModuleIdRoute
   '/advanced-learning': typeof AdvancedLearningRoute
   '/academic-insights': typeof AcademicInsightsRoute
+  '/intelligence-exchange': typeof IntelligenceExchangeRoute
 }
 export interface FileRoutesById {
   '/learning-intelligence': typeof LearningIntelligenceRoute
@@ -116,6 +115,7 @@ export interface FileRoutesById {
   '/planned/$moduleId': typeof PlannedModuleIdRoute
   '/advanced-learning': typeof AdvancedLearningRoute
   '/academic-insights': typeof AcademicInsightsRoute
+  '/intelligence-exchange': typeof IntelligenceExchangeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -137,6 +137,7 @@ export interface FileRouteTypes {
     | '/study-system'
     | '/advanced-learning'
     | '/academic-insights'
+    | '/intelligence-exchange'
     | '/'
     | '/examinations'
     | '/resources'
@@ -148,6 +149,7 @@ export interface FileRouteTypes {
     | '/study-system'
     | '/advanced-learning'
     | '/academic-insights'
+    | '/intelligence-exchange'
     | '__root__'
     | '/'
     | '/examinations'
