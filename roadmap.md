@@ -112,7 +112,8 @@ Structured Nexus Intelligence Exchange using explicit JSON export/import, contex
 - [x] Category-level inclusion for resources, mastery, revision, mistakes, study/focus, retrieval, exams/results and past papers
 - [x] Free-text fields excluded by default, with explicit opt-in
 - [x] Provider-neutral exchange prompt and versioned structured response schema
-- [x] Response size, shape, package ID and source-reference validation; imported content is review-only
+- [x] Response size, shape, package ID and evidence-source validation; imported content is review-only
+- [x] Reopen a previously exported context package after reload, validating version, scope, counts, record IDs and free-text manifest
 - [x] Explicit approval flow for selected topic-linked suggestions to create planned sessions on a chosen date
 - [x] Intelligence Exchange workspace, navigation and offline route warm-up
 - [ ] Complete automated verification, security audit and final CI pass
