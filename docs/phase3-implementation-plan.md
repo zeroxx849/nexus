@@ -15,17 +15,17 @@ Phase 3 turns the existing syllabus, evidence, revision and planning foundations
 ## Workstreams
 
 ### 3.1 Retrieval practice
-- Create reusable prompts linked to a topic and optionally a learning objective.
-- Support prompt types such as free recall, explain, compare, apply and worked method.
-- Capture an attempt, learner confidence, result rating, notes and timestamp.
-- Keep attempt history append-only; update prompt scheduling from attempt outcomes without overwriting prior evidence.
-- Surface due prompts and weakly evidenced objectives.
+- [x] Create reusable prompts linked to a topic and optionally a learning objective.
+- [x] Support prompt types such as free recall, explain, compare, apply and worked method.
+- [x] Capture an attempt, learner confidence, result rating, notes and timestamp.
+- [x] Keep attempt history append-only; update prompt scheduling from attempt outcomes without overwriting prior evidence.
+- [ ] Surface due prompts and weakly evidenced objectives.
 
 ### 3.2 Past-paper intelligence
-- Catalogue a paper with title, subject, examination/session, year, date, source/reference and notes.
-- Store individual questions with paper reference, question number, marks, difficulty, question type and syllabus links.
-- Allow a question to map to more than one topic/objective where appropriate.
-- Support text-first capture and optional external source references; do not require cloud storage or OCR.
+- [x] Catalogue a paper with title, subject, examination/session, year, source/reference and notes.
+- [x] Store individual questions with paper reference, question number, marks, difficulty, question type and syllabus links.
+- [x] Allow a question to map to more than one topic/objective where appropriate.
+- [x] Support text-first capture and optional external source references; do not require cloud storage or OCR.
 
 ### 3.3 Exam analysis
 - Record examination attempts and component results with achieved marks and maximum marks.
@@ -51,9 +51,9 @@ Phase 3 turns the existing syllabus, evidence, revision and planning foundations
 
 ## Implementation sequence
 
-1. Versioned data model, IndexedDB migration, backup migration and repository validation.
-2. Retrieval-practice domain logic, repositories, tests and first complete workflow.
-3. Past-paper catalogue and question bank, including syllabus mapping and search.
+1. [x] Versioned data model, IndexedDB migration, backup migration and repository validation for retrieval and past-paper records.
+2. [x] Retrieval-practice domain logic, repositories, tests and first complete workflow.
+3. [x] Past-paper catalogue and question bank, including syllabus mapping (search refinement remains for later polish).
 4. Exam attempt/result capture and evidence-backed analysis.
 5. Focus tracking with resilient manual logging.
 6. Unified academic timeline and deterministic daily briefing.
