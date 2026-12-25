@@ -113,33 +113,122 @@ function createRepository<K extends TableName, I extends object>(
 }
 
 export const levelsRepo = createRepository("academicLevels", AcademicLevel, AcademicLevelInput, true);
-export const yearsRepo = createRepository("academicYears", AcademicYear, AcademicYearInput, true);
-export const subjectsRepo = createRepository("subjects", Subject, SubjectInput, true);
-export const chaptersRepo = createRepository("chapters", Chapter, ChapterInput, true);
-export const topicsRepo = createRepository("topics", Topic, TopicInput, true);
-export const objectivesRepo = createRepository(
-  "learningObjectives",
-  LearningObjective,
-  LearningObjectiveInput,
-  true,
-);
-export const resourcesRepo = createRepository("resources", Resource, ResourceInput, true);
+
+function ensureActive(record: { archivedAt: string | null } | undefined, label: string): void {
+  if (!record || record.archivedAt !== null) throw new ValidationError(`Choose an active ${label}.`);
+}
+
+async function validateYearLevel(levelId: string | null): Promise<void> {
+  if (levelId) ensureActive(await getDb().academicLevels.get(levelId), "academic level");
+}
+async function validateSubjectYear(academicYearId: string): Promise<void> {
+  ensureActive(await getDb().academicYears.get(academicYearId), "academic year");
+}
+async function validateChapterSubject(subjectId: string): Promise<void> {
+  ensureActive(await getDb().subjects.get(subjectId), "subject");
+}
+async function validateTopicParents(subjectId: string, chapterId: string): Promise<void> {
+  const db = getDb();
+  const [subject, chapter] = await Promise.all([db.subjects.get(subjectId), db.chapters.get(chapterId)]);
+  ensureActive(subject, "subject");
+  ensureActive(chapter, "chapter");
+  if (chapter.subjectId !== subjectId) throw new ValidationError("The selected chapter belongs to a different subject.", { chapterId: "Choose a chapter from this subject." });
+}
+async function validateObjectiveParents(subjectId: string, topicId: string): Promise<void> {
+  const db = getDb();
+  const [subject, topic] = await Promise.all([db.subjects.get(subjectId), db.topics.get(topicId)]);
+  ensureActive(subject, "subject");
+  ensureActive(topic, "topic");
+  if (topic.subjectId !== subjectId) throw new ValidationError("The selected topic belongs to a different subject.", { topicId: "Choose a topic from this subject." });
+}
+async function validateResourceParents(input: ResourceInput): Promise<void> {
+  const db = getDb();
+  if (input.subjectId) ensureActive(await db.subjects.get(input.subjectId), "subject");
+  if (input.chapterId) {
+    const chapter = await db.chapters.get(input.chapterId);
+    ensureActive(chapter, "chapter");
+    if (!input.subjectId || chapter.subjectId !== input.subjectId) throw new ValidationError("The selected chapter does not belong to the selected subject.", { chapterId: "Choose a matching chapter." });
+  }
+  if (input.topicId) {
+    const topic = await db.topics.get(input.topicId);
+    ensureActive(topic, "topic");
+    if (!input.subjectId || topic.subjectId !== input.subjectId || (input.chapterId && topic.chapterId !== input.chapterId)) {
+      throw new ValidationError("The selected topic does not match the selected subject and chapter.", { topicId: "Choose a matching topic." });
+    }
+  }
+}
+
+const yearsBase = createRepository("academicYears", AcademicYear, AcademicYearInput, true);
+export const yearsRepo = {
+  ...yearsBase,
+  async create(input: AcademicYearInput) { await validateYearLevel(input.levelId); return yearsBase.create(input); },
+  async update(id: string, input: AcademicYearInput) { await validateYearLevel(input.levelId); return yearsBase.update(id, input); },
+};
+const subjectsBase = createRepository("subjects", Subject, SubjectInput, true);
+export const subjectsRepo = {
+  ...subjectsBase,
+  async create(input: SubjectInput) { await validateSubjectYear(input.academicYearId); return subjectsBase.create(input); },
+  async update(id: string, input: SubjectInput) { await validateSubjectYear(input.academicYearId); return subjectsBase.update(id, input); },
+};
+const chaptersBase = createRepository("chapters", Chapter, ChapterInput, true);
+export const chaptersRepo = {
+  ...chaptersBase,
+  async create(input: ChapterInput) { await validateChapterSubject(input.subjectId); return chaptersBase.create(input); },
+  async update(id: string, input: ChapterInput) { await validateChapterSubject(input.subjectId); return chaptersBase.update(id, input); },
+};
+const topicsBase = createRepository("topics", Topic, TopicInput, true);
+export const topicsRepo = {
+  ...topicsBase,
+  async create(input: TopicInput) { await validateTopicParents(input.subjectId, input.chapterId); return topicsBase.create(input); },
+  async update(id: string, input: TopicInput) { await validateTopicParents(input.subjectId, input.chapterId); return topicsBase.update(id, input); },
+};
+const objectivesBase = createRepository("learningObjectives", LearningObjective, LearningObjectiveInput, true);
+export const objectivesRepo = {
+  ...objectivesBase,
+  async create(input: LearningObjectiveInput) { await validateObjectiveParents(input.subjectId, input.topicId); return objectivesBase.create(input); },
+  async update(id: string, input: LearningObjectiveInput) { await validateObjectiveParents(input.subjectId, input.topicId); return objectivesBase.update(id, input); },
+};
+const resourcesBase = createRepository("resources", Resource, ResourceInput, true);
+export const resourcesRepo = {
+  ...resourcesBase,
+  async create(input: ResourceInput) { await validateResourceParents(input); return resourcesBase.create(input); },
+  async update(id: string, input: ResourceInput) { await validateResourceParents(input); return resourcesBase.update(id, input); },
+};
 const examsBase = createRepository("examinations", Examination, ExaminationInput, false);
-const componentsBase = createRepository(
-  "assessmentComponents",
-  AssessmentComponent,
-  AssessmentComponentInput,
-  false,
-);
-const linksBase = createRepository(
-  "prerequisiteLinks",
-  PrerequisiteLink,
-  PrerequisiteLinkInput,
-  false,
-);
+async function validateExamParents(input: ExaminationInput): Promise<void> {
+  const db = getDb();
+  if (input.academicYearId) ensureActive(await db.academicYears.get(input.academicYearId), "academic year");
+  const subjects = await Promise.all(input.subjectIds.map((id) => db.subjects.get(id)));
+  subjects.forEach((subject) => ensureActive(subject, "subject"));
+  if (input.academicYearId && subjects.some((subject) => subject?.academicYearId !== input.academicYearId)) {
+    throw new ValidationError("Every linked subject must belong to the selected academic year.", { subjectIds: "Choose subjects from the selected academic year." });
+  }
+}
+const validatedExamsBase = {
+  ...examsBase,
+  async create(input: ExaminationInput) { await validateExamParents(input); return examsBase.create(input); },
+  async update(id: string, input: ExaminationInput) { await validateExamParents(input); return examsBase.update(id, input); },
+};
+const componentsBase = createRepository("assessmentComponents", AssessmentComponent, AssessmentComponentInput, false);
+const validatedComponentsBase = {
+  ...componentsBase,
+  async create(input: AssessmentComponentInput) {
+    const exam = await getDb().examinations.get(input.examinationId);
+    if (!exam) throw new ValidationError("Choose an existing examination.");
+    if (input.subjectId && !exam.subjectIds.includes(input.subjectId)) throw new ValidationError("The component subject must be linked to this examination.", { subjectId: "Choose a subject in this examination." });
+    return componentsBase.create(input);
+  },
+  async update(id: string, input: AssessmentComponentInput) {
+    const exam = await getDb().examinations.get(input.examinationId);
+    if (!exam) throw new ValidationError("Choose an existing examination.");
+    if (input.subjectId && !exam.subjectIds.includes(input.subjectId)) throw new ValidationError("The component subject must be linked to this examination.", { subjectId: "Choose a subject in this examination." });
+    return componentsBase.update(id, input);
+  },
+};
+const linksBase = createRepository("prerequisiteLinks", PrerequisiteLink, PrerequisiteLinkInput, false);
 
 export const examsRepo = {
-  ...examsBase,
+  ...validatedExamsBase,
   /** Deletes the exam and the assessment components that belong only to it. */
   async remove(id: string): Promise<void> {
     const db = getDb();
@@ -151,18 +240,17 @@ export const examsRepo = {
 };
 
 export const componentsRepo = {
-  ...componentsBase,
+  ...validatedComponentsBase,
   remove: (id: string): Promise<void> => getDb().assessmentComponents.delete(id),
 };
 
 export const prerequisitesRepo = {
   list: linksBase.list,
   async create(input: PrerequisiteLinkInput): Promise<PrerequisiteLink> {
-    const problem = prerequisiteProblem(
-      await linksBase.list(),
-      input.topicId,
-      input.requiresTopicId,
-    );
+    const db = getDb();
+    ensureActive(await db.topics.get(input.topicId), "topic");
+    ensureActive(await db.topics.get(input.requiresTopicId), "prerequisite topic");
+    const problem = prerequisiteProblem(await linksBase.list(), input.topicId, input.requiresTopicId);
     if (problem) throw new ValidationError(problem, { requiresTopicId: problem });
     return linksBase.create(input);
   },
