@@ -19,46 +19,48 @@ Phase 3 turns the existing syllabus, evidence, revision and planning foundations
 - [x] Support prompt types such as free recall, explain, compare, apply and worked method.
 - [x] Capture an attempt, learner confidence, result rating, notes and timestamp.
 - [x] Keep attempt history append-only; update prompt scheduling from attempt outcomes without overwriting prior evidence.
-- [ ] Surface due prompts and weakly evidenced objectives.
+- [x] Surface due prompts and objectives with fewer than two linked mastery observations; this is an evidence-coverage signal, not a mastery judgement.
 
 ### 3.2 Past-paper intelligence
 - [x] Catalogue a paper with title, subject, examination/session, year, source/reference and notes.
 - [x] Store individual questions with paper reference, question number, marks, difficulty, question type and syllabus links.
-- [ ] Expose multi-topic and multi-objective question mapping in the UI (the data model and repository already support multiple links).
+- [x] Expose multi-topic and multi-objective question mapping in the UI.
 - [x] Support text-first capture and optional external source references; do not require cloud storage or OCR.
 
 ### 3.3 Exam analysis
-- Record examination attempts and component results with achieved marks and maximum marks.
-- Map questions/components to syllabus areas where evidence exists.
-- Show raw marks, percentages and topic coverage transparently.
-- Distinguish missing data from zero performance; do not infer topic mastery from an unlinked total.
+- [x] Record one overall subject result or component-level results with achieved marks, configured maximum marks, grade, date and notes.
+- [x] Validate exam/subject/component relationships and prevent duplicate or mixed overall/component records.
+- [x] Map result records to syllabus topics and objectives where evidence exists.
+- [x] Show raw marks, percentages, configured pass thresholds and syllabus coverage transparently.
+- [x] Distinguish missing data from zero performance; do not infer topic mastery or allocate marks to every linked topic.
 
 ### 3.4 Academic forecasting
-- Build transparent scenarios only from sufficient, relevant historical results.
-- Display the evidence window, sample size, assumptions and uncertainty range.
-- Withhold forecasts when coverage or sample size is inadequate.
-- Never present a deterministic prediction as a guaranteed outcome.
+- [x] Build a historical planning band only after at least three distinct fully scored exam sittings.
+- [x] Require every configured assessment component for a component-based sitting before it qualifies.
+- [x] Display the evidence window, sample size, median-based midpoint, median-absolute-deviation range and trend.
+- [x] Withhold the range when coverage or sample size is inadequate; label it as descriptive planning evidence, not a grade prediction.
 
 ### 3.5 Focus tracking
-- Record planned and actual focus intervals, start/end times, interruptions, topic, notes and completion state.
-- Keep a manual logging path so the feature remains useful if a timer is paused or the app is backgrounded.
-- Avoid collecting unrelated device activity.
+- [x] Record planned and actual focus intervals, start/end times, interruptions, optional topic, notes and completion state.
+- [x] Persist active session start times so elapsed time survives refreshes/backgrounding.
+- [x] Provide manual backfill for sessions completed without the timer.
+- [x] Avoid collecting unrelated device activity.
 
 ### 3.6 Academic timeline and daily briefing
-- Build a unified chronological view from existing and new records without duplicating source data.
-- Generate a deterministic daily briefing from due revisions, follow-up mistakes, planned sessions and upcoming exams.
-- Explain why each item is surfaced and allow navigation to its source record.
+- [x] Build a unified chronological view from exam results, focus sessions, revisions, mistakes, study sessions, retrieval attempts and mastery evidence without duplicating source data.
+- [x] Generate a deterministic daily briefing from due revisions, due retrieval, follow-up mistakes, planned sessions and upcoming exams.
+- [x] Explain why each item is surfaced and link to its source workflow.
 
 ## Implementation sequence
 
-1. [x] Versioned data model, IndexedDB migration, backup migration and repository validation for retrieval and past-paper records.
+1. [x] Versioned data model v6, IndexedDB migration, sequential backup migration and repository validation for all Phase 3 records.
 2. [x] Retrieval-practice domain logic, repositories, tests and first complete workflow.
-3. [x] Past-paper catalogue and question bank, including syllabus mapping (search refinement remains for later polish).
-4. Exam attempt/result capture and evidence-backed analysis.
-5. Focus tracking with resilient manual logging.
-6. Unified academic timeline and deterministic daily briefing.
-7. Forecasting only after result data and minimum-evidence rules are in place.
-8. Responsive UI polish, documentation and automated verification.
+3. [x] Past-paper catalogue and question bank, including multi-topic and multi-objective syllabus mapping.
+4. [x] Exam result capture, component integrity and evidence-backed analysis.
+5. [x] Focus tracking with resilient timer and manual logging.
+6. [x] Unified academic timeline and deterministic daily briefing.
+7. [x] Evidence-gated readiness bands with uncertainty and complete-component requirements.
+8. [x] Responsive UI polish, documentation and automated verification (latest CI confirmation pending).
 
 ## Acceptance gates
 
