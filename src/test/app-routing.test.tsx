@@ -19,6 +19,11 @@ describe("App routing", () => {
     const matches = router.matchRoutes("/advanced-learning");
     expect(matches.at(-1)?.routeId).toBe("/advanced-learning");
   });
+  it("registers the Phase 3 exam and progress workspace", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const matches = router.matchRoutes("/academic-insights");
+    expect(matches.at(-1)?.routeId).toBe("/academic-insights");
+  });
   it("registers the integrated Phase 2 study system route", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     const matches = router.matchRoutes("/study-system");
