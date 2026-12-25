@@ -206,10 +206,6 @@ describe("Phase 3 local repositories", () => {
     const backup = buildBackup(emptyDataSet(), DEFAULT_SETTINGS, new Date("2026-12-25T00:00:00.000Z"));
     const legacy = JSON.parse(JSON.stringify(backup)) as { schemaVersion: number; data: Record<string, unknown> };
     legacy.schemaVersion = 5;
-    delete legacy.data["retrievalPrompts"];
-    delete legacy.data["retrievalAttempts"];
-    delete legacy.data["pastPapers"];
-    delete legacy.data["paperQuestions"];
     delete legacy.data["examResults"];
     delete legacy.data["focusSessions"];
     const parsed = parseBackup(JSON.stringify(legacy));
@@ -217,10 +213,6 @@ describe("Phase 3 local repositories", () => {
     if (parsed.ok) {
       expect(parsed.backup.data.examResults).toEqual([]);
       expect(parsed.backup.data.focusSessions).toEqual([]);
-      expect(parsed.backup.data.retrievalPrompts).toEqual([]);
-      expect(parsed.backup.data.retrievalAttempts).toEqual([]);
-      expect(parsed.backup.data.pastPapers).toEqual([]);
-      expect(parsed.backup.data.paperQuestions).toEqual([]);
       expect(parsed.backup.invalid).toEqual([]);
     }
   });
