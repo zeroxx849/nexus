@@ -221,6 +221,115 @@ export function buildContextPackage(
   };
 }
 
+export const MAX_CONTEXT_PACKAGE_BYTES = 10 * 1024 * 1024;
+
+const ContextRecordSchema = z.record(z.string(), z.unknown()).refine(
+  (record) => typeof record["id"] === "string" && z.uuid().safeParse(record["id"]).success,
+  "Every context record must have a valid record ID.",
+);
+
+const ContextPackageSchema = z.object({
+  format: z.literal("nexus-context"),
+  formatVersion: z.literal(1),
+  packageId: z.uuid(),
+  exportedAt: z.iso.datetime({ offset: true }),
+  nexusSchemaVersion: z.number().int().min(1).max(SCHEMA_VERSION),
+  scope: z.object({
+    subjectIds: z.array(z.uuid()).min(1).max(100),
+    categories: z.array(z.enum(CONTEXT_CATEGORIES)).max(CONTEXT_CATEGORIES.length),
+    includesFreeText: z.boolean(),
+  }).strict(),
+  counts: z.record(z.string(), z.number().int().min(0)),
+  data: z.record(z.string(), z.array(ContextRecordSchema)),
+}).strict();
+
+const BASE_CONTEXT_TABLES = [
+  "academicLevels", "academicYears", "subjects", "chapters",
+  "topics", "learningObjectives", "prerequisiteLinks",
+] as const;
+
+const CATEGORY_CONTEXT_TABLES: Record<ContextCategory, string[]> = {
+  resources: ["resources"],
+  mastery: ["masteryEvidence"],
+  revision: ["revisionTasks", "revisionReviews"],
+  mistakes: ["mistakes"],
+  study: ["studySessions", "focusSessions"],
+  retrieval: ["retrievalPrompts", "retrievalAttempts"],
+  exams: ["examinations", "assessmentComponents", "examResults"],
+  pastPapers: ["pastPapers", "paperQuestions"],
+};
+
+export type ContextPackageImportResult =
+  | { ok: true; context: ContextPackage }
+  | { ok: false; error: string };
+
+/** Reopens a previously exported context package without persisting it in browser storage. */
+export function parseContextPackage(raw: string): ContextPackageImportResult {
+  if (new TextEncoder().encode(raw).byteLength > MAX_CONTEXT_PACKAGE_BYTES) {
+    return { ok: false, error: "The context package exceeds the 10 MB limit." };
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { ok: false, error: "This file is not valid JSON." };
+  }
+
+  const result = ContextPackageSchema.safeParse(parsed);
+  if (!result.success) {
+    return {
+      ok: false,
+      error: result.error.issues.slice(0, 4).map((issue) =>
+        `${issue.path.join(".") || "context"}: ${issue.message}`,
+      ).join(" "),
+    };
+  }
+
+  const context = result.data;
+  if (new Set(context.scope.subjectIds).size !== context.scope.subjectIds.length ||
+    new Set(context.scope.categories).size !== context.scope.categories.length) {
+    return { ok: false, error: "The context scope contains duplicate entries." };
+  }
+
+  const expectedTables = new Set<string>([
+    ...BASE_CONTEXT_TABLES,
+    ...context.scope.categories.flatMap((category) => CATEGORY_CONTEXT_TABLES[category]),
+  ]);
+  const dataTables = Object.keys(context.data);
+  if (dataTables.length !== expectedTables.size || dataTables.some((table) => !expectedTables.has(table))) {
+    return { ok: false, error: "The context package tables do not match its declared scope." };
+  }
+
+  const countTables = Object.keys(context.counts);
+  if (countTables.length !== dataTables.length ||
+    dataTables.some((table) => context.counts[table] !== context.data[table]?.length)) {
+    return { ok: false, error: "The context package record counts do not match its contents." };
+  }
+
+  const subjectRows = context.data["subjects"] ?? [];
+  const packagedSubjectIds = subjectRows.flatMap((row) =>
+    typeof row["id"] === "string" ? [row["id"]] : [],
+  );
+  if (packagedSubjectIds.length !== context.scope.subjectIds.length ||
+    context.scope.subjectIds.some((id) => !packagedSubjectIds.includes(id))) {
+    return { ok: false, error: "The context package subjects do not match its declared scope." };
+  }
+
+  const recordIds = new Set<string>();
+  for (const rows of Object.values(context.data)) {
+    for (const row of rows) {
+      const id = row["id"];
+      if (typeof id !== "string" || recordIds.has(id)) {
+        return { ok: false, error: "The context package contains duplicate or invalid record IDs." };
+      }
+      recordIds.add(id);
+    }
+  }
+
+  return { ok: true, context: context as ContextPackage };
+}
+
 export function buildExchangePrompt(context: ContextPackage): string {
   return [
     "You are analysing a student-owned Nexus academic context package.",
