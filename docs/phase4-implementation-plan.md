@@ -40,6 +40,8 @@ Provide a provider-neutral, user-controlled bridge between Nexus and external AI
 
 ### 3. Structured response import
 - Define a separate, versioned `nexus-intelligence-response` schema.
+- Allow the user to reopen the exact previously exported `nexus-context` file after a reload, without silently persisting it in browser storage.
+- Validate the reopened package's version, scope/table manifest, record counts, unique UUIDs, subject scope, and free-text inclusion flag.
 - Validate package ID, source references, enums, lengths, array counts, and total file size.
 - Reject unknown format versions and malformed or oversized payloads.
 - Treat all response strings as plain text.
