@@ -61,6 +61,12 @@ function AcademicInsightsPage() {
   const [topicId, setTopicId] = useState("");
   const [plannedMinutes, setPlannedMinutes] = useState("25");
   const [focusNotes, setFocusNotes] = useState("");
+  const [manualTopicId, setManualTopicId] = useState("");
+  const [manualStart, setManualStart] = useState(localDateTime());
+  const [manualEnd, setManualEnd] = useState(localDateTime());
+  const [manualMinutes, setManualMinutes] = useState("25");
+  const [manualInterruptions, setManualInterruptions] = useState("0");
+  const [manualNotes, setManualNotes] = useState("");
   const [interruptions, setInterruptions] = useState("0");
   const [now, setNow] = useState(Date.now());
   const [forecastSubjectId, setForecastSubjectId] = useState("");
@@ -90,7 +96,7 @@ function AcademicInsightsPage() {
     mistakes: data.data?.mistakes ?? [], studySessions: data.data?.studySessions ?? [],
     retrievalAttempts: data.data?.attempts ?? [], masteryEvidence: data.data?.evidence ?? [],
   }), [data.data]);
-  const forecast = forecastSubjectReadiness(data.data?.results ?? [], forecastSubjectId);
+  const forecast = forecastSubjectReadiness(data.data?.results ?? [], forecastSubjectId, data.data?.components ?? []);
   const resultCount = data.data?.results.length ?? 0;
   const scoredResults = (data.data?.results ?? []).filter((item) => item.marksAwarded !== null && item.maxMarks !== null);
 
@@ -117,6 +123,17 @@ function AcademicInsightsPage() {
       setNotice("Focus session started. Keep this page open or return later to finish the record.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not start the focus session."); }
   }
+  async function saveManualFocus(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); clearMessages();
+    try {
+      await focusSessionsRepo.logManual({
+        topicId: manualTopicId || null, plannedMinutes: Number(manualMinutes),
+        startedAt: isoFromLocal(manualStart), endedAt: isoFromLocal(manualEnd),
+        actualMinutes: Number(manualMinutes), interruptionCount: Number(manualInterruptions), notes: manualNotes.trim(),
+      });
+      setManualNotes(""); setNotice("Manual focus record saved to academic history.");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not save the manual focus record."); }
+  }
   async function finishFocus(status: "completed" | "abandoned") {
     if (!activeFocus) return;
     clearMessages();
@@ -138,6 +155,15 @@ function AcademicInsightsPage() {
     setEditingResultId(null); setMarks(""); setMaxMarks(""); setGrade(""); setMappedTopics([]); setMappedObjectives([]); setResultNotes("");
   }
   const percent = (result: ExamResult) => result.marksAwarded === null || !result.maxMarks ? null : Math.round(result.marksAwarded / result.maxMarks * 100);
+  const resultThreshold = (result: ExamResult): string => {
+    const percentage = percent(result);
+    if (percentage === null) return "Not scored";
+    const component = result.componentId ? data.data?.components.find((item) => item.id === result.componentId) : null;
+    const threshold = component?.passMarks !== null && component?.passMarks !== undefined && component.maxMarks > 0
+      ? component.passMarks / component.maxMarks * 100
+      : data.data?.examinations.find((item) => item.id === result.examinationId)?.passPercentage ?? null;
+    return threshold === null ? "No pass threshold configured" : percentage >= threshold ? "At/above pass threshold" : "Below pass threshold";
+  };
   const examTitle = (id: string) => data.data?.examinations.find((exam) => exam.id === id)?.title ?? "Examination";
   const subjectTitle = (id: string) => data.data?.subjects.find((subject) => subject.id === id)?.name ?? "Subject";
   const topicTitle = (id: string) => activeTopics.find((topic) => topic.id === id)?.title ?? "Topic";
@@ -185,7 +211,7 @@ function AcademicInsightsPage() {
           </Section>
           <Section title="Recorded results" description="Scores are shown only when both marks and full marks are present.">
             {(data.data?.results.length ?? 0) ? <div className="space-y-3">{data.data!.results.map((result) => <article key={result.id} className="rounded-xl border border-border/80 bg-background p-3">
-              <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-xs text-muted-foreground">{subjectTitle(result.subjectId)} · {new Date(result.satAt).toLocaleDateString()}</p><h3 className="mt-1 text-sm font-semibold">{examTitle(result.examinationId)}</h3><p className="mt-1 text-xs text-muted-foreground">{result.componentId ? data.data?.components.find((item) => item.id === result.componentId)?.name ?? "Component" : "Overall subject result"}</p></div><div className="text-right"><p className="text-sm font-semibold tabular-nums">{result.marksAwarded === null ? "—" : `${result.marksAwarded}/${result.maxMarks}`}</p><p className="text-xs text-muted-foreground">{percent(result) === null ? result.grade || "Not scored" : `${percent(result)}%${result.grade ? ` · ${result.grade}` : ""}`}</p></div></div>
+              <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-xs text-muted-foreground">{subjectTitle(result.subjectId)} · {new Date(result.satAt).toLocaleDateString()}</p><h3 className="mt-1 text-sm font-semibold">{examTitle(result.examinationId)}</h3><p className="mt-1 text-xs text-muted-foreground">{result.componentId ? data.data?.components.find((item) => item.id === result.componentId)?.name ?? "Component" : "Overall subject result"}</p></div><div className="text-right"><p className="text-sm font-semibold tabular-nums">{result.marksAwarded === null ? "—" : `${result.marksAwarded}/${result.maxMarks}`}</p><p className="text-xs text-muted-foreground">{percent(result) === null ? result.grade || "Not scored" : `${percent(result)}%${result.grade ? ` · ${result.grade}` : ""}`}</p><p className="mt-1 text-[10px] text-muted-foreground">{resultThreshold(result)}</p></div></div>
               {result.topicIds.length > 0 && <p className="mt-2 text-xs text-muted-foreground">Coverage: {result.topicIds.map(topicTitle).join(", ")}</p>}
               <div className="mt-2 flex justify-end gap-3"><button type="button" onClick={() => editResult(result)} className="text-xs font-medium text-primary hover:underline">Edit</button><button type="button" onClick={async () => { if (!window.confirm("Delete this exam result?")) return; await examResultsRepo.remove(result.id); if (editingResultId === result.id) cancelResultEdit(); setNotice("Exam result deleted."); }} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive"><Trash2 className="size-3" /> Delete</button></div>
             </article>)}</div> : <EmptyState icon={BookOpenCheck} title="No results recorded" description="Results you add will appear here, with syllabus links and component breakdowns." />}
@@ -210,6 +236,15 @@ function AcademicInsightsPage() {
           </Section>
           <Section title="Focus history" description="Completed and interrupted sessions remain in your local academic history.">
             {(data.data?.focusSessions.filter((session) => session.status !== "active").length ?? 0) ? <div className="space-y-2">{data.data!.focusSessions.filter((session) => session.status !== "active").map((session) => <div key={session.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 py-2 last:border-0"><div><p className="text-sm font-medium">{session.topicId ? topicTitle(session.topicId) : "General study"}</p><p className="text-xs text-muted-foreground">{new Date(session.startedAt).toLocaleString()} · {session.interruptionCount} interruptions</p></div><div className="text-right"><p className="text-sm font-semibold tabular-nums">{formatDuration(session.actualMinutes ?? 0)}</p><p className="text-xs text-muted-foreground">{session.status}</p></div></div>)}</div> : <EmptyState icon={Clock3} title="No focus history yet" description="Start a focus session to begin building your time-on-task record." />}
+            <details className="mt-5 rounded-xl border border-border/80 bg-background p-3"><summary className="cursor-pointer text-sm font-medium">Log a past session manually</summary><p className="mt-1 text-xs text-muted-foreground">Use this if you studied without the timer or the app was closed. Enter actual focused minutes, not elapsed wall-clock time.</p><form onSubmit={saveManualFocus} className="mt-3 grid gap-3 sm:grid-cols-2">
+              <Field label="Topic (optional)"><select value={manualTopicId} onChange={(event) => setManualTopicId(event.target.value)} className="control"><option value="">General study</option>{activeTopics.map((topic) => <option key={topic.id} value={topic.id}>{topic.title}</option>)}</select></Field>
+              <Field label="Actual focused minutes"><input required type="number" min="1" max="600" value={manualMinutes} onChange={(event) => setManualMinutes(event.target.value)} className="control" /></Field>
+              <Field label="Started at"><input required type="datetime-local" value={manualStart} onChange={(event) => setManualStart(event.target.value)} className="control" /></Field>
+              <Field label="Ended at"><input required type="datetime-local" value={manualEnd} onChange={(event) => setManualEnd(event.target.value)} className="control" /></Field>
+              <Field label="Interruptions"><input type="number" min="0" max="10000" value={manualInterruptions} onChange={(event) => setManualInterruptions(event.target.value)} className="control" /></Field>
+              <Field label="Notes"><input value={manualNotes} onChange={(event) => setManualNotes(event.target.value)} className="control" /></Field>
+              <div className="sm:col-span-2"><Button type="submit" size="sm">Save manual record</Button></div>
+            </form></details>
           </Section>
         </div>
       )}
