@@ -316,7 +316,7 @@ const retrievalAttemptFields = z.object({
   notes: text(5000),
   intervalDays: z.number().int().min(1).max(3650),
 });
-export const RetrievalAttemptInput = retrievalAttemptFields;
+export const RetrievalAttemptInput = retrievalAttemptFields.omit({ intervalDays: true });
 export const RetrievalAttempt = retrievalAttemptFields.extend(base);
 export type RetrievalAttempt = z.infer<typeof RetrievalAttempt>;
 export type RetrievalAttemptInput = z.infer<typeof RetrievalAttemptInput>;
@@ -328,7 +328,7 @@ const pastPaperFields = z.object({
   year: z.number().int().min(1900).max(2200),
   session: z.string().trim().max(100),
   paperCode: z.string().trim().max(100),
-  sourceUrl: z.string().trim().max(2000).refine(v => v === "" || /^https?:\\/\\/\\S+$/i.test(v), "Enter a valid http(s) link"),
+  sourceUrl: z.string().trim().max(2000).refine(v => v === "" || /^https?:\/\/\S+$/i.test(v), "Enter a valid http(s) link"),
   notes: text(5000),
   archivedAt: timestamp.nullable(),
 });
