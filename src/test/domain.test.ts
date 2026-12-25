@@ -3,7 +3,7 @@ import { summarizeComponents, marksNeededToPass } from "@/domain/assessment";
 import { MAX_BACKUP_BYTES, buildBackup, findRelationshipIssues, parseBackup, planRestore } from "@/domain/backup";
 import { daysBetween, examCountdown, formatIsoDate, formatTimestamp, todayInZone, isValidTimeZone } from "@/domain/dates";
 import { prerequisiteProblem } from "@/domain/prerequisites";
-import { emptyDataSet, DEFAULT_SETTINGS } from "@/domain/schemas";
+import { emptyDataSet, DEFAULT_SETTINGS, Settings } from "@/domain/schemas";
 import { groupOutline, parseSyllabusText } from "@/domain/syllabus-parse";
 
 describe("date and countdown domain", () => {
@@ -16,6 +16,17 @@ describe("date and countdown domain", () => {
     expect(todayInZone("Asia/Kathmandu", new Date("2026-12-23T19:00:00.000Z"))).toBe("2026-12-24");
     expect(isValidTimeZone("Asia/Kathmandu")).toBe(true);
     expect(isValidTimeZone("Not/A_Timezone")).toBe(false);
+  });
+
+  it("defaults older settings to Western digits without invalidating the backup", () => {
+    const older = {
+      timeZone: "Asia/Kathmandu",
+      dateFormat: "d MMM yyyy",
+      calendar: "gregorian",
+      theme: "light",
+      dailyStudyCapacityMinutes: 120,
+    };
+    expect(Settings.parse(older).numberSystem).toBe("latn");
   });
 
   it("formats display dates and timestamps with optional Devanagari digits", () => {
@@ -183,6 +194,24 @@ describe("backup validation and restore planning", () => {
     expect(issues).toContain("A topic is linked to a chapter from a different subject.");
     expect(issues).toContain("A learning objective is linked to a different subject than its topic.");
     expect(issues).toContain("Mastery evidence is linked to an objective from a different topic.");
+  });
+
+  it("round-trips mixed Nepali and English text without changing Unicode content", () => {
+    const data = emptyDataSet();
+    data.academicLevels.push({
+      id: "10000000-0000-4000-8000-000000000001",
+      name: "व्यवस्थापन / Management",
+      description: "लेखा — Accounting, वित्तीय विवरण (Financial Statements)",
+      createdAt: "2026-12-24T00:00:00.000Z",
+      updatedAt: "2026-12-24T00:00:00.000Z",
+      archivedAt: null,
+    });
+    const backup = buildBackup(data, DEFAULT_SETTINGS, new Date("2026-12-24T00:00:00.000Z"));
+    const parsed = parseBackup(JSON.stringify(backup));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.backup.data.academicLevels[0]?.description).toBe("लेखा — Accounting, वित्तीय विवरण (Financial Statements)");
+    }
   });
 
   it("rejects a backup larger than the documented size limit before parsing", () => {
