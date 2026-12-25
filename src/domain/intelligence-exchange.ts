@@ -316,6 +316,14 @@ export function parseContextPackage(raw: string): ContextPackageImportResult {
     return { ok: false, error: "The context package subjects do not match its declared scope." };
   }
 
+  if (!context.scope.includesFreeText) {
+    for (const rows of Object.values(context.data)) {
+      if (rows.some((row) => Object.keys(row).some((key) => FREE_TEXT_KEYS.has(key)))) {
+        return { ok: false, error: "The package contains free-text fields but its manifest says they are excluded." };
+      }
+    }
+  }
+
   const recordIds = new Set<string>();
   for (const rows of Object.values(context.data)) {
     for (const row of rows) {
