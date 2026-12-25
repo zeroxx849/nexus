@@ -28,15 +28,17 @@ export type OfflineStatus =
 
 /** A worker registration alone is not enough: report ready only when every warm path is cached. */
 export function classifyOfflineWarmup(warmed: number, total: number): OfflineStatus {
-  const safeTotal = Math.max(0, Math.trunc(total));
-  const safeWarmed = Math.max(0, Math.min(Math.trunc(warmed), safeTotal));
+  const safeTotal = Number.isFinite(total) ? Math.max(0, Math.trunc(total)) : 0;
+  const requestedWarmed = Number.isFinite(warmed) ? Math.trunc(warmed) : 0;
+  const safeWarmed = Math.max(0, Math.min(requestedWarmed, safeTotal));
   return safeWarmed === safeTotal
     ? { state: "ready", warmed: safeWarmed, total: safeTotal }
     : { state: "partial", warmed: safeWarmed, total: safeTotal };
 }
 
 
-function isPreviewHost(host: string): boolean {
+export function isPreviewHost(host: string): boolean {
+  if (host.startsWith("nexus-") && host.endsWith("-noctivagus.vercel.app") && host !== "nexus-noctivagus.vercel.app") return true;
   const label = host.split(".")[0] ?? "";
   const lovableDomain =
     host.endsWith(".lovable.app") || host.endsWith(".gpt-eng.com") || host.endsWith(".gptengineer.run");
