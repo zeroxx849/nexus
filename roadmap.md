@@ -1,6 +1,6 @@
 # Nexus Roadmap
 
-**Phase 1 and Phase 2 implementation is complete on `nexus-phase2`.** Automated verification is green on the most recent completed code run; the latest documentation and final regression-test commits are running through CI. As requested, all hands-on human acceptance checks are deferred until the final QA milestone. The two phases are implementation-complete, not yet human-accepted.
+**Phases 1–3 are implementation-complete on `nexus-phase3`.** The latest verified CI run is recorded in GitHub Actions; all hands-on browser and device acceptance checks remain deferred until the final QA milestone. These phases are implementation-complete, not yet human-accepted.
 
 ## Phase 1 — Foundation
 
