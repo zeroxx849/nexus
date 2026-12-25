@@ -464,6 +464,8 @@ export const TABLE_NAMES = [
   "retrievalAttempts",
   "pastPapers",
   "paperQuestions",
+  "examResults",
+  "focusSessions",
 ] as const;
 export type TableName = (typeof TABLE_NAMES)[number];
 
@@ -487,6 +489,8 @@ export interface TableRecords {
   retrievalAttempts: RetrievalAttempt;
   pastPapers: PastPaper;
   paperQuestions: PaperQuestion;
+  examResults: ExamResult;
+  focusSessions: FocusSession;
 }
 export type DataSet = { [K in TableName]: TableRecords[K][] };
 
@@ -510,6 +514,8 @@ export const RECORD_SCHEMAS: { [K in TableName]: z.ZodType<TableRecords[K]> } = 
   retrievalAttempts: RetrievalAttempt,
   pastPapers: PastPaper,
   paperQuestions: PaperQuestion,
+  examResults: ExamResult,
+  focusSessions: FocusSession,
 };
 
 export const TABLE_LABELS: Record<TableName, string> = {
@@ -532,6 +538,8 @@ export const TABLE_LABELS: Record<TableName, string> = {
   retrievalAttempts: "Retrieval attempts",
   pastPapers: "Past papers",
   paperQuestions: "Past-paper questions",
+  examResults: "Exam results",
+  focusSessions: "Focus sessions",
 };
 
 export function emptyDataSet(): DataSet {
@@ -549,6 +557,7 @@ export function emptyDataSet(): DataSet {
     masteryEvidence: [],
     revisionTasks: [], revisionReviews: [], mistakes: [], studySessions: [],
     retrievalPrompts: [], retrievalAttempts: [], pastPapers: [], paperQuestions: [],
+    examResults: [], focusSessions: [],
   };
 }
 
@@ -595,4 +604,6 @@ export const REFERENCES: { [K in TableName]: { field: string; table: TableName; 
   retrievalAttempts: [{field:"promptId",table:"retrievalPrompts"},{field:"topicId",table:"topics"},{field:"objectiveId",table:"learningObjectives"}],
   pastPapers: [{field:"subjectId",table:"subjects"}],
   paperQuestions: [{field:"paperId",table:"pastPapers"},{field:"topicIds",table:"topics",many:true},{field:"objectiveIds",table:"learningObjectives",many:true}],
+  examResults: [{field:"examinationId",table:"examinations"},{field:"subjectId",table:"subjects"},{field:"componentId",table:"assessmentComponents"},{field:"topicIds",table:"topics",many:true},{field:"objectiveIds",table:"learningObjectives",many:true}],
+  focusSessions: [{field:"topicId",table:"topics"}],
 };
