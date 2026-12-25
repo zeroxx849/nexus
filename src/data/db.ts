@@ -34,7 +34,7 @@ export class NexusDatabase extends Dexie {
   revisionTasks!: Table<TableRecords["revisionTasks"], string>;
   revisionReviews!: Table<TableRecords["revisionReviews"], string>;
   mistakes!: Table<TableRecords["mistakes"], string>;
-  studySessions!: Table<TableRecords["studySessions"], string>;
+  studySessions!: Table<TableRecords["studySessions"], string>;\n  retrievalPrompts!: Table<TableRecords["retrievalPrompts"], string>;\n  retrievalAttempts!: Table<TableRecords["retrievalAttempts"], string>;\n  pastPapers!: Table<TableRecords["pastPapers"], string>;\n  paperQuestions!: Table<TableRecords["paperQuestions"], string>;
   meta!: Table<MetaRow, string>;
 
   constructor(name: string = DB_NAME) {
@@ -91,6 +91,25 @@ export class NexusDatabase extends Dexie {
       revisionReviews: "id, revisionTaskId, topicId, reviewedAt, outcome",
       mistakes: "id, topicId, objectiveId, status, cause, followUpAt",
       studySessions: "id, topicId, plannedFor, status, priority",
+      meta: "key",
+    }).upgrade(async (tx) => {
+      await tx.table("meta").put({ key: "schemaVersion", value: SCHEMA_VERSION });
+    });
+    this.version(5).stores({
+      academicLevels: "id", academicYears: "id, levelId", subjects: "id, academicYearId",
+      chapters: "id, subjectId", topics: "id, subjectId, chapterId",
+      learningObjectives: "id, subjectId, topicId", prerequisiteLinks: "id, topicId, requiresTopicId",
+      resources: "id, subjectId, chapterId, topicId", examinations: "id, academicYearId, startDate, *subjectIds",
+      assessmentComponents: "id, examinationId, subjectId",
+      masteryEvidence: "id, topicId, objectiveId, dimension, occurredAt",
+      revisionTasks: "id, topicId, objectiveId, dueAt, status",
+      revisionReviews: "id, revisionTaskId, topicId, reviewedAt, outcome",
+      mistakes: "id, topicId, objectiveId, status, cause, followUpAt",
+      studySessions: "id, topicId, plannedFor, status, priority",
+      retrievalPrompts: "id, topicId, objectiveId, dueAt, status, promptType",
+      retrievalAttempts: "id, promptId, topicId, objectiveId, attemptedAt, outcome",
+      pastPapers: "id, subjectId, year, examinationKind, archivedAt",
+      paperQuestions: "id, paperId, *topicIds, *objectiveIds, difficulty, questionType",
       meta: "key",
     }).upgrade(async (tx) => {
       await tx.table("meta").put({ key: "schemaVersion", value: SCHEMA_VERSION });
