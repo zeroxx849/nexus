@@ -224,3 +224,81 @@
     }
   }
 }
+
+
+/* Nexus finishing layer: quiet editorial hierarchy and tactile controls. */
+@layer components {
+  .nexus-surface {
+    background:
+      radial-gradient(ellipse at 12% 0%, oklch(0.99 0.018 86 / 0.72), transparent 38%),
+      var(--color-background);
+  }
+
+  [data-slot="card"] {
+    border-color: oklch(0.86 0.022 78 / 0.88);
+    border-radius: 1.05rem;
+    background: var(--color-card);
+    box-shadow: 0 1px 2px oklch(0.3 0.025 60 / 0.035), 0 12px 30px oklch(0.3 0.025 60 / 0.035);
+  }
+
+  [data-slot="button"] {
+    font-weight: 550;
+    letter-spacing: -0.012em;
+    transition:
+      transform 140ms ease,
+      box-shadow 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease;
+  }
+
+  [data-slot="button"]:not(:disabled):active {
+    transform: translateY(1px);
+  }
+
+  [data-slot="button"]:focus-visible,
+  [role="tab"]:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background: oklch(0.68 0.025 72 / 0.55);
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: oklch(0.55 0.035 68 / 0.65);
+    background-clip: padding-box;
+  }
+}
+
+@media (max-width: 640px) {
+  [data-slot="card"] {
+    border-radius: 0.9rem;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
