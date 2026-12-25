@@ -69,7 +69,7 @@ See [Phase 2 implementation plan](./docs/phase2-implementation-plan.md).
 
 ## Phase 3 — Advanced Learning
 
-**Implementation status: feature-complete on `nexus-phase3`; final automated verification is running.**
+**Implementation status: complete on `nexus-phase3`. Automated verification passed on the final implementation commit.**
 
 ### Implemented
 - [x] IndexedDB schema v6 and sequential JSON backup migration through v5
