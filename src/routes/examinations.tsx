@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CalendarDays, ClipboardList, Pencil, Plus, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { FormDialog, type Field } from "@/components/app/form-dialog";
+import { FormDialog, type Field, type SubmittedValues } from "@/components/app/form-dialog";
 import { asNullableNumber, asNullableText, asText } from "@/components/app/form-values";
 import { DataState, EmptyState, PageHeader, Section } from "@/components/app/page";
 import { Button } from "@/components/ui/button";
@@ -90,7 +90,7 @@ function ComponentForm({examinationId,subjects,existing,onClose}:{examinationId:
     {name:"order",label:"Display order",type:"number",required:true},
   ];
   const closeForm=()=>{setShowForm(false);setEditing(null);};
-  const save=(v:Record<string,unknown>)=>{
+  const save=(v:SubmittedValues)=>{
     const input={
       examinationId,
       subjectId:asNullableText(v["subjectId"]),
