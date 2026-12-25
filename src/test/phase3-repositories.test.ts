@@ -125,6 +125,17 @@ describe("Phase 3 local repositories", () => {
     })).rejects.toThrow("already exists");
   });
 
+  it("allows a past focus session to be logged manually", async () => {
+    const { topic } = await makeSubject();
+    const row = await focusSessionsRepo.logManual({
+      topicId: topic.id, plannedMinutes: 35, startedAt: "2026-12-24T08:00:00.000Z",
+      endedAt: "2026-12-24T08:45:00.000Z", actualMinutes: 35, interruptionCount: 2, notes: "Timer was not running.",
+    });
+    expect(row.status).toBe("completed");
+    expect(row.actualMinutes).toBe(35);
+    expect(row.interruptionCount).toBe(2);
+  });
+
   it("tracks focus sessions and permits only one active timer", async () => {
     const { topic } = await makeSubject();
     const session = await focusSessionsRepo.start({
