@@ -129,10 +129,11 @@ export function buildStudyPlan(
   sessions: StudySession[],
   capacityMinutes: number,
   from = new Date(),
+  todayOverride?: string,
 ): { topicId: string; minutes: number; reason: string; priority: number }[] {
   // The input is built from the app's configured calendar day. UTC conversion
   // here can shift that date in time zones far from UTC.
-  const today = localCalendarDate(from);
+  const today = todayOverride ?? localCalendarDate(from);
   const used = sessions
     .filter((session) => session.plannedFor === today && session.status !== "skipped")
     .reduce((total, session) => total + session.minutes, 0);
@@ -143,7 +144,7 @@ export function buildStudyPlan(
       .map((session) => session.topicId),
   );
   const due = revisions.filter(
-    (revision) => revision.status !== "completed" && revision.dueAt.slice(0, 10) <= today,
+    (revision) => revision.status !== "completed" && Date.parse(revision.dueAt) <= from.getTime(),
   );
   const weaknessByTopic = new Map(flags.map((flag) => [flag.topicId, flag]));
 
@@ -156,7 +157,7 @@ export function buildStudyPlan(
         (mistake) => mistake.topicId === topic.id && mistake.status === "open",
       );
       const followUpCount = openMistakes.filter(
-        (mistake) => mistake.followUpAt !== null && mistake.followUpAt.slice(0, 10) <= today,
+        (mistake) => mistake.followUpAt !== null && Date.parse(mistake.followUpAt) <= from.getTime(),
       ).length;
       const nextExam = exams
         .filter((exam) => exam.startDate >= today && exam.subjectIds.includes(topic.subjectId))
