@@ -28,7 +28,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const click = onNavigate ? { onClick: onNavigate } : {};
   const groups = [
     { label: "Workspace", items: NAV_ITEMS.filter((item) => ["Dashboard", "My Syllabus", "Examinations", "Resources"].includes(item.label)) },
-    { label: "Learning intelligence", items: NAV_ITEMS.filter((item) => ["Learning Intelligence", "Weakness Radar", "Mistake Journal"].includes(item.label)) },
+    { label: "Learning intelligence", items: NAV_ITEMS.filter((item) => ["Learning Intelligence", "Weakness Radar", "Mistake Journal", "Active Learning"].includes(item.label)) },
     { label: "Planning", items: NAV_ITEMS.filter((item) => ["Study Planner", "Revision", "Past Papers", "Focus Tracker", "Academic History"].includes(item.label)) },
     { label: "Preferences", items: NAV_ITEMS.filter((item) => item.label === "Settings") },
   ];
