@@ -130,7 +130,7 @@ export function buildContextPackage(
   };
 
   if (selected("resources")) {
-    data.resources = sorted(source.resources.filter(
+    data["resources"] = sorted(source.resources.filter(
       (row) => (selectedSubjects.has(row.subjectId ?? "") ||
         (row.topicId !== null && topicIds.has(row.topicId)) ||
         (row.chapterId !== null && chapterIds.has(row.chapterId))) &&
@@ -139,7 +139,7 @@ export function buildContextPackage(
     ));
   }
   if (selected("mastery")) {
-    data.masteryEvidence = sorted(source.masteryEvidence.filter(
+    data["masteryEvidence"] = sorted(source.masteryEvidence.filter(
       (row) => topicIds.has(row.topicId) && (!row.objectiveId || objectiveIds.has(row.objectiveId)),
     ));
   }
@@ -148,19 +148,19 @@ export function buildContextPackage(
       (row) => topicIds.has(row.topicId) && (!row.objectiveId || objectiveIds.has(row.objectiveId)),
     );
     const taskIds = new Set(tasks.map((row) => row.id));
-    data.revisionTasks = sorted(tasks);
-    data.revisionReviews = sorted(source.revisionReviews.filter(
+    data["revisionTasks"] = sorted(tasks);
+    data["revisionReviews"] = sorted(source.revisionReviews.filter(
       (row) => taskIds.has(row.revisionTaskId) && topicIds.has(row.topicId),
     ));
   }
   if (selected("mistakes")) {
-    data.mistakes = sorted(source.mistakes.filter(
+    data["mistakes"] = sorted(source.mistakes.filter(
       (row) => topicIds.has(row.topicId) && (!row.objectiveId || objectiveIds.has(row.objectiveId)),
     ));
   }
   if (selected("study")) {
-    data.studySessions = sorted(source.studySessions.filter((row) => topicIds.has(row.topicId)));
-    data.focusSessions = sorted(source.focusSessions.filter(
+    data["studySessions"] = sorted(source.studySessions.filter((row) => topicIds.has(row.topicId)));
+    data["focusSessions"] = sorted(source.focusSessions.filter(
       (row) => row.topicId !== null && topicIds.has(row.topicId),
     ));
   }
@@ -169,18 +169,18 @@ export function buildContextPackage(
       (row) => topicIds.has(row.topicId) && (!row.objectiveId || objectiveIds.has(row.objectiveId)),
     );
     const promptIds = new Set(prompts.map((row) => row.id));
-    data.retrievalPrompts = sorted(prompts);
-    data.retrievalAttempts = sorted(source.retrievalAttempts.filter(
+    data["retrievalPrompts"] = sorted(prompts);
+    data["retrievalAttempts"] = sorted(source.retrievalAttempts.filter(
       (row) => promptIds.has(row.promptId) && topicIds.has(row.topicId),
     ));
   }
   if (selected("exams")) {
-    data.examinations = sorted(examinations);
-    data.assessmentComponents = sorted(source.assessmentComponents.filter(
+    data["examinations"] = sorted(examinations);
+    data["assessmentComponents"] = sorted(source.assessmentComponents.filter(
       (row) => examinationIds.has(row.examinationId) &&
         (row.subjectId === null || selectedSubjects.has(row.subjectId)),
     ));
-    data.examResults = sorted(source.examResults.filter(
+    data["examResults"] = sorted(source.examResults.filter(
       (row) => selectedSubjects.has(row.subjectId) && examinationIds.has(row.examinationId) &&
         row.topicIds.every((id) => topicIds.has(id)) &&
         row.objectiveIds.every((id) => objectiveIds.has(id)),
@@ -189,8 +189,8 @@ export function buildContextPackage(
   if (selected("pastPapers")) {
     const papers = source.pastPapers.filter((row) => selectedSubjects.has(row.subjectId));
     const paperIds = new Set(papers.map((row) => row.id));
-    data.pastPapers = sorted(papers);
-    data.paperQuestions = sorted(source.paperQuestions.filter(
+    data["pastPapers"] = sorted(papers);
+    data["paperQuestions"] = sorted(source.paperQuestions.filter(
       (row) => paperIds.has(row.paperId) &&
         row.topicIds.every((id) => topicIds.has(id)) &&
         row.objectiveIds.every((id) => objectiveIds.has(id)),
@@ -337,12 +337,12 @@ export function parseIntelligenceResponse(
     }
   }
   const topicIds = new Set(
-    (context.data.topics ?? []).flatMap((row) =>
+    (context.data["topics"] ?? []).flatMap((row) =>
       row && typeof row === "object" && "id" in row && typeof row.id === "string" ? [row.id] : [],
     ),
   );
   const objectiveToTopic = new Map<string, string>();
-  for (const row of context.data.learningObjectives ?? []) {
+  for (const row of context.data["learningObjectives"] ?? []) {
     if (row && typeof row === "object" && "id" in row && "topicId" in row &&
       typeof row.id === "string" && typeof row.topicId === "string") {
       objectiveToTopic.set(row.id, row.topicId);
