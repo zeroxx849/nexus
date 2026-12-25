@@ -10,7 +10,7 @@ import { countAll, readAllData } from "@/data/repository";
 import { applyRestore, createBackup, eraseAllData, markBackupExported } from "@/data/backup-io";
 import { getMeta, loadSettings, saveSettings } from "@/data/settings";
 import { backupFileName, parseBackup, planRestore } from "@/domain/backup";
-import { DATE_FORMATS, THEMES, type Settings } from "@/domain/schemas";
+import { DATE_FORMATS, NUMBER_SYSTEMS, THEMES, type Settings } from "@/domain/schemas";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({ meta: [{ title: "Settings · Nexus" }, { name: "description", content: "Manage local data, settings and backups." }] }),
@@ -79,7 +79,7 @@ function SettingsPage() {
       <Section title="Preferences" description="Calendar dates remain stored as Gregorian dates; the time zone controls local day calculations.">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1.5 text-sm"><span className="font-medium">Time zone</span><input className="h-10 w-full rounded-md border bg-background px-3" defaultValue={data.data.settings.timeZone} onBlur={e=>void updateSetting("timeZone",e.currentTarget.value)} placeholder="Asia/Kathmandu"/></label>
-          <label className="space-y-1.5 text-sm"><span className="font-medium">Date format</span><select className="h-10 w-full rounded-md border bg-background px-3" value={data.data.settings.dateFormat} onChange={e=>void updateSetting("dateFormat",e.target.value as Settings["dateFormat"])}>{DATE_FORMATS.map(v=><option key={v} value={v}>{v}</option>)}</select></label>
+          <label className="space-y-1.5 text-sm"><span className="font-medium">Number display</span><select className="h-10 w-full rounded-md border bg-background px-3" value={data.data.settings.numberSystem} onChange={e=>void updateSetting("numberSystem",e.target.value as Settings["numberSystem"])}>{NUMBER_SYSTEMS.map(v=><option key={v} value={v}>{v==="deva"?"Devanagari (०१२३)":"Western (0123)"}</option>)}</select><span className="text-xs text-muted-foreground">Changes display digits only. Stored dates and academic records remain unchanged.</span></label><label className="space-y-1.5 text-sm"><span className="font-medium">Date format</span><select className="h-10 w-full rounded-md border bg-background px-3" value={data.data.settings.dateFormat} onChange={e=>void updateSetting("dateFormat",e.target.value as Settings["dateFormat"])}>{DATE_FORMATS.map(v=><option key={v} value={v}>{v}</option>)}</select></label>
           <label className="space-y-1.5 text-sm"><span className="font-medium">Theme</span><select className="h-10 w-full rounded-md border bg-background px-3" value={data.data.settings.theme} onChange={e=>void updateSetting("theme",e.target.value as Settings["theme"])}>{THEMES.map(v=><option key={v} value={v}>{v.charAt(0).toUpperCase()+v.slice(1)}</option>)}</select></label>
         </div>
       </Section>
