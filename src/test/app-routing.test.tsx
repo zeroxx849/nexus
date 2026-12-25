@@ -3,6 +3,7 @@ import { createRouter, rootRouteId } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
 import { routeTree } from "@/routeTree.gen";
+import { WARM_PATHS } from "@/lib/pwa";
 
 // Match routes without running loaders or rendering: loaders may need a server or
 // network the test run lacks, and jsdom never loads the stylesheets React waits on.
@@ -23,6 +24,10 @@ describe("App routing", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     const matches = router.matchRoutes("/academic-insights");
     expect(matches.at(-1)?.routeId).toBe("/academic-insights");
+  });
+  it("prewarms both Phase 3 workspaces for offline navigation", () => {
+    expect(WARM_PATHS).toContain("/advanced-learning");
+    expect(WARM_PATHS).toContain("/academic-insights");
   });
   it("registers the integrated Phase 2 study system route", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
