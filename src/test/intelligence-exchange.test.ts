@@ -62,11 +62,11 @@ describe("Nexus Intelligence Exchange", () => {
       now: new Date("2026-12-25T00:00:00.000Z"),
     });
     expect(context.format).toBe("nexus-context");
-    expect(context.data.subjects).toHaveLength(1);
-    expect(context.data.topics).toHaveLength(1);
-    expect(context.data.learningObjectives).toHaveLength(1);
-    expect(context.data.masteryEvidence).toHaveLength(1);
-    expect(context.data.mistakes).toBeUndefined();
+    expect(context.data["subjects"]).toHaveLength(1);
+    expect(context.data["topics"]).toHaveLength(1);
+    expect(context.data["learningObjectives"]).toHaveLength(1);
+    expect(context.data["masteryEvidence"]).toHaveLength(1);
+    expect(context.data["mistakes"]).toBeUndefined();
     expect(context.counts.masteryEvidence).toBe(1);
     expect(context.scope.includesFreeText).toBe(false);
   });
