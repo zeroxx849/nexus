@@ -383,7 +383,7 @@ const focusSessionFields = z.object({
   plannedMinutes: z.number().int().min(1).max(600),
   startedAt: timestamp,
   endedAt: timestamp.nullable(),
-  actualMinutes: z.number().int().min(0).max(1440).nullable(),
+  actualMinutes: z.number().int().min(0).max(525600).nullable(),
   interruptionCount: z.number().int().min(0).max(10000),
   notes: text(5000),
   status: z.enum(["active", "completed", "abandoned"]),
