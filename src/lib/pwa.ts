@@ -20,7 +20,11 @@ export const WARM_PATHS = [
   "/intelligence-exchange",
 ];
 
-export type OfflineStatus = "ready" | "disabled" | "unsupported";
+export type OfflineStatus =
+  | { state: "ready"; warmed: number; total: number }
+  | { state: "partial"; warmed: number; total: number }
+  | { state: "disabled" }
+  | { state: "unsupported" };
 
 function isPreviewHost(host: string): boolean {
   const label = host.split(".")[0] ?? "";
@@ -53,7 +57,7 @@ async function unregisterAppWorkers(): Promise<void> {
 }
 
 export async function setupOfflineSupport(): Promise<OfflineStatus> {
-  if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return "unsupported";
+  if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return { state: "unsupported" };
   const host = window.location.hostname.toLowerCase();
   const refused =
     !import.meta.env.PROD ||
@@ -62,23 +66,37 @@ export async function setupOfflineSupport(): Promise<OfflineStatus> {
     new URLSearchParams(window.location.search).get("sw") === "off";
   if (refused) {
     await unregisterAppWorkers().catch(() => undefined);
-    return "disabled";
+    return { state: "disabled" };
   }
   try {
     const registration = await navigator.serviceWorker.register(SW_URL);
     await navigator.serviceWorker.ready;
+    const paths = [...new Set([window.location.pathname, ...WARM_PATHS])];
+    let warmed = 0;
     try {
       const cache = await caches.open(`workbox-runtime-${registration.scope}`);
-      for (const path of new Set([window.location.pathname, ...WARM_PATHS])) {
-        if (await cache.match(path)) continue;
-        const response = await fetch(path, { credentials: "same-origin" });
-        if (response.ok) await cache.put(path, response);
+      for (const path of paths) {
+        try {
+          if (await cache.match(path)) {
+            warmed++;
+            continue;
+          }
+          const response = await fetch(path, { credentials: "same-origin" });
+          if (response.ok) {
+            await cache.put(path, response);
+            warmed++;
+          }
+        } catch {
+          // A single route failure must not prevent the remaining shell from warming.
+        }
       }
     } catch {
-      // Warming the cache is best effort.
+      // Cache access may be blocked by the browser or storage policy.
     }
-    return "ready";
+    return warmed === paths.length
+      ? { state: "ready", warmed, total: paths.length }
+      : { state: "partial", warmed, total: paths.length };
   } catch {
-    return "unsupported";
+    return { state: "unsupported" };
   }
 }
