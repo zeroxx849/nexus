@@ -1,6 +1,6 @@
 # Nexus Roadmap
 
-**Phases 1–3 are implementation-complete on `nexus-phase3`.** The latest verified CI run is recorded in GitHub Actions; all hands-on browser and device acceptance checks remain deferred until the final QA milestone. These phases are implementation-complete, not yet human-accepted.
+**Phases 1–5 are implementation-complete on their respective milestone branches.** Hands-on browser and device acceptance remains deferred until the final QA milestone. Implementation-complete does not mean human-accepted.
 
 ## Phase 1 — Foundation
 
@@ -138,7 +138,7 @@ Implementation sequence and privacy/acceptance contract: [Phase 4 implementation
 - [x] Regression tests for backup limits/manifests, legacy settings, mixed Nepali-English JSON round-trips and offline warm-path coverage
 - [x] Production bundle baseline captured: 644.77 kB main entry (199.57 kB gzip), route chunks already split
 
-### Remaining
+### Completion checklist
 - [x] Add retry action when offline cache warm-up is incomplete
 - [x] Add unit tests for full versus partial offline warm-up classification and generated Vercel preview worker guard
 - [x] Prevent service-worker registration on temporary Nexus Vercel preview URLs
