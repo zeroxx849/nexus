@@ -416,6 +416,10 @@ export const TABLE_NAMES = [
   "revisionReviews",
   "mistakes",
   "studySessions",
+  "retrievalPrompts",
+  "retrievalAttempts",
+  "pastPapers",
+  "paperQuestions",
 ] as const;
 export type TableName = (typeof TABLE_NAMES)[number];
 
@@ -435,6 +439,10 @@ export interface TableRecords {
   revisionReviews: RevisionReview;
   mistakes: MistakeRecord;
   studySessions: StudySession;
+  retrievalPrompts: RetrievalPrompt;
+  retrievalAttempts: RetrievalAttempt;
+  pastPapers: PastPaper;
+  paperQuestions: PaperQuestion;
 }
 export type DataSet = { [K in TableName]: TableRecords[K][] };
 
@@ -454,6 +462,10 @@ export const RECORD_SCHEMAS: { [K in TableName]: z.ZodType<TableRecords[K]> } = 
   revisionReviews: RevisionReview,
   mistakes: MistakeRecord,
   studySessions: StudySession,
+  retrievalPrompts: RetrievalPrompt,
+  retrievalAttempts: RetrievalAttempt,
+  pastPapers: PastPaper,
+  paperQuestions: PaperQuestion,
 };
 
 export const TABLE_LABELS: Record<TableName, string> = {
@@ -472,6 +484,10 @@ export const TABLE_LABELS: Record<TableName, string> = {
   revisionReviews: "Revision history",
   mistakes: "Mistake journal",
   studySessions: "Study sessions",
+  retrievalPrompts: "Retrieval prompts",
+  retrievalAttempts: "Retrieval attempts",
+  pastPapers: "Past papers",
+  paperQuestions: "Past-paper questions",
 };
 
 export function emptyDataSet(): DataSet {
@@ -488,6 +504,7 @@ export function emptyDataSet(): DataSet {
     assessmentComponents: [],
     masteryEvidence: [],
     revisionTasks: [], revisionReviews: [], mistakes: [], studySessions: [],
+    retrievalPrompts: [], retrievalAttempts: [], pastPapers: [], paperQuestions: [],
   };
 }
 
@@ -530,4 +547,8 @@ export const REFERENCES: { [K in TableName]: { field: string; table: TableName; 
   revisionReviews: [{field:"revisionTaskId",table:"revisionTasks"},{field:"topicId",table:"topics"}],
   mistakes: [{field:"topicId",table:"topics"},{field:"objectiveId",table:"learningObjectives"}],
   studySessions: [{field:"topicId",table:"topics"}],
+  retrievalPrompts: [{field:"topicId",table:"topics"},{field:"objectiveId",table:"learningObjectives"}],
+  retrievalAttempts: [{field:"promptId",table:"retrievalPrompts"},{field:"topicId",table:"topics"},{field:"objectiveId",table:"learningObjectives"}],
+  pastPapers: [{field:"subjectId",table:"subjects"}],
+  paperQuestions: [{field:"paperId",table:"pastPapers"},{field:"topicIds",table:"topics",many:true},{field:"objectiveIds",table:"learningObjectives",many:true}],
 };
