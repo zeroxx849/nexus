@@ -29,6 +29,11 @@ describe("App routing", () => {
     expect(WARM_PATHS).toContain("/advanced-learning");
     expect(WARM_PATHS).toContain("/academic-insights");
   });
+  it("registers and prewarms the Phase 4 Intelligence Exchange route", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes("/intelligence-exchange").at(-1)?.routeId).toBe("/intelligence-exchange");
+    expect(WARM_PATHS).toContain("/intelligence-exchange");
+  });
   it("registers the integrated Phase 2 study system route", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     const matches = router.matchRoutes("/study-system");
