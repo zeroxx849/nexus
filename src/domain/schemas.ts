@@ -297,7 +297,7 @@ export const DEFAULT_SETTINGS: Settings = {
   timeZone: "Asia/Kathmandu",
   dateFormat: "d MMM yyyy",
   calendar: "gregorian",
-  theme: "system",
+  theme: "light",
 };
 
 // ---------- Types ----------
