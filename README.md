@@ -20,7 +20,7 @@ The Foundation includes:
 - Settings for time zone, date format and theme
 - Validated JSON backup/restore, semantic relationship checks and explicit local-data erasure
 - Local-first Dexie repositories, Zod validation, parent-child relationship checks and live IndexedDB updates
-- Production service-worker generation, app-shell precaching and guarded registration for offline use
+- Production service-worker generation, app-shell precaching (including both Phase 3 workspaces) and guarded registration for offline use
 - Warm ivory workspace, restrained brass accents, charcoal typography and responsive navigation
 
 No sample academic records are seeded. The interface uses genuine empty states.
@@ -68,7 +68,7 @@ Phase 3 uses Dexie schema v6 and a sequential JSON backup migration from schema 
 Automated CI checks include:
 - Domain and repository tests, including fake IndexedDB CRUD, relationship validation, schema migration, backup integrity, mastery, planner, revision, retrieval, past-paper, exam-result, focus and academic-insight workflows
 - TypeScript type-check
-- Prettier formatting
+- Prettier source-formatting pass (CI currently normalizes files rather than enforcing a no-diff check)
 - ESLint
 - Production build
 - Checks that the generated service worker, manifest and app icon exist
