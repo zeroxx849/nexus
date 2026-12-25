@@ -59,8 +59,6 @@ The Advanced Learning workspace includes:
 - Academic timeline across results, focus, revisions, mistakes, study sessions, retrieval attempts and mastery evidence
 - Readiness planning band withheld until at least three distinct fully scored sittings are available; component-based sittings require all configured components. The band shows the historical evidence window and uncertainty, and is not a grade prediction.
 
-Settings also exposes browser-reported storage usage/quota where supported, an optional user-triggered persistent-storage request, and an optional Devanagari digit display. These are display/browser hints only: browser storage is not a backup, and stored academic dates remain Gregorian ISO values. Mixed Nepali and English text is preserved in JSON backups.
-
 The Active Learning workspace is available at `/advanced-learning`; Exam Results, Focus Tracker, Daily Briefing, Academic History and Readiness are available at `/academic-insights`.
 
 Phase 3 uses Dexie schema v6 and a sequential JSON backup migration from schema v5. Result-to-topic links record assessment coverage; they do not imply that a whole component's marks belong to each mapped topic.
@@ -114,3 +112,9 @@ See [roadmap.md](./roadmap.md) for implementation status and the deferred final 
 ## Nexus Intelligence Exchange
 
 The Intelligence Exchange is a manual, provider-neutral workflow. Nexus prepares a subject-scoped JSON context package locally; the user reviews and downloads it, then chooses whether to share it with an external AI tool. Nexus makes no AI-provider requests and has no API keys, account connection, automatic upload, or paid AI API dependency. Free-text notes and answers are excluded unless explicitly enabled. Structured external responses are size-limited, schema-checked, bound to the exact context package, and displayed for review. They never update academic records automatically; selected topic-linked suggestions can become planned study sessions only after a separate user approval. See [the Phase 4 implementation plan](./docs/phase4-implementation-plan.md).
+
+## Phase 5 — Reliability & Refinement
+
+**Implementation in progress on `nexus-phase5`.** The current implementation hardens backup validation and restore diagnostics, reports actual offline cache readiness with retry support, prevents stale service workers on temporary Vercel previews, adds browser storage estimates and an explicit persistence request, and supports optional Devanagari digits in displayed dates. Mixed Nepali and English text is preserved in JSON backups. Browser storage estimates are not guarantees, and persistent storage is not a substitute for an external backup.
+
+See [the Phase 5 implementation plan](./docs/phase5-implementation-plan.md).
