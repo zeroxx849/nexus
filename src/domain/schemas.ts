@@ -1,5 +1,5 @@
 /**
- * Domain models for Nexus (schema version 4).
+ * Domain models for Nexus (schema version 5).
  *
  * Conventions:
  * - `id` is a stable UUID generated on the device.
@@ -11,7 +11,7 @@
  */
 import { z } from "zod";
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 const timestamp = z.iso.datetime({ offset: true });
 
@@ -282,6 +282,77 @@ export const StudySession = z.object({
 export const StudySessionInput = StudySession.omit({id:true,createdAt:true,updatedAt:true});
 export type StudySession = z.infer<typeof StudySession>;
 export type StudySessionInput = z.infer<typeof StudySessionInput>;
+
+
+// ---------- Phase 3: retrieval practice and past-paper intelligence ----------
+export const RETRIEVAL_PROMPT_TYPES = ["free_recall", "explain", "compare", "apply", "worked_method"] as const;
+export const RETRIEVAL_OUTCOMES = ["again", "hard", "good", "easy"] as const;
+const retrievalPromptFields = z.object({
+  topicId: idRef,
+  objectiveId: idRef.nullable(),
+  title: name("Prompt title", 300),
+  prompt: name("Prompt", 10000),
+  referenceAnswer: text(10000),
+  promptType: z.enum(RETRIEVAL_PROMPT_TYPES),
+  intervalDays: z.number().int().min(0).max(3650),
+  dueAt: timestamp,
+  lastAttemptAt: timestamp.nullable(),
+  lastOutcome: z.enum(RETRIEVAL_OUTCOMES).nullable(),
+  status: z.enum(["active", "archived"]),
+});
+export const RetrievalPromptInput = retrievalPromptFields;
+export const RetrievalPrompt = retrievalPromptFields.extend(base);
+export type RetrievalPrompt = z.infer<typeof RetrievalPrompt>;
+export type RetrievalPromptInput = z.infer<typeof RetrievalPromptInput>;
+
+const retrievalAttemptFields = z.object({
+  promptId: idRef,
+  topicId: idRef,
+  objectiveId: idRef.nullable(),
+  attemptedAt: timestamp,
+  answer: text(10000),
+  confidence: z.number().int().min(1).max(5),
+  outcome: z.enum(RETRIEVAL_OUTCOMES),
+  notes: text(5000),
+  intervalDays: z.number().int().min(1).max(3650),
+});
+export const RetrievalAttemptInput = retrievalAttemptFields;
+export const RetrievalAttempt = retrievalAttemptFields.extend(base);
+export type RetrievalAttempt = z.infer<typeof RetrievalAttempt>;
+export type RetrievalAttemptInput = z.infer<typeof RetrievalAttemptInput>;
+
+const pastPaperFields = z.object({
+  subjectId: idRef,
+  title: name("Paper title", 300),
+  examinationKind: z.enum(EXAM_KINDS),
+  year: z.number().int().min(1900).max(2200),
+  session: z.string().trim().max(100),
+  paperCode: z.string().trim().max(100),
+  sourceUrl: z.string().trim().max(2000).refine(v => v === "" || /^https?:\\/\\/\\S+$/i.test(v), "Enter a valid http(s) link"),
+  notes: text(5000),
+  archivedAt: timestamp.nullable(),
+});
+export const PastPaperInput = pastPaperFields;
+export const PastPaper = pastPaperFields.extend(base);
+export type PastPaper = z.infer<typeof PastPaper>;
+export type PastPaperInput = z.infer<typeof PastPaperInput>;
+
+const paperQuestionFields = z.object({
+  paperId: idRef,
+  questionNumber: name("Question number", 40),
+  subQuestion: z.string().trim().max(40),
+  prompt: name("Question text", 10000),
+  marks: z.number().positive().max(100000).nullable(),
+  difficulty: z.enum(["unrated", "introductory", "standard", "challenging"]),
+  questionType: z.enum(["short_answer", "long_answer", "numerical", "case_study", "multiple_choice", "practical", "other"]),
+  topicIds: z.array(idRef).max(100),
+  objectiveIds: z.array(idRef).max(200),
+  notes: text(5000),
+});
+export const PaperQuestionInput = paperQuestionFields;
+export const PaperQuestion = paperQuestionFields.extend(base);
+export type PaperQuestion = z.infer<typeof PaperQuestion>;
+export type PaperQuestionInput = z.infer<typeof PaperQuestionInput>;
 
 // ---------- Settings ----------
 export const DATE_FORMATS = ["d MMM yyyy", "yyyy-MM-dd", "dd/MM/yyyy"] as const;
