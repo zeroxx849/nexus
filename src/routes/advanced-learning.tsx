@@ -5,7 +5,7 @@ import { DataState, EmptyState, PageHeader, Section } from "@/components/app/pag
 import { Button } from "@/components/ui/button";
 import { useLive } from "@/data/use-live";
 import {
-  objectivesRepo, paperQuestionsRepo, pastPapersRepo, retrievalPromptsRepo,
+  masteryEvidenceRepo, objectivesRepo, paperQuestionsRepo, pastPapersRepo, retrievalPromptsRepo,
   subjectsRepo, topicsRepo,
 } from "@/data/repository";
 import type { PaperQuestion, PastPaper, RetrievalAttempt, RetrievalAttemptInput, RetrievalPrompt } from "@/domain/schemas";
@@ -22,16 +22,16 @@ export const Route = createFileRoute("/advanced-learning")({
 
 function AdvancedLearningPage() {
   const data = useLive(async () => {
-    const [subjects, topics, objectives, prompts, papers] = await Promise.all([
+    const [subjects, topics, objectives, prompts, papers, evidence] = await Promise.all([
       subjectsRepo.list(), topicsRepo.list(), objectivesRepo.list(),
-      retrievalPromptsRepo.list(), pastPapersRepo.list(),
+      retrievalPromptsRepo.list(), pastPapersRepo.list(), masteryEvidenceRepo.list(),
     ]);
     const [attemptGroups, questionGroups] = await Promise.all([
       Promise.all(prompts.map((prompt) => retrievalPromptsRepo.attempts(prompt.id))),
       Promise.all(papers.map((paper) => paperQuestionsRepo.list(paper.id))),
     ]);
     return {
-      subjects, topics, objectives, prompts, papers,
+      subjects, topics, objectives, prompts, papers, evidence,
       attempts: attemptGroups.flat(),
       questions: questionGroups.flat(),
     };
@@ -60,13 +60,13 @@ function AdvancedLearningPage() {
   const [questionMarks, setQuestionMarks] = useState("");
   const [questionDifficulty, setQuestionDifficulty] = useState<PaperQuestion["difficulty"]>("unrated");
   const [questionType, setQuestionType] = useState<PaperQuestion["questionType"]>("short_answer");
-  const [questionTopicId, setQuestionTopicId] = useState("");
-  const [questionObjectiveId, setQuestionObjectiveId] = useState("");
+  const [questionTopicIds, setQuestionTopicIds] = useState<string[]>([]);
+  const [questionObjectiveIds, setQuestionObjectiveIds] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
   const promptObjectives = (data.data?.objectives ?? []).filter((item) => !item.archivedAt && item.topicId === promptTopicId);
-  const questionObjectives = (data.data?.objectives ?? []).filter((item) => !item.archivedAt && item.topicId === questionTopicId);
+  const questionObjectives = (data.data?.objectives ?? []).filter((item) => !item.archivedAt && questionTopicIds.includes(item.topicId));
   const selectedPaper = data.data?.papers.find((item) => item.id === selectedPaperId);
   const paperQuestions = (data.data?.questions ?? []).filter((item) => item.paperId === selectedPaperId);
   const subjectName = (id: string) => activeSubjects.find((item) => item.id === id)?.name ?? "Subject";
@@ -122,11 +122,11 @@ function AdvancedLearningPage() {
         paperId: selectedPaperId, questionNumber: questionNumber.trim(), subQuestion: questionSub.trim(),
         prompt: questionText.trim(), marks: questionMarks ? Number(questionMarks) : null,
         difficulty: questionDifficulty, questionType,
-        topicIds: questionTopicId ? [questionTopicId] : [],
-        objectiveIds: questionObjectiveId ? [questionObjectiveId] : [], notes: "",
+        topicIds: questionTopicIds,
+        objectiveIds: questionObjectiveIds, notes: "",
       });
       setQuestionNumber(""); setQuestionSub(""); setQuestionText(""); setQuestionMarks("");
-      setQuestionTopicId(""); setQuestionObjectiveId("");
+      setQuestionTopicIds([]); setQuestionObjectiveIds([]);
       setNotice("Question added and linked to the syllabus.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not save this question."); }
   }
@@ -139,11 +139,21 @@ function AdvancedLearningPage() {
       {error && <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{error}</p>}
       {data.data && (
         <>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-4">
             <div className="rounded-2xl border border-border/80 bg-card p-4"><p className="text-xs text-muted-foreground">Retrieval prompts</p><p className="mt-1 text-2xl font-semibold tabular-nums">{data.data.prompts.length}</p></div>
             <div className="rounded-2xl border border-border/80 bg-card p-4"><p className="text-xs text-muted-foreground">Attempts recorded</p><p className="mt-1 text-2xl font-semibold tabular-nums">{data.data.attempts.length}</p></div>
             <div className="rounded-2xl border border-border/80 bg-card p-4"><p className="text-xs text-muted-foreground">Past papers · questions</p><p className="mt-1 text-2xl font-semibold tabular-nums">{data.data.papers.length} · {data.data.questions.length}</p></div>
+            <div className="rounded-2xl border border-border/80 bg-card p-4"><p className="text-xs text-muted-foreground">Retrieval due</p><p className="mt-1 text-2xl font-semibold tabular-nums">{data.data.prompts.filter((item) => item.status === "active" && new Date(item.dueAt).getTime() <= Date.now()).length}</p></div>
           </div>
+
+          <Section title="Learning evidence coverage" description="Objectives with fewer than two linked mastery observations are surfaced for more practice. This is an evidence-coverage signal, not a judgement of ability.">
+            {(() => {
+              const thin = data.data!.objectives.filter((objective) => !objective.archivedAt).map((objective) => ({
+                objective, count: data.data!.evidence.filter((item) => item.objectiveId === objective.id).length,
+              })).filter((item) => item.count < 2).sort((a, b) => a.count - b.count);
+              return thin.length ? <div className="grid gap-2 sm:grid-cols-2">{thin.slice(0, 8).map(({ objective, count }) => <div key={objective.id} className="rounded-xl border border-border/80 bg-background p-3"><p className="text-xs font-medium">{objective.text}</p><p className="mt-1 text-[11px] text-muted-foreground">{topicName(objective.topicId)} · {count} evidence records</p></div>)}</div> : <p className="text-sm text-muted-foreground">Every active objective currently has at least two linked mastery observations.</p>;
+            })()}
+          </Section>
 
           <Section title="Retrieval practice" description="Write a question that forces recall before looking at notes. Reference answers are for checking after the attempt.">
             <form onSubmit={savePrompt} className="grid gap-3 md:grid-cols-2">
@@ -233,8 +243,8 @@ function AdvancedLearningPage() {
                       <label className="grid gap-1 text-xs font-medium">Difficulty<select value={questionDifficulty} onChange={(event) => setQuestionDifficulty(event.target.value as PaperQuestion["difficulty"])} className="h-9 rounded-md border bg-card px-2 text-sm font-normal"><option value="unrated">Unrated</option><option value="introductory">Introductory</option><option value="standard">Standard</option><option value="challenging">Challenging</option></select></label>
                       <label className="grid gap-1 text-xs font-medium sm:col-span-2">Question type<select value={questionType} onChange={(event) => setQuestionType(event.target.value as PaperQuestion["questionType"])} className="h-9 rounded-md border bg-card px-2 text-sm font-normal"><option value="short_answer">Short answer</option><option value="long_answer">Long answer</option><option value="numerical">Numerical</option><option value="case_study">Case study</option><option value="multiple_choice">Multiple choice</option><option value="practical">Practical</option><option value="other">Other</option></select></label>
                       <label className="grid gap-1 text-xs font-medium sm:col-span-2">Question text<textarea required rows={3} value={questionText} onChange={(event) => setQuestionText(event.target.value)} className="rounded-md border bg-card p-2 text-sm font-normal" /></label>
-                      <label className="grid gap-1 text-xs font-medium sm:col-span-2">Map to topic<select value={questionTopicId} onChange={(event) => { setQuestionTopicId(event.target.value); setQuestionObjectiveId(""); }} className="h-9 rounded-md border bg-card px-2 text-sm font-normal"><option value="">Not mapped yet</option>{activeTopics.filter((topic) => topic.subjectId === selectedPaper.subjectId).map((topic) => <option key={topic.id} value={topic.id}>{topic.title}</option>)}</select></label>
-                      <label className="grid gap-1 text-xs font-medium sm:col-span-2">Learning objective <span className="font-normal text-muted-foreground">(optional)</span><select value={questionObjectiveId} onChange={(event) => setQuestionObjectiveId(event.target.value)} disabled={!questionTopicId} className="h-9 rounded-md border bg-card px-2 text-sm font-normal"><option value="">Whole topic</option>{questionObjectives.map((objective) => <option key={objective.id} value={objective.id}>{objective.text}</option>)}</select></label>
+                      <div className="grid gap-2 sm:col-span-2"><p className="text-xs font-medium">Map to topics <span className="font-normal text-muted-foreground">(select all that apply)</span></p><div className="grid gap-2 rounded-lg border border-border p-3 sm:grid-cols-2">{activeTopics.filter((topic) => topic.subjectId === selectedPaper.subjectId).map((topic) => <label key={topic.id} className="flex items-start gap-2 text-xs"><input type="checkbox" checked={questionTopicIds.includes(topic.id)} onChange={(event) => { setQuestionTopicIds((old) => event.target.checked ? [...old, topic.id] : old.filter((id) => id !== topic.id)); if (!event.target.checked) setQuestionObjectiveIds((old) => old.filter((id) => !questionObjectives.some((objective) => objective.id === id && objective.topicId === topic.id))); }} />{topic.title}</label>)}</div></div>
+                      <div className="grid gap-2 sm:col-span-2"><p className="text-xs font-medium">Learning objectives <span className="font-normal text-muted-foreground">(optional, across selected topics)</span></p><div className="grid gap-2 rounded-lg border border-border p-3 sm:grid-cols-2">{questionObjectives.length ? questionObjectives.map((objective) => <label key={objective.id} className="flex items-start gap-2 text-xs"><input type="checkbox" checked={questionObjectiveIds.includes(objective.id)} onChange={(event) => setQuestionObjectiveIds((old) => event.target.checked ? [...old, objective.id] : old.filter((id) => id !== objective.id))} />{objective.text}</label>) : <p className="text-xs text-muted-foreground">Select one or more topics to show their objectives.</p>}</div></div>
                       <div className="sm:col-span-2"><Button type="submit" size="sm"><Plus className="mr-1 size-3.5" /> Add question</Button></div>
                     </form>
                     <div className="mt-5 space-y-3 border-t border-border pt-4">
