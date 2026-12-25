@@ -165,6 +165,43 @@ describe("Phase 3 local repositories", () => {
     expect(finished.status).toBe("completed");
   });
 
+  it("rejects cross-subject exam-result mappings during backup parsing", () => {
+    const data = emptyDataSet();
+    const stamp = "2026-12-25T00:00:00.000Z";
+    data.academicYears.push({ id: "10000000-0000-4000-8000-000000000001", name: "2083", levelId: null, startDate: null, endDate: null, notes: "", createdAt: stamp, updatedAt: stamp, archivedAt: null });
+    data.subjects.push(
+      { id: "20000000-0000-4000-8000-000000000001", academicYearId: data.academicYears[0]!.id, name: "Accountancy", code: "", description: "", createdAt: stamp, updatedAt: stamp, archivedAt: null },
+      { id: "20000000-0000-4000-8000-000000000002", academicYearId: data.academicYears[0]!.id, name: "Economics", code: "", description: "", createdAt: stamp, updatedAt: stamp, archivedAt: null },
+    );
+    data.examinations.push({
+      id: "30000000-0000-4000-8000-000000000001", title: "Accountancy test", kind: "unit_test",
+      academicYearId: null, subjectIds: [data.subjects[0]!.id], startDate: "2026-12-20", endDate: null,
+      startTime: null, location: "", resultScale: "marks", passPercentage: null, preparationNotes: "",
+      createdAt: stamp, updatedAt: stamp,
+    });
+    data.topics.push({
+      id: "40000000-0000-4000-8000-000000000001", subjectId: data.subjects[1]!.id,
+      chapterId: "50000000-0000-4000-8000-000000000001", title: "Demand", notes: "", order: 1,
+      createdAt: stamp, updatedAt: stamp, archivedAt: null,
+    });
+    data.learningObjectives.push({
+      id: "60000000-0000-4000-8000-000000000001", subjectId: data.subjects[1]!.id,
+      topicId: data.topics[0]!.id, text: "Explain demand", order: 1, createdAt: stamp, updatedAt: stamp, archivedAt: null,
+    });
+    data.examResults.push({
+      id: "70000000-0000-4000-8000-000000000001", examinationId: data.examinations[0]!.id,
+      subjectId: data.subjects[0]!.id, componentId: null, satAt: stamp, marksAwarded: 70, maxMarks: 100,
+      grade: "", topicIds: [data.topics[0]!.id], objectiveIds: [data.learningObjectives[0]!.id],
+      notes: "", createdAt: stamp, updatedAt: stamp,
+    });
+    const parsed = parseBackup(JSON.stringify(buildBackup(data, DEFAULT_SETTINGS, new Date(stamp))));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.backup.data.examResults).toHaveLength(0);
+      expect(parsed.backup.invalid.some((row) => row.table === "examResults" && row.reason.includes("same academic context"))).toBe(true);
+    }
+  });
+
   it("adds empty exam and focus stores when migrating a schema v5 backup", () => {
     const backup = buildBackup(emptyDataSet(), DEFAULT_SETTINGS, new Date("2026-12-25T00:00:00.000Z"));
     const legacy = JSON.parse(JSON.stringify(backup)) as { schemaVersion: number; data: Record<string, unknown> };
