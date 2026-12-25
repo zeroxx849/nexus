@@ -125,6 +125,11 @@ describe("Nexus Intelligence Exchange", () => {
     expect(parseContextPackage(JSON.stringify(unexpectedTable))).toMatchObject({
       ok: false, error: expect.stringContaining("tables"),
     });
+    const hiddenNote = JSON.parse(JSON.stringify(context)) as typeof context;
+    hiddenNote.data["topics"]![0] = { ...hiddenNote.data["topics"]![0], notes: "must not be present" };
+    expect(parseContextPackage(JSON.stringify(hiddenNote))).toMatchObject({
+      ok: false, error: expect.stringContaining("free-text fields"),
+    });
   });
 
   it("creates a provider-neutral prompt tied to the exact package ID", () => {
