@@ -86,6 +86,22 @@ describe("atomic revision review workflow", () => {
     expect((await db.revisionTasks.get(task.id))?.dueAt).toBe(task.dueAt);
   });
 
+  it("prevents deleting a revision task with permanent review history", async () => {
+    const topic = await makeTopic();
+    const task = await revisionRepo.create({
+      topicId: topic.id, objectiveId: null, dueAt: "2026-12-25T09:00:00.000Z",
+      intervalDays: 1, status: "due", outcome: null, lastReviewedAt: null, notes: "",
+    });
+    const reviewedAt = "2026-12-25T10:00:00.000Z";
+    await revisionRepo.recordReview(
+      { revisionTaskId: task.id, topicId: topic.id, outcome: "good", intervalDays: 2, reviewedAt, notes: "" },
+      { ...task, dueAt: "2026-12-27T10:00:00.000Z", intervalDays: 2, status: "due", outcome: "good", lastReviewedAt: reviewedAt },
+    );
+    await expect(revisionRepo.remove(task.id)).rejects.toThrow(/review history/i);
+    expect(await db.revisionTasks.get(task.id)).toBeDefined();
+    expect(await revisionReviewsRepo.list()).toHaveLength(1);
+  });
+
   it("rejects reviews for completed tasks", async () => {
     const topic = await makeTopic();
     const task = await revisionRepo.create({
