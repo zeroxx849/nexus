@@ -410,9 +410,11 @@ export const revisionRepo = {
  async update(id:string,input:RevisionTaskInput){await validateTopicObjective(input.topicId,input.objectiveId);return createValidatedRepo("revisionTasks",RevisionTask,RevisionTaskInput).update(id,input);},
  async remove(id:string):Promise<void>{
   const db=getDb();
-  const historyCount=await db.revisionReviews.where("revisionTaskId").equals(id).count();
-  if(historyCount>0) throw new ValidationError("This revision has review history and cannot be deleted. Keep the learning record intact.");
-  await db.revisionTasks.delete(id);
+  await db.transaction("rw",db.revisionTasks,db.revisionReviews,async()=>{
+   const historyCount=await db.revisionReviews.where("revisionTaskId").equals(id).count();
+   if(historyCount>0) throw new ValidationError("This revision has review history and cannot be deleted. Keep the learning record intact.");
+   await db.revisionTasks.delete(id);
+  });
  },
  /** Commits a review event and its next schedule together, so history cannot drift from task state. */
  async recordReview(reviewInput:RevisionReviewInput,nextTaskInput:RevisionTaskInput):Promise<void>{
