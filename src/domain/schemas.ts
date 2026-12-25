@@ -11,7 +11,7 @@
  */
 import { z } from "zod";
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 const timestamp = z.iso.datetime({ offset: true });
 
@@ -353,6 +353,50 @@ export const PaperQuestionInput = paperQuestionFields;
 export const PaperQuestion = paperQuestionFields.extend(base);
 export type PaperQuestion = z.infer<typeof PaperQuestion>;
 export type PaperQuestionInput = z.infer<typeof PaperQuestionInput>;
+
+// ---------- Phase 3: exam outcomes and focus records ----------
+const examResultFields = z.object({
+  examinationId: idRef,
+  subjectId: idRef,
+  componentId: idRef.nullable(),
+  satAt: timestamp,
+  marksAwarded: z.number().min(0).max(100000).nullable(),
+  maxMarks: z.number().positive().max(100000).nullable(),
+  grade: z.string().trim().max(40),
+  topicIds: z.array(idRef).max(100),
+  objectiveIds: z.array(idRef).max(200),
+  notes: text(5000),
+}).refine((value) => (value.marksAwarded === null) === (value.maxMarks === null), {
+  message: "Enter both marks awarded and full marks, or leave both blank.",
+  path: ["maxMarks"],
+}).refine((value) => value.marksAwarded === null || value.marksAwarded <= (value.maxMarks ?? 0), {
+  message: "Marks awarded cannot exceed full marks.",
+  path: ["marksAwarded"],
+});
+export const ExamResultInput = examResultFields;
+export const ExamResult = examResultFields.extend(base);
+export type ExamResult = z.infer<typeof ExamResult>;
+export type ExamResultInput = z.infer<typeof ExamResultInput>;
+
+const focusSessionFields = z.object({
+  topicId: idRef.nullable(),
+  plannedMinutes: z.number().int().min(1).max(600),
+  startedAt: timestamp,
+  endedAt: timestamp.nullable(),
+  actualMinutes: z.number().int().min(0).max(1440).nullable(),
+  interruptionCount: z.number().int().min(0).max(10000),
+  notes: text(5000),
+  status: z.enum(["active", "completed", "abandoned"]),
+}).refine((value) => value.status === "active"
+  ? value.endedAt === null && value.actualMinutes === null
+  : value.endedAt !== null && value.actualMinutes !== null, {
+  message: "Active sessions have no end time; finished sessions require an end time and duration.",
+  path: ["status"],
+});
+export const FocusSessionInput = focusSessionFields;
+export const FocusSession = focusSessionFields.extend(base);
+export type FocusSession = z.infer<typeof FocusSession>;
+export type FocusSessionInput = z.infer<typeof FocusSessionInput>;
 
 // ---------- Settings ----------
 export const DATE_FORMATS = ["d MMM yyyy", "yyyy-MM-dd", "dd/MM/yyyy"] as const;
