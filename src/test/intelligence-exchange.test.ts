@@ -3,6 +3,7 @@ import { emptyDataSet } from "@/domain/schemas";
 import {
   buildContextPackage,
   buildExchangePrompt,
+  parseContextPackage,
   parseIntelligenceResponse,
 } from "@/domain/intelligence-exchange";
 
@@ -96,6 +97,34 @@ describe("Nexus Intelligence Exchange", () => {
     expect(optedIn.data["topics"]?.[0]).toHaveProperty("notes", "Private topic note");
     expect(optedIn.data["resources"]?.[0]).toHaveProperty("url", "https://example.test/private-token");
     expect(optedIn.scope.includesFreeText).toBe(true);
+  });
+
+  it("reopens a previously exported context package with its original package ID", () => {
+    const context = buildContextPackage(fixture(), {
+      subjectIds: [ids.subject], categories: ["mastery", "resources"], packageId: ids.evidence,
+    });
+    const parsed = parseContextPackage(JSON.stringify(context));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.context.packageId).toBe(context.packageId);
+      expect(parsed.context.counts["resources"]).toBe(1);
+    }
+  });
+
+  it("rejects context packages with inconsistent manifests or unsupported tables", () => {
+    const context = buildContextPackage(fixture(), {
+      subjectIds: [ids.subject], categories: ["mastery"], packageId: ids.evidence,
+    });
+    const wrongCount = JSON.parse(JSON.stringify(context)) as typeof context;
+    wrongCount.counts["topics"] = 99;
+    expect(parseContextPackage(JSON.stringify(wrongCount))).toMatchObject({
+      ok: false, error: expect.stringContaining("counts"),
+    });
+    const unexpectedTable = JSON.parse(JSON.stringify(context)) as typeof context;
+    unexpectedTable.data["unexpected"] = [];
+    expect(parseContextPackage(JSON.stringify(unexpectedTable))).toMatchObject({
+      ok: false, error: expect.stringContaining("tables"),
+    });
   });
 
   it("creates a provider-neutral prompt tied to the exact package ID", () => {
