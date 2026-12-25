@@ -81,7 +81,6 @@ function ExamForm({exam,subjects,years,onClose}:{exam:Examination|null;subjects:
 function ComponentForm({examinationId,subjects,existing,onClose}:{examinationId:string;subjects:Subject[];existing:AssessmentComponent[];onClose:()=>void}) {
   const [editing,setEditing]=useState<AssessmentComponent|null>(null);
   const [showForm,setShowForm]=useState(false);
-  const [busy,setBusy]=useState(false);
   const fields:Field[]=[
     {name:"name",label:"Component name",type:"text",required:true},
     {name:"subjectId",label:"Subject",type:"select",options:subjects.map(s=>({value:s.id,label:s.name})),noneLabel:"Overall assessment"},
