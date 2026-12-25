@@ -511,32 +511,33 @@ export const retrievalPromptsRepo = {
   },
   async recordAttempt(input: RetrievalAttemptInput): Promise<RetrievalAttempt> {
     const db = getDb();
-    const prompt = await db.retrievalPrompts.get(input.promptId);
-    if (!prompt || prompt.status !== "active") throw new ValidationError("This retrieval prompt is no longer active.");
-    if (input.topicId !== prompt.topicId || input.objectiveId !== prompt.objectiveId) {
-      throw new ValidationError("The attempt must match its source prompt.");
-    }
     await validateTopicObjective(input.topicId, input.objectiveId);
-    const intervalDays = nextRetrievalInterval(input.outcome, prompt.intervalDays);
     const now = nowIso();
-    const attemptedAt = input.attemptedAt;
-    const attempt = parseOrThrow(RetrievalAttempt, {
-      ...parseOrThrow(RetrievalAttemptInput, input),
-      intervalDays, id: newId(), createdAt: now, updatedAt: now,
-    });
-    const nextPrompt = parseOrThrow(RetrievalPrompt, {
-      ...prompt, intervalDays, dueAt: new Date(new Date(attemptedAt).getTime() + intervalDays * 86400000).toISOString(),
-      lastAttemptAt: attemptedAt, lastOutcome: input.outcome, updatedAt: now,
-    });
+    let saved!: RetrievalAttempt;
     await db.transaction("rw", db.retrievalPrompts, db.retrievalAttempts, async () => {
-      const current = await db.retrievalPrompts.get(prompt.id);
-      if (!current || current.status !== "active" || (current.lastAttemptAt && attemptedAt <= current.lastAttemptAt)) {
-        throw new ValidationError("This attempt is older than the prompt's latest recorded attempt.");
+      const current = await db.retrievalPrompts.get(input.promptId);
+      if (!current || current.status !== "active") throw new ValidationError("This retrieval prompt is no longer active.");
+      if (input.topicId !== current.topicId || input.objectiveId !== current.objectiveId) {
+        throw new ValidationError("The attempt must match its source prompt.");
       }
-      await db.retrievalAttempts.add(attempt);
-      await db.retrievalPrompts.put(nextPrompt);
+      if (current.lastAttemptAt && input.attemptedAt <= current.lastAttemptAt) {
+        throw new ValidationError("An attempt must be newer than the prompt's latest recorded attempt.");
+      }
+      const intervalDays = nextRetrievalInterval(input.outcome, current.intervalDays);
+      saved = parseOrThrow(RetrievalAttempt, {
+        ...parseOrThrow(RetrievalAttemptInput, input),
+        intervalDays, id: newId(), createdAt: now, updatedAt: now,
+      });
+      const updated = parseOrThrow(RetrievalPrompt, {
+        ...current, intervalDays,
+        dueAt: new Date(new Date(input.attemptedAt).getTime() + intervalDays * 86400000).toISOString(),
+        lastAttemptAt: input.attemptedAt, lastOutcome: input.outcome, updatedAt: now,
+      });
+      await db.retrievalAttempts.add(saved);
+      await db.retrievalPrompts.put(updated);
     });
-    return attempt;
+    return saved;
+
   },
   async attempts(promptId: string): Promise<RetrievalAttempt[]> {
     const rows = await getDb().retrievalAttempts.where("promptId").equals(promptId).toArray();
@@ -545,7 +546,7 @@ export const retrievalPromptsRepo = {
 };
 
 export const pastPapersRepo = {
-  ...createValidatedRepo("pastPapers", PastPaper, PastPaperInput),
+  list: (): Promise<PastPaper[]> => getDb().pastPapers.toArray(),
   async create(input: PastPaperInput) {
     const subject = await getDb().subjects.get(input.subjectId);
     if (!subject || subject.archivedAt) throw new ValidationError("Choose an active subject.");
