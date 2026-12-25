@@ -17,6 +17,7 @@ export const WARM_PATHS = [
   "/study-system",
   "/advanced-learning",
   "/academic-insights",
+  "/intelligence-exchange",
 ];
 
 export type OfflineStatus = "ready" | "disabled" | "unsupported";
