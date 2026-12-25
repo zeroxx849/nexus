@@ -113,6 +113,7 @@ Structured Nexus Intelligence Exchange using explicit JSON export/import, contex
 - [x] Free-text fields excluded by default, with explicit opt-in
 - [x] Provider-neutral exchange prompt and versioned structured response schema
 - [x] Response size, shape, package ID and source-reference validation; imported content is review-only
+- [x] Explicit approval flow for selected topic-linked suggestions to create planned sessions on a chosen date
 - [x] Intelligence Exchange workspace, navigation and offline route warm-up
 - [ ] Complete automated verification, security audit and final CI pass
 
