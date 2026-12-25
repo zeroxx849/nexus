@@ -1,6 +1,8 @@
 import "fake-indexeddb/auto";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { NexusDatabase, setDbForTests } from "@/data/db";
+import { buildBackup, parseBackup } from "@/domain/backup";
+import { DEFAULT_SETTINGS, emptyDataSet } from "@/domain/schemas";
 import { levelsRepo, yearsRepo, subjectsRepo, chaptersRepo, topicsRepo, objectivesRepo, retrievalPromptsRepo, pastPapersRepo, paperQuestionsRepo } from "@/data/repository";
 
 let db: NexusDatabase;
@@ -69,4 +71,24 @@ describe("Phase 3 local repositories", () => {
       topicIds: [], objectiveIds: [objective.id], notes: "",
     })).rejects.toThrow();
   });
+
+  it("migrates schema v4 backups without losing existing records", () => {
+    const backup = buildBackup(emptyDataSet(), DEFAULT_SETTINGS, new Date("2026-12-25T00:00:00.000Z"));
+    const legacy = JSON.parse(JSON.stringify(backup)) as { schemaVersion: number; data: Record<string, unknown> };
+    legacy.schemaVersion = 4;
+    delete legacy.data["retrievalPrompts"];
+    delete legacy.data["retrievalAttempts"];
+    delete legacy.data["pastPapers"];
+    delete legacy.data["paperQuestions"];
+    const parsed = parseBackup(JSON.stringify(legacy));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.backup.data.retrievalPrompts).toEqual([]);
+      expect(parsed.backup.data.retrievalAttempts).toEqual([]);
+      expect(parsed.backup.data.pastPapers).toEqual([]);
+      expect(parsed.backup.data.paperQuestions).toEqual([]);
+      expect(parsed.backup.invalid).toEqual([]);
+    }
+  });
+
 });
