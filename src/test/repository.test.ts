@@ -34,6 +34,8 @@ describe("local academic repositories", () => {
     expect((await resourcesRepo.get(resource.id))?.chapterId).toBe(chapter.id);
     await topicsRepo.setArchived(topic.id, true);
     expect((await topicsRepo.get(topic.id))?.archivedAt).not.toBeNull();
+    await topicsRepo.setArchived(topic.id, false);
+    expect((await topicsRepo.get(topic.id))?.archivedAt).toBeNull();
     await expect(subjectsRepo.create({ academicYearId: "not-a-uuid", name: "Invalid", code: "", description: "" })).rejects.toThrow();
   });
 
@@ -101,6 +103,12 @@ describe("local academic repositories", () => {
       passMarks: 40, weightPercent: 100, order: 1,
     });
     expect((await componentsRepo.list()).map(item => item.id)).toContain(component.id);
+    const updatedComponent = await componentsRepo.update(component.id, {
+      examinationId: exam.id, subjectId: subject.id, name: "Written paper", maxMarks: 80,
+      passMarks: 32, weightPercent: 80, order: 1,
+    });
+    expect(updatedComponent.name).toBe("Written paper");
+    expect(updatedComponent.maxMarks).toBe(80);
     await examsRepo.remove(exam.id);
     expect(await examsRepo.get(exam.id)).toBeUndefined();
     expect(await componentsRepo.get(component.id)).toBeUndefined();
