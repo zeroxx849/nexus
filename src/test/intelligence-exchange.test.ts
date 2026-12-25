@@ -126,7 +126,8 @@ describe("Nexus Intelligence Exchange", () => {
       ok: false, error: expect.stringContaining("tables"),
     });
     const hiddenNote = JSON.parse(JSON.stringify(context)) as typeof context;
-    hiddenNote.data["topics"]![0] = { ...hiddenNote.data["topics"]![0], notes: "must not be present" };
+    const topicRecord = hiddenNote.data["topics"]?.[0] as Record<string, unknown>;
+    hiddenNote.data["topics"] = [{ ...topicRecord, notes: "must not be present" }];
     expect(parseContextPackage(JSON.stringify(hiddenNote))).toMatchObject({
       ok: false, error: expect.stringContaining("free-text fields"),
     });
