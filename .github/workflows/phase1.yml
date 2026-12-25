@@ -32,6 +32,6 @@ jobs:
         run: bun run build
       - name: Verify offline assets
         run: |
-          test -s dist/client/sw.js
+          test -s .vercel/output/static/sw.js
           test -s .output/public/manifest.webmanifest
           test -s .output/public/favicon.svg
