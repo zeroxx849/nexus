@@ -149,6 +149,53 @@ export function parseBackup(text: string): ParseResult {
     });
   }
 
+  // Cross-parent validation complements the generic foreign-key checks used by restore planning.
+  // Invalid child records are excluded from the parsed dataset so they cannot be restored accidentally.
+  const rejectRelationship = (table: TableName, id: string, reason: string) => {
+    const rows = data[table] as { id: string }[];
+    const index = rows.findIndex((row) => row.id === id);
+    if (index < 0) return;
+    invalid.push({ table, index, id, reason });
+    rows.splice(index, 1);
+  };
+  for (const prompt of [...data.retrievalPrompts]) {
+    const topic = data.topics.find((row) => row.id === prompt.topicId);
+    const objective = prompt.objectiveId ? data.learningObjectives.find((row) => row.id === prompt.objectiveId) : null;
+    if (!topic || (objective && (objective.topicId !== topic.id || objective.subjectId !== topic.subjectId))) {
+      rejectRelationship("retrievalPrompts", prompt.id, "Prompt topic and objective must belong to the same syllabus location");
+    }
+  }
+  for (const attempt of [...data.retrievalAttempts]) {
+    const prompt = data.retrievalPrompts.find((row) => row.id === attempt.promptId);
+    if (!prompt || prompt.topicId !== attempt.topicId || prompt.objectiveId !== attempt.objectiveId) {
+      rejectRelationship("retrievalAttempts", attempt.id, "Attempt must match its source retrieval prompt");
+    }
+  }
+  for (const question of [...data.paperQuestions]) {
+    const paper = data.pastPapers.find((row) => row.id === question.paperId);
+    const topics = question.topicIds.map((id) => data.topics.find((row) => row.id === id));
+    const objectives = question.objectiveIds.map((id) => data.learningObjectives.find((row) => row.id === id));
+    if (!paper || topics.some((topic) => !topic || topic.subjectId !== paper.subjectId) ||
+      objectives.some((objective) => !objective || !question.topicIds.includes(objective.topicId) || objective.subjectId !== paper.subjectId)) {
+      rejectRelationship("paperQuestions", question.id, "Question syllabus links must belong to the past paper's subject and selected topics");
+    }
+  }
+  for (const result of [...data.examResults]) {
+    const exam = data.examinations.find((row) => row.id === result.examinationId);
+    const component = result.componentId ? data.assessmentComponents.find((row) => row.id === result.componentId) : null;
+    const topics = result.topicIds.map((id) => data.topics.find((row) => row.id === id));
+    const objectives = result.objectiveIds.map((id) => data.learningObjectives.find((row) => row.id === id));
+    if (!exam || !exam.subjectIds.includes(result.subjectId) ||
+      (result.componentId && (!component || component.examinationId !== result.examinationId ||
+        (component.subjectId !== null && component.subjectId !== result.subjectId))) ||
+      topics.some((topic) => !topic || topic.subjectId !== result.subjectId) ||
+      objectives.some((objective) => !objective || !result.topicIds.includes(objective.topicId) || objective.subjectId !== result.subjectId)) {
+      rejectRelationship("examResults", result.id, "Result exam, subject, component and syllabus links must belong to the same academic context");
+    }
+    if (component && result.maxMarks !== null && component.maxMarks !== result.maxMarks) {
+      rejectRelationship("examResults", result.id, "Recorded full marks must match the configured assessment component");
+    }
+  }
   const settings = Settings.safeParse(env.settings);
   const known = new Set<string>(TABLE_NAMES);
   return {
