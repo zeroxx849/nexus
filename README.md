@@ -47,7 +47,7 @@ The Learning Intelligence screen is available at `/learning-intelligence`; the c
 
 ## Phase 3 — Advanced Learning
 
-**Feature implementation is complete on `nexus-phase3`; final automated verification is in progress.**
+**Implementation complete on `nexus-phase3`; final automated verification passed.**
 
 The Advanced Learning workspace includes:
 - Active-recall prompts with dated answer attempts, confidence ratings, review scheduling, due queue and append-only attempt history
