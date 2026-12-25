@@ -12,6 +12,7 @@ import {
   Radar,
   RefreshCcw,
   Settings,
+  Sparkles,
   Timer,
   type LucideIcon,
 } from "lucide-react";
@@ -20,7 +21,7 @@ export interface ActiveNavItem {
   kind: "active";
   label: string;
   icon: LucideIcon;
-  to: "/" | "/syllabus" | "/learning-intelligence" | "/study-system" | "/examinations" | "/resources" | "/settings" | "/advanced-learning" | "/academic-insights";
+  to: "/" | "/syllabus" | "/learning-intelligence" | "/study-system" | "/examinations" | "/resources" | "/settings" | "/advanced-learning" | "/academic-insights" | "/intelligence-exchange";
 }
 export interface PlannedNavItem {
   kind: "planned";
@@ -48,6 +49,7 @@ export const NAV_ITEMS: NavItem[] = [
   { kind: "active", label: "Daily Briefing", icon: CalendarDays, to: "/academic-insights" },
   { kind: "active", label: "Focus Tracker", icon: Timer, to: "/academic-insights" },
   { kind: "active", label: "Resources", icon: Library, to: "/resources" },
+  { kind: "active", label: "Intelligence Exchange", icon: Sparkles, to: "/intelligence-exchange" },
   { kind: "active", label: "Academic History", icon: History, to: "/academic-insights" },
   { kind: "active", label: "Settings", icon: Settings, to: "/settings" },
 ];
