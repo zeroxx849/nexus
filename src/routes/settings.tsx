@@ -108,7 +108,7 @@ function SettingsPage() {
     if(result.backup.invalid.length){const sample=result.backup.invalid.slice(0,3).map(item=>`${item.table}[${item.index}]: ${item.reason}`).join("; ");setRestoreError(`The backup contains ${result.backup.invalid.length} invalid record(s). Nothing was restored. ${sample}${result.backup.invalid.length>3?" …":""}`);return;}
     const local=await readAllData();
     const plan=planRestore(local,result.backup,"replace","backup");
-    if(plan.danglingReferences.length){setRestoreError("The backup contains broken links between records. Nothing was restored.");return;}
+    if(plan.danglingReferences.length){setRestoreError("The backup contains broken links between records. Nothing was restored. "+plan.danglingReferences.slice(0,3).join(" "));return;}
     setRestore({file,backup:result.backup});
   };
 
