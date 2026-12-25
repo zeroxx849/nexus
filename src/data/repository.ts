@@ -622,12 +622,22 @@ async function validateExamResult(input: ExamResultInput, excludeId?: string): P
 export const examResultsRepo = {
   list: (): Promise<ExamResult[]> => getDb().examResults.orderBy("satAt").reverse().toArray(),
   async create(input: ExamResultInput): Promise<ExamResult> {
-    await validateExamResult(input);
-    return createValidatedRepo("examResults", ExamResult, ExamResultInput).create(input);
+    const db = getDb();
+    let row!: ExamResult;
+    await db.transaction("rw", db.examResults, db.examinations, db.assessmentComponents, db.topics, db.learningObjectives, async () => {
+      await validateExamResult(input);
+      row = await createValidatedRepo("examResults", ExamResult, ExamResultInput).create(input);
+    });
+    return row;
   },
   async update(id: string, input: ExamResultInput): Promise<ExamResult> {
-    await validateExamResult(input, id);
-    return createValidatedRepo("examResults", ExamResult, ExamResultInput).update(id, input);
+    const db = getDb();
+    let row!: ExamResult;
+    await db.transaction("rw", db.examResults, db.examinations, db.assessmentComponents, db.topics, db.learningObjectives, async () => {
+      await validateExamResult(input, id);
+      row = await createValidatedRepo("examResults", ExamResult, ExamResultInput).update(id, input);
+    });
+    return row;
   },
   remove: (id: string): Promise<void> => getDb().examResults.delete(id),
 };
