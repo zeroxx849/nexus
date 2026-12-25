@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { summarizeTopicMastery } from "@/domain/mastery";
+import { summarizeObjectiveMastery, summarizeTopicMastery } from "@/domain/mastery";
 import type { MasteryEvidence } from "@/domain/schemas";
 
 function evidence(
@@ -45,5 +45,23 @@ describe("topic mastery summaries", () => {
     expect(summary.dimensions.application.recentAverage).toBe(3.6);
     expect(summary.dimensions.application.signal).toBe("strong");
     expect(summary.lastEvidenceAt).toBe("2026-12-06T10:00:00.000Z");
+  });
+});
+
+describe("objective mastery summaries", () => {
+  it("isolates evidence to the selected topic and objective", () => {
+    const records = [
+      { ...evidence("a", "recall", 1, "2026-12-20T10:00:00.000Z"), objectiveId: "objective-a" },
+      { ...evidence("b", "recall", 3, "2026-12-21T10:00:00.000Z"), objectiveId: "objective-a" },
+      { ...evidence("c", "recall", 4, "2026-12-22T10:00:00.000Z"), objectiveId: "objective-b" },
+      { ...evidence("d", "recall", 4, "2026-12-23T10:00:00.000Z"), objectiveId: "objective-a", topicId: "topic-2" },
+    ];
+    const summary = summarizeObjectiveMastery("topic-1", "objective-a", records);
+    expect(summary.objectiveId).toBe("objective-a");
+    expect(summary.totalEvidence).toBe(2);
+    expect(summary.dimensions.recall.latestLevel).toBe(3);
+    expect(summary.dimensions.recall.recentAverage).toBe(2);
+    expect(summary.dimensions.recall.signal).toBe("developing");
+    expect(summary.dimensions.understanding.evidenceCount).toBe(0);
   });
 });
