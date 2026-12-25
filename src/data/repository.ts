@@ -36,6 +36,7 @@ import {
   type TableRecords,
 } from "@/domain/schemas";
 import { prerequisiteProblem } from "@/domain/prerequisites";
+import { nextRetrievalInterval } from "@/domain/retrieval";
 import { groupOutline, type OutlineItem } from "@/domain/syllabus-parse";
 import { getDb } from "./db";
 import { loadSettings, saveSettings } from "./settings";
@@ -516,16 +517,12 @@ export const retrievalPromptsRepo = {
       throw new ValidationError("The attempt must match its source prompt.");
     }
     await validateTopicObjective(input.topicId, input.objectiveId);
-    const previousInterval = Math.max(1, prompt.intervalDays);
-    const intervalDays = input.outcome === "again" ? 1
-      : input.outcome === "hard" ? Math.max(1, Math.round(previousInterval * 1.2))
-      : input.outcome === "good" ? Math.max(2, Math.round(previousInterval * 2))
-      : Math.max(3, Math.round(previousInterval * 2.5));
+    const intervalDays = nextRetrievalInterval(input.outcome, prompt.intervalDays);
     const now = nowIso();
     const attemptedAt = input.attemptedAt;
     const attempt = parseOrThrow(RetrievalAttempt, {
-      ...parseOrThrow(RetrievalAttemptInput, { ...input, intervalDays }),
-      id: newId(), createdAt: now, updatedAt: now,
+      ...parseOrThrow(RetrievalAttemptInput, input),
+      intervalDays, id: newId(), createdAt: now, updatedAt: now,
     });
     const nextPrompt = parseOrThrow(RetrievalPrompt, {
       ...prompt, intervalDays, dueAt: new Date(new Date(attemptedAt).getTime() + intervalDays * 86400000).toISOString(),
@@ -541,8 +538,10 @@ export const retrievalPromptsRepo = {
     });
     return attempt;
   },
-  attempts: (promptId: string): Promise<RetrievalAttempt[]> =>
-    getDb().retrievalAttempts.where("promptId").equals(promptId).reverse().sortBy("attemptedAt"),
+  async attempts(promptId: string): Promise<RetrievalAttempt[]> {
+    const rows = await getDb().retrievalAttempts.where("promptId").equals(promptId).toArray();
+    return rows.sort((a, b) => b.attemptedAt.localeCompare(a.attemptedAt));
+  },
 };
 
 export const pastPapersRepo = {
