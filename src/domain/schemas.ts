@@ -401,9 +401,12 @@ export type FocusSessionInput = z.infer<typeof FocusSessionInput>;
 // ---------- Settings ----------
 export const DATE_FORMATS = ["d MMM yyyy", "yyyy-MM-dd", "dd/MM/yyyy"] as const;
 export const THEMES = ["system", "light", "dark"] as const;
+export const NUMBER_SYSTEMS = ["latn", "deva"] as const;
 export const Settings = z.object({
   timeZone: z.string().min(1),
   dateFormat: z.enum(DATE_FORMATS),
+  /** Display digits only; stored values remain canonical ASCII/Gregorian data. */
+  numberSystem: z.enum(NUMBER_SYSTEMS).default("latn"),
   /** Display calendar. Stored dates are always Gregorian; "bs" is reserved for later. */
   calendar: z.enum(["gregorian"]),
   theme: z.enum(THEMES),
@@ -413,6 +416,7 @@ export const Settings = z.object({
 export const DEFAULT_SETTINGS: Settings = {
   timeZone: "Asia/Kathmandu",
   dateFormat: "d MMM yyyy",
+  numberSystem: "latn",
   calendar: "gregorian",
   theme: "light",
   dailyStudyCapacityMinutes: 120,
