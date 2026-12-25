@@ -43,8 +43,7 @@ export const NAV_ITEMS: NavItem[] = [
   { kind: "active", label: "Weakness Radar", icon: Radar, to: "/study-system" },
   { kind: "active", label: "Mistake Journal", icon: NotebookPen, to: "/study-system" },
   { kind: "active", label: "Examinations", icon: CalendarClock, to: "/examinations" },
-  { kind: "active", label: "Retrieval Practice", icon: Brain, to: "/advanced-learning" },
-  { kind: "active", label: "Past Papers", icon: FileStack, to: "/advanced-learning" },
+  { kind: "active", label: "Active Learning", icon: Brain, to: "/advanced-learning" },
   {
     kind: "planned",
     label: "Focus Tracker",
