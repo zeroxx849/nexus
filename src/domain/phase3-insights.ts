@@ -1,5 +1,5 @@
 import type {
-  Examination, ExamResult, FocusSession, MasteryEvidence, MistakeRecord,
+  AssessmentComponent, Examination, ExamResult, FocusSession, MasteryEvidence, MistakeRecord,
   RetrievalAttempt, RetrievalPrompt, RevisionReview, RevisionTask, StudySession,
 } from "@/domain/schemas";
 
@@ -137,7 +137,7 @@ function median(values: number[]): number {
  * fully-scored examination sittings for the subject and never extrapolates from
  * a single assessment component or an incomplete result set.
  */
-export function forecastSubjectReadiness(results: ExamResult[], subjectId: string): ReadinessForecast {
+export function forecastSubjectReadiness(results: ExamResult[], subjectId: string, components: AssessmentComponent[] = []): ReadinessForecast {
   const grouped = new Map<string, { marks: number; max: number; incomplete: boolean; date: string }>();
   for (const result of results.filter((row) => row.subjectId === subjectId)) {
     const group = grouped.get(result.examinationId) ?? { marks: 0, max: 0, incomplete: false, date: result.satAt };
@@ -146,10 +146,16 @@ export function forecastSubjectReadiness(results: ExamResult[], subjectId: strin
     if (result.satAt > group.date) group.date = result.satAt;
     grouped.set(result.examinationId, group);
   }
-  const scored = [...grouped.values()].filter((item) => !item.incomplete && item.max > 0)
-    .sort((a, b) => a.date.localeCompare(b.date)).map((item) => (item.marks / item.max) * 100);
+  const complete = [...grouped.entries()].filter(([examId, item]) => {
+    if (item.incomplete || item.max <= 0) return false;
+    const rows = results.filter((row) => row.examinationId === examId && row.subjectId === subjectId);
+    if (rows.some((row) => row.componentId === null)) return rows.length === 1;
+    const expected = components.filter((component) => component.examinationId === examId && (component.subjectId === null || component.subjectId === subjectId));
+    return expected.length === 0 || expected.every((component) => rows.some((row) => row.componentId === component.id));
+  }).map(([, item]) => item);
+  const scored = complete.sort((a, b) => a.date.localeCompare(b.date)).map((item) => (item.marks / item.max) * 100);
   if (scored.length < 3) return {
-    available: false, reason: "At least three fully scored examination sittings are needed. Component results from the same exam count as one sitting.",
+    available: false, reason: "At least three fully scored examination sittings are needed. Component results from the same exam count as one sitting, and all configured components must be recorded before that sitting qualifies.",
     sampleCount: scored.length, low: null, midpoint: null, high: null, trend: "unknown",
   };
   const center = median(scored);
