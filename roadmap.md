@@ -123,7 +123,28 @@ Structured Nexus Intelligence Exchange using explicit JSON export/import, contex
 Implementation sequence and privacy/acceptance contract: [Phase 4 implementation plan](./docs/phase4-implementation-plan.md).
 
 ## Phase 5 — Reliability and Refinement
-Offline/PWA hardening, Nepali and mixed-language support, responsive usability, performance, data recovery, documentation and final QA.
+
+**Implementation status: in progress on `nexus-phase5`.** Branch base: `a3ffa1f432e4c7c50f629bf9e18720da572129a0`.
+
+### Implemented so far
+- [x] Phase 5 reliability plan and acceptance contract
+- [x] Backup parser enforces the 25 MB limit before JSON parsing
+- [x] Backup timestamp and record-count manifest validation, preserving legacy schema migration
+- [x] Restore preview surfaces unknown tables; invalid-record errors include actionable examples
+- [x] Offline shell reports warmed route coverage instead of claiming readiness after registration alone
+- [x] Optional browser storage estimate and explicit persistent-storage request
+- [x] Optional Devanagari digit display for dates and timestamps; stored academic dates remain canonical
+- [x] Regression tests for backup limits/manifests, legacy settings, and mixed Nepali-English JSON round-trips
+
+### Remaining
+- [ ] Broaden offline/PWA route and failure-path tests
+- [ ] Finish mobile, keyboard and mixed-script typography review
+- [ ] Measure production chunks and split heavy code where justified
+- [ ] Strengthen CI formatting-drift detection
+- [ ] Complete full automated verification and final source-level audit
+- [ ] Defer manual browser/device acceptance until the final QA milestone
+
+Implementation sequence and acceptance contract: [Phase 5 implementation plan](./docs/phase5-implementation-plan.md).
 
 ## Non-negotiable constraints
 - Local-first academic data; no hosted academic database.
