@@ -26,6 +26,16 @@ export type OfflineStatus =
   | { state: "disabled" }
   | { state: "unsupported" };
 
+/** A worker registration alone is not enough: report ready only when every warm path is cached. */
+export function classifyOfflineWarmup(warmed: number, total: number): OfflineStatus {
+  const safeTotal = Math.max(0, Math.trunc(total));
+  const safeWarmed = Math.max(0, Math.min(Math.trunc(warmed), safeTotal));
+  return safeWarmed === safeTotal
+    ? { state: "ready", warmed: safeWarmed, total: safeTotal }
+    : { state: "partial", warmed: safeWarmed, total: safeTotal };
+}
+
+
 function isPreviewHost(host: string): boolean {
   const label = host.split(".")[0] ?? "";
   const lovableDomain =
@@ -93,9 +103,7 @@ export async function setupOfflineSupport(): Promise<OfflineStatus> {
     } catch {
       // Cache access may be blocked by the browser or storage policy.
     }
-    return warmed === paths.length
-      ? { state: "ready", warmed, total: paths.length }
-      : { state: "partial", warmed, total: paths.length };
+    return classifyOfflineWarmup(warmed, paths.length);
   } catch {
     return { state: "unsupported" };
   }
