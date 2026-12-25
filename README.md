@@ -20,7 +20,7 @@ The Foundation includes:
 - Settings for time zone, date format and theme
 - Validated JSON backup/restore, semantic relationship checks and explicit local-data erasure
 - Local-first Dexie repositories, Zod validation, parent-child relationship checks and live IndexedDB updates
-- Production service-worker generation, app-shell precaching (including both Phase 3 workspaces) and guarded registration for offline use
+- Production service-worker generation, app-shell precaching for all core workspaces through Phase 4 and guarded registration for offline use
 - Warm ivory workspace, restrained brass accents, charcoal typography and responsive navigation
 
 No sample academic records are seeded. The interface uses genuine empty states.
