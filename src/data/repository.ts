@@ -379,7 +379,7 @@ export function nextOrder(items: { order: number }[]): number {
   return items.reduce((max, item) => Math.max(max, item.order), 0) + 1;
 }
  
-function createValidatedRepo<K extends "revisionTasks" | "revisionReviews" | "mistakes" | "studySessions", I extends object>(
+function createValidatedRepo<K extends "revisionTasks" | "revisionReviews" | "mistakes" | "studySessions" | "retrievalPrompts" | "retrievalAttempts" | "pastPapers" | "paperQuestions", I extends object>(
   table: K, schema: z.ZodType<TableRecords[K]>, inputSchema: z.ZodType<I>,
 ) {
   const tbl = () => getDb().records(table);
@@ -474,6 +474,103 @@ export const studySessionsRepo = {
 
 
  
+
+async function validatePaperQuestion(input: PaperQuestionInput): Promise<void> {
+  const db = getDb();
+  const paper = await db.pastPapers.get(input.paperId);
+  if (!paper || paper.archivedAt) throw new ValidationError("Choose an active past paper.");
+  const topics = await Promise.all(input.topicIds.map((id) => db.topics.get(id)));
+  if (topics.some((topic) => !topic || topic.archivedAt || topic.subjectId !== paper.subjectId)) {
+    throw new ValidationError("Every mapped topic must be active and belong to the paper's subject.", { topicIds: "Check the selected topics." });
+  }
+  const objectives = await Promise.all(input.objectiveIds.map((id) => db.learningObjectives.get(id)));
+  if (objectives.some((objective) => !objective || objective.archivedAt || !input.topicIds.includes(objective.topicId) || objective.subjectId !== paper.subjectId)) {
+    throw new ValidationError("Every mapped objective must belong to one of the selected topics.", { objectiveIds: "Check the selected objectives." });
+  }
+}
+
+export const retrievalPromptsRepo = {
+  list: (): Promise<RetrievalPrompt[]> => getDb().retrievalPrompts.orderBy("dueAt").toArray(),
+  async create(input: RetrievalPromptInput): Promise<RetrievalPrompt> {
+    await validateTopicObjective(input.topicId, input.objectiveId);
+    return createValidatedRepo("retrievalPrompts", RetrievalPrompt, RetrievalPromptInput).create(input);
+  },
+  async update(id: string, input: RetrievalPromptInput): Promise<RetrievalPrompt> {
+    await validateTopicObjective(input.topicId, input.objectiveId);
+    const hasAttempts = await getDb().retrievalAttempts.where("promptId").equals(id).count();
+    if (hasAttempts) {
+      const existing = await getDb().retrievalPrompts.get(id);
+      if (!existing || existing.topicId !== input.topicId || existing.objectiveId !== input.objectiveId) {
+        throw new ValidationError("A prompt with attempt history cannot be moved to a different syllabus location.");
+      }
+    }
+    return createValidatedRepo("retrievalPrompts", RetrievalPrompt, RetrievalPromptInput).update(id, input);
+  },
+  async recordAttempt(input: RetrievalAttemptInput): Promise<RetrievalAttempt> {
+    const db = getDb();
+    const prompt = await db.retrievalPrompts.get(input.promptId);
+    if (!prompt || prompt.status !== "active") throw new ValidationError("This retrieval prompt is no longer active.");
+    if (input.topicId !== prompt.topicId || input.objectiveId !== prompt.objectiveId) {
+      throw new ValidationError("The attempt must match its source prompt.");
+    }
+    await validateTopicObjective(input.topicId, input.objectiveId);
+    const previousInterval = Math.max(1, prompt.intervalDays);
+    const intervalDays = input.outcome === "again" ? 1
+      : input.outcome === "hard" ? Math.max(1, Math.round(previousInterval * 1.2))
+      : input.outcome === "good" ? Math.max(2, Math.round(previousInterval * 2))
+      : Math.max(3, Math.round(previousInterval * 2.5));
+    const now = nowIso();
+    const attemptedAt = input.attemptedAt;
+    const attempt = parseOrThrow(RetrievalAttempt, {
+      ...parseOrThrow(RetrievalAttemptInput, { ...input, intervalDays }),
+      id: newId(), createdAt: now, updatedAt: now,
+    });
+    const nextPrompt = parseOrThrow(RetrievalPrompt, {
+      ...prompt, intervalDays, dueAt: new Date(new Date(attemptedAt).getTime() + intervalDays * 86400000).toISOString(),
+      lastAttemptAt: attemptedAt, lastOutcome: input.outcome, updatedAt: now,
+    });
+    await db.transaction("rw", db.retrievalPrompts, db.retrievalAttempts, async () => {
+      const current = await db.retrievalPrompts.get(prompt.id);
+      if (!current || current.status !== "active" || (current.lastAttemptAt && attemptedAt <= current.lastAttemptAt)) {
+        throw new ValidationError("This attempt is older than the prompt's latest recorded attempt.");
+      }
+      await db.retrievalAttempts.add(attempt);
+      await db.retrievalPrompts.put(nextPrompt);
+    });
+    return attempt;
+  },
+  attempts: (promptId: string): Promise<RetrievalAttempt[]> =>
+    getDb().retrievalAttempts.where("promptId").equals(promptId).reverse().sortBy("attemptedAt"),
+};
+
+export const pastPapersRepo = {
+  ...createValidatedRepo("pastPapers", PastPaper, PastPaperInput),
+  async create(input: PastPaperInput) {
+    const subject = await getDb().subjects.get(input.subjectId);
+    if (!subject || subject.archivedAt) throw new ValidationError("Choose an active subject.");
+    return createValidatedRepo("pastPapers", PastPaper, PastPaperInput).create(input);
+  },
+  async update(id: string, input: PastPaperInput) {
+    const subject = await getDb().subjects.get(input.subjectId);
+    if (!subject || subject.archivedAt) throw new ValidationError("Choose an active subject.");
+    return createValidatedRepo("pastPapers", PastPaper, PastPaperInput).update(id, input);
+  },
+};
+
+export const paperQuestionsRepo = {
+  list: (paperId: string): Promise<PaperQuestion[]> =>
+    getDb().paperQuestions.where("paperId").equals(paperId).toArray(),
+  async create(input: PaperQuestionInput) {
+    await validatePaperQuestion(input);
+    return createValidatedRepo("paperQuestions", PaperQuestion, PaperQuestionInput).create(input);
+  },
+  async update(id: string, input: PaperQuestionInput) {
+    await validatePaperQuestion(input);
+    return createValidatedRepo("paperQuestions", PaperQuestion, PaperQuestionInput).update(id, input);
+  },
+  remove: (id: string): Promise<void> => getDb().paperQuestions.delete(id),
+};
+
 /** Local planner preference stored in the same device-only metadata table. */
 export const studyCapacityRepo = {
  async getDailyCapacity():Promise<number> {
