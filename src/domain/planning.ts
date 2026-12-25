@@ -6,14 +6,14 @@ export function findWeaknesses(topics:Topic[], evidence:MasteryEvidence[], mista
  const flags:WeaknessFlag[]=[];
  for(const topic of topics.filter(t=>!t.archivedAt)){
   const summary=summarizeTopicMastery(topic.id,evidence); const reasons:string[]=[]; let priority=0;
-  const weak=summary.weakestDimensions.filter(d=>["recall","application","understanding"].includes(d)&&summary.dimensions[d].recentAverage!==null&&summary.dimensions[d].recentAverage<2.5);
+  const weak=(["recall","application","understanding"] as const).filter(d=>summary.dimensions[d].evidenceCount>=2&&summary.dimensions[d].recentAverage!==null&&summary.dimensions[d].recentAverage<2.5);
   if(weak.length){reasons.push("Repeated low evidence in "+weak.join(", "));priority+=weak.length*3;}
   const open=mistakes.filter(m=>m.topicId===topic.id&&m.status==="open");
   if(open.length){reasons.push(open.length+" unresolved mistake(s)");priority+=Math.min(6,open.length*2);}
   const last=summary.lastEvidenceAt?new Date(summary.lastEvidenceAt).getTime():0;
   if(last && now.getTime()-last>14*86400000){reasons.push("No recent evidence for over 14 days");priority+=2;}
   if(!summary.totalEvidence){reasons.push("No mastery evidence recorded");priority+=1;} else if(summary.totalEvidence<2){reasons.push("Only one observation; more evidence is needed");priority+=1;}
-  const prereq=links.filter(l=>l.topicId===topic.id).filter(l=>{const s=summarizeTopicMastery(l.requiresTopicId,evidence);return s.totalEvidence===0||s.weakestDimensions.some(d=>s.dimensions[d].recentAverage!==null&&s.dimensions[d].recentAverage<2.5);});
+  const prereq=links.filter(l=>l.topicId===topic.id).filter(l=>{const s=summarizeTopicMastery(l.requiresTopicId,evidence);return s.totalEvidence===0||(["recall","application","understanding"] as const).some(d=>s.dimensions[d].evidenceCount>=2&&s.dimensions[d].recentAverage!==null&&s.dimensions[d].recentAverage<2.5);});
   if(prereq.length){reasons.push("A prerequisite may need attention first");priority+=2;}
   if(reasons.length) flags.push({topicId:topic.id,reasons,priority,confidence:summary.totalEvidence>=4?"high":summary.totalEvidence>=2?"medium":"low"});
  }
