@@ -115,6 +115,7 @@ export interface FileRouteTypes {
   to:
     | '/learning-intelligence'
     | '/study-system'
+    | '/advanced-learning'
     | '/'
     | '/examinations'
     | '/resources'
@@ -124,6 +125,7 @@ export interface FileRouteTypes {
   id:
     | '/learning-intelligence'
     | '/study-system'
+    | '/advanced-learning'
     | '__root__'
     | '/'
     | '/examinations'
