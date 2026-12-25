@@ -337,6 +337,18 @@ export function parseIntelligenceResponse(
       }
     }
   }
+  const evidenceIds = new Set<string>();
+  const evidenceTables = [
+    "masteryEvidence", "revisionReviews", "mistakes", "studySessions",
+    "retrievalAttempts", "paperQuestions", "examResults", "focusSessions",
+  ];
+  for (const table of evidenceTables) {
+    for (const row of context.data[table] ?? []) {
+      if (row && typeof row === "object" && "id" in row && typeof row.id === "string") {
+        evidenceIds.add(row.id);
+      }
+    }
+  }
   const topicIds = new Set(
     (context.data["topics"] ?? []).flatMap((row) =>
       row && typeof row === "object" && "id" in row && typeof row.id === "string" ? [row.id] : [],
@@ -351,8 +363,8 @@ export function parseIntelligenceResponse(
   }
 
   for (const [index, insight] of result.data.insights.entries()) {
-    if (insight.evidenceIds.some((id) => !includedIds.has(id))) {
-      return { ok: false, error: `Insight ${index + 1} cites a record that is not in this package.` };
+    if (insight.evidenceIds.some((id) => !evidenceIds.has(id))) {
+      return { ok: false, error: `Insight ${index + 1} must cite an included evidence record.` };
     }
   }
   for (const [index, recommendation] of result.data.recommendations.entries()) {
