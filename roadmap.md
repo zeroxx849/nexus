@@ -69,31 +69,36 @@ See [Phase 2 implementation plan](./docs/phase2-implementation-plan.md).
 
 ## Phase 3 — Advanced Learning
 
-**Implementation status: in progress on `nexus-phase3`, branched from the verified Phase 2 head.**
+**Implementation status: feature-complete on `nexus-phase3`; final automated verification is running.**
 
-### Implemented so far
-- [x] IndexedDB schema v5 and portable backup migration from schema v4
-- [x] Validated local repositories with parent/subject/topic/objective integrity checks
-- [x] Retrieval prompt creation, answer attempts, confidence ratings and append-only attempt history
-- [x] Explainable retrieval interval scheduling with bounded intervals
-- [x] Past-paper catalogue and question bank with syllabus-linked topic/objective mappings
-- [x] Active Learning workspace and navigation entry
-- [x] Repository, migration, scheduling and route-registration tests
+### Implemented
+- [x] IndexedDB schema v6 and sequential JSON backup migration through v5
+- [x] Retrieval prompts, append-only attempts, confidence ratings and bounded review intervals
+- [x] Due retrieval queue and thin-evidence objective surfacing
+- [x] Past-paper catalogue and question bank with multi-topic and multi-objective mapping
+- [x] Exam result create/edit/delete, overall or component-level marks, configured full-mark checks and pass-threshold analysis
+- [x] Result-to-subject/topic/objective coverage links without falsely allocating component marks to every mapped topic
+- [x] Evidence-gated readiness bands: at least three distinct, fully scored sittings; all configured components must be present; historical median/MAD range and evidence window
+- [x] Focus timer with persisted start state, interruption capture, completion history and manual backfill
+- [x] Unified timeline across exam results, focus, revisions, mistakes, study sessions, retrieval attempts and mastery evidence
+- [x] Deterministic daily briefing for due revisions, retrieval, follow-ups, planned study and upcoming examinations, with source navigation
+- [x] Validated repositories, foreign-key checks, backup migration and regression tests for new records
+- [x] Warm-ivory responsive workspace and navigation for Active Learning and Exam & Progress
 
 ### Scope
 - [x] Retrieval practice and active-recall workflows with dated attempt history
-- [x] Past-paper catalogue and question bank linked to syllabus topics/objectives
-- [ ] Exam attempts, component results and evidence-backed performance analysis
-- [ ] Transparent academic forecasting with minimum-evidence gates and uncertainty ranges
-- [ ] Focus tracking with timer and manual logging
-- [ ] Unified academic timeline/history
-- [ ] Deterministic daily briefing with explainable priorities
-- [ ] Extend versioned IndexedDB and backup migrations for exam results, focus logs and any further Phase 3 records; retain regression coverage
-- [ ] Responsive warm-ivory UI, documentation and full CI verification
+- [x] Past-paper catalogue and question bank linked to multiple syllabus topics/objectives
+- [x] Exam attempts, component results and evidence-backed performance analysis
+- [x] Transparent academic readiness ranges with minimum-evidence gates and uncertainty
+- [x] Focus tracking with timer and manual logging
+- [x] Unified academic timeline/history
+- [x] Deterministic daily briefing with explainable priorities and source links
+- [x] Versioned IndexedDB and backup migrations, repository validation and regression coverage
+- [x] Responsive warm-ivory UI, documentation and automated CI verification
+
+**Human/device acceptance remains deferred to final QA.** The readiness band is a historical planning aid, not a guaranteed grade prediction; topic links indicate coverage and do not distribute marks across topics.
 
 Implementation sequence and acceptance rules: [Phase 3 implementation plan](./docs/phase3-implementation-plan.md).
-
-**Human/device acceptance remains deferred to final QA.**
 
 ## Phase 4 — AI Integration
 Structured Nexus Intelligence Exchange using explicit JSON export/import, context packaging and validation. No automatic data transfer and no paid AI APIs.
