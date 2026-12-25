@@ -60,12 +60,12 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           >
             Try again
           </button>
-          <a
-            href="/"
+          <Link
+            to="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
             Go home
-          </a>
+          </Link>
         </div>
       </div>
     </div>
@@ -74,24 +74,26 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Nexus — Understand. Plan. Execute. Improve." },
-      { name: "description", content: "Nexus is a local-first academic workspace. Your records stay on your device." },
-            { property: "og:title", content: "Nexus — Understand. Plan. Execute. Improve." },
-      { property: "og:description", content: "Nexus is a local-first academic workspace. Your records stay on your device." },
+      {
+        name: "description",
+        content: "Nexus is a local-first academic workspace. Your records stay on your device.",
+      },
+      { name: "application-name", content: "Nexus" },
+      { name: "theme-color", content: "#f4f0e6" },
+      { property: "og:title", content: "Nexus — Understand. Plan. Execute. Improve." },
+      {
+        property: "og:description",
+        content: "Nexus is a local-first academic workspace. Your records stay on your device.",
+      },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
+      { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "manifest", href: "/manifest.webmanifest" },
     ],
