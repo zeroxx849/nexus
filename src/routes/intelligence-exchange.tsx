@@ -196,7 +196,7 @@ function IntelligenceExchangePage() {
                     ))}
                   </div>
                 </div>
-                <p className="break-all text-[11px] text-muted-foreground">Package ID: {context.packageId}</p>
+                <p className="text-xs text-muted-foreground">Subjects: {context.scope.subjectIds.map((id) => local.data?.subjects.find((subject) => subject.id === id)?.name ?? "Unknown subject").join(", ")}</p>\n                <p className="break-all text-[11px] text-muted-foreground">Package ID: {context.packageId}</p>\n                <details className="rounded-lg border border-border/80 p-3"><summary className="cursor-pointer text-xs font-medium">Inspect exact JSON contents</summary><pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap break-all rounded-md bg-muted/40 p-3 text-[10px] leading-5">{JSON.stringify(context, null, 2)}</pre></details>
                 <div className="flex flex-wrap gap-2">
                   <Button onClick={downloadContext}><ArrowDownToLine className="size-4" /> Download context JSON</Button>
                   <Button variant="outline" onClick={() => void copyPrompt()}><Clipboard className="size-4" /> Copy AI instructions</Button>
