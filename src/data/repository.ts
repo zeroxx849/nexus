@@ -553,8 +553,14 @@ export const pastPapersRepo = {
     return createValidatedRepo("pastPapers", PastPaper, PastPaperInput).create(input);
   },
   async update(id: string, input: PastPaperInput) {
-    const subject = await getDb().subjects.get(input.subjectId);
+    const db = getDb();
+    const subject = await db.subjects.get(input.subjectId);
     if (!subject || subject.archivedAt) throw new ValidationError("Choose an active subject.");
+    const current = await db.pastPapers.get(id);
+    if (!current) throw new ValidationError("This past paper no longer exists.");
+    if (current.subjectId !== input.subjectId && await db.paperQuestions.where("paperId").equals(id).count() > 0) {
+      throw new ValidationError("A paper with mapped questions cannot be moved to another subject.");
+    }
     return createValidatedRepo("pastPapers", PastPaper, PastPaperInput).update(id, input);
   },
 };
