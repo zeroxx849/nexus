@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Activity, BookOpenCheck, CalendarClock, Clock3, History, Plus, Sparkles, Timer, Trash2 } from "lucide-react";
-import { EmptyState, PageHeader, Section } from "@/components/app/page";
+import { DataState, EmptyState, PageHeader, Section } from "@/components/app/page";
 import { Button } from "@/components/ui/button";
 import { useLive } from "@/data/use-live";
 import {
@@ -10,7 +10,7 @@ import {
   objectivesRepo, subjectsRepo, topicsRepo,
 } from "@/data/repository";
 import { buildAcademicTimeline, buildDailyBriefing, forecastSubjectReadiness } from "@/domain/phase3-insights";
-import type { ExamResult, Examination, FocusSession, Topic } from "@/domain/schemas";
+import type { ExamResult } from "@/domain/schemas";
 
 export const Route = createFileRoute("/academic-insights")({
   head: () => ({ meta: [{ title: "Exam & Progress · Nexus" }, { name: "description", content: "Record exam outcomes, track focus and review academic progress." }] }),
@@ -143,7 +143,7 @@ function AcademicInsightsPage() {
       {tab === "results" && (
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(320px,0.9fr)]">
           <Section title="Record an exam result" description="Record one overall result per subject, or record each assessment component separately. Do not mix both for the same exam and subject.">
-            {data.status === "loading" ? <DataState status="loading" /> : (data.data?.examinations.length ?? 0) === 0 ? <EmptyState icon={CalendarClock} title="No examinations yet" description="Add an examination and its assessment components first. The result form will use those records." /> : (
+            {data.loading || data.error ? <DataState loading={data.loading} error={data.error} /> : (data.data?.examinations.length ?? 0) === 0 ? <EmptyState icon={CalendarClock} title="No examinations yet" description="Add an examination and its assessment components first. The result form will use those records." /> : (
               <form onSubmit={saveResult} className="grid gap-3 sm:grid-cols-2">
                 <Field label="Examination"><select required value={examId} onChange={(event) => { setExamId(event.target.value); setSubjectId(""); setComponentId(""); setMaxMarks(""); }} className="control"><option value="">Choose examination</option>{(data.data?.examinations ?? []).map((exam) => <option key={exam.id} value={exam.id}>{exam.title}</option>)}</select></Field>
                 <Field label="Subject"><select required value={subjectId} onChange={(event) => { setSubjectId(event.target.value); setComponentId(""); setMappedTopics([]); setMappedObjectives([]); }} disabled={!selectedExam} className="control"><option value="">Choose subject</option>{examSubjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}</select></Field>
