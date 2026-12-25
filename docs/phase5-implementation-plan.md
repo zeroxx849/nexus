@@ -22,6 +22,7 @@ Make Nexus dependable for daily academic use on a student's own device, includin
 ### 2. Offline/PWA reliability
 - Replace the binary online/offline hint with an honest connectivity and offline-readiness status.
 - Report service-worker support, registration, cache warm-up and unsupported/disabled states without claiming offline readiness prematurely.
+- Allow a user-triggered retry when cache warm-up is incomplete.
 - Add an explicit retry/prewarm action where it can be safely invoked.
 - Keep previews and development environments from registering a service worker.
 - Expand automated tests for warm-path coverage and status decisions.
