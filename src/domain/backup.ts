@@ -115,7 +115,8 @@ export function parseBackup(text: string): ParseResult {
   if (env.counts) {
     for (const [table, count] of Object.entries(env.counts)) {
       const rows = env.data[table];
-      if (!Array.isArray(rows) || rows.length !== count) {
+      const actualCount = Array.isArray(rows) ? rows.length : 0;
+      if (actualCount !== count) {
         return { ok: false, error: `The backup record count for "${table}" does not match its contents.` };
       }
     }
