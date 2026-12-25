@@ -168,7 +168,7 @@ describe("Nexus Intelligence Exchange", () => {
     });
     expect(parseIntelligenceResponse(JSON.stringify({
       ...base,
-      insights: [{ ...base.insights[0], evidenceIds: [ids.topic] }],
+      insights: [{ title: "Insight", detail: "Detail", category: "pattern", confidence: "low", evidenceIds: [ids.topic], caveat: "" }],
     }), context)).toMatchObject({
       ok: false, error: expect.stringContaining("evidence record"),
     });
