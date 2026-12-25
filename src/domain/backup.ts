@@ -66,6 +66,7 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
   2: (data) => ({ ...data, revisionTasks: [], mistakes: [], studySessions: [] }),
   3: (data) => ({ ...data, revisionReviews: [] }),
   4: (data) => ({ ...data, retrievalPrompts: [], retrievalAttempts: [], pastPapers: [], paperQuestions: [] }),
+  5: (data) => ({ ...data, examResults: [], focusSessions: [] }),
 };
 
 export interface InvalidRecord {
