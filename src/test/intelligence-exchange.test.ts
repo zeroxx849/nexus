@@ -166,6 +166,12 @@ describe("Nexus Intelligence Exchange", () => {
     expect(parseIntelligenceResponse(JSON.stringify(base), context)).toMatchObject({
       ok: false, error: expect.stringContaining("not in this package"),
     });
+    expect(parseIntelligenceResponse(JSON.stringify({
+      ...base,
+      insights: [{ ...base.insights[0], evidenceIds: [ids.topic] }],
+    }), context)).toMatchObject({
+      ok: false, error: expect.stringContaining("evidence record"),
+    });
   });
 
   it("rejects malformed, unknown-version, and oversized responses", () => {
