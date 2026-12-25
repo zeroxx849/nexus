@@ -151,6 +151,20 @@ Implementation sequence and privacy/acceptance contract: [Phase 4 implementation
 
 Implementation sequence and acceptance contract: [Phase 5 implementation plan](./docs/phase5-implementation-plan.md).
 
+## Phase 6 — Final Acceptance & Release Readiness
+
+**Status: pending human acceptance.** Phases 1–5 are implementation-complete; this phase verifies real browser/device behaviour and records the release decision. It is not counted as another feature implementation phase.
+
+- [ ] Complete launch, navigation and local persistence checks.
+- [ ] Verify core academic workflows across Phases 1–4 using test records.
+- [ ] Verify backup/restore in a separate clean profile and data erasure only after a verified backup.
+- [ ] Verify offline launch and warmed-route behaviour on a service-worker-capable production-like origin. Temporary Vercel previews intentionally disable service-worker registration.
+- [ ] Verify mobile layout, keyboard navigation and Nepali/mixed-language rendering on the target device.
+- [ ] Record Pass/Fail/Blocked outcomes and known issues in [the final acceptance checklist](./docs/final-acceptance-checklist.md).
+- [ ] Obtain explicit approval before merging to `main` or deploying production.
+
+**Current release decision: not yet accepted; no production deployment authorized.**
+
 ## Non-negotiable constraints
 - Local-first academic data; no hosted academic database.
 - Free-first; no paid AI APIs.
