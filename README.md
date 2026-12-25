@@ -45,10 +45,28 @@ The integrated Academic Intelligence system includes:
 
 The Learning Intelligence screen is available at `/learning-intelligence`; the connected planner, revision, weakness and mistake workspace is available at `/study-system`.
 
+## Phase 3 — Advanced Learning
+
+**Feature implementation is complete on `nexus-phase3`; final automated verification is in progress.**
+
+The Advanced Learning workspace includes:
+- Active-recall prompts with dated answer attempts, confidence ratings, review scheduling, due queue and append-only attempt history
+- Evidence-coverage signals for objectives with fewer than two linked mastery observations
+- Past-paper catalogue and question bank with multi-topic and multi-objective syllabus mapping
+- Exam result journal with create/edit/delete, overall or component-level scores, configured full-mark validation, pass-threshold status and syllabus coverage links
+- Focus timer with persisted start time, interruption count, completion history and manual session backfill
+- Daily briefing for due revisions, retrieval prompts, mistake follow-ups, planned sessions and upcoming exams, with explanations and source links
+- Academic timeline across results, focus, revisions, mistakes, study sessions, retrieval attempts and mastery evidence
+- Readiness planning band withheld until at least three distinct fully scored sittings are available; component-based sittings require all configured components. The band shows the historical evidence window and uncertainty, and is not a grade prediction.
+
+The Active Learning workspace is available at `/advanced-learning`; Exam Results, Focus Tracker, Daily Briefing, Academic History and Readiness are available at `/academic-insights`.
+
+Phase 3 uses Dexie schema v6 and a sequential JSON backup migration from schema v5. Result-to-topic links record assessment coverage; they do not imply that a whole component's marks belong to each mapped topic.
+
 ## Verification
 
 Automated CI checks include:
-- Domain and repository tests, including fake IndexedDB CRUD, relationship validation, schema migration, backup integrity, mastery, planner and revision workflows
+- Domain and repository tests, including fake IndexedDB CRUD, relationship validation, schema migration, backup integrity, mastery, planner, revision, retrieval, past-paper, exam-result, focus and academic-insight workflows
 - TypeScript type-check
 - Prettier formatting
 - ESLint
