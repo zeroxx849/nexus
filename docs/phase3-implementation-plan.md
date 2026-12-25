@@ -24,7 +24,7 @@ Phase 3 turns the existing syllabus, evidence, revision and planning foundations
 ### 3.2 Past-paper intelligence
 - [x] Catalogue a paper with title, subject, examination/session, year, source/reference and notes.
 - [x] Store individual questions with paper reference, question number, marks, difficulty, question type and syllabus links.
-- [x] Allow a question to map to more than one topic/objective where appropriate.
+- [ ] Expose multi-topic and multi-objective question mapping in the UI (the data model and repository already support multiple links).
 - [x] Support text-first capture and optional external source references; do not require cloud storage or OCR.
 
 ### 3.3 Exam analysis
