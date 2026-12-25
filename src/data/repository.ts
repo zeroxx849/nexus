@@ -114,7 +114,7 @@ function createRepository<K extends TableName, I extends object>(
 
 export const levelsRepo = createRepository("academicLevels", AcademicLevel, AcademicLevelInput, true);
 
-function ensureActive(record: { archivedAt: string | null } | undefined, label: string): void {
+function ensureActive<T extends { archivedAt: string | null }>(record: T | undefined, label: string): asserts record is T {
   if (!record || record.archivedAt !== null) throw new ValidationError(`Choose an active ${label}.`);
 }
 
