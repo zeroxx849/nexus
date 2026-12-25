@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { summarizeComponents, marksNeededToPass } from "@/domain/assessment";
 import { MAX_BACKUP_BYTES, buildBackup, findRelationshipIssues, parseBackup, planRestore } from "@/domain/backup";
-import { daysBetween, examCountdown, todayInZone, isValidTimeZone } from "@/domain/dates";
+import { daysBetween, examCountdown, formatIsoDate, formatTimestamp, todayInZone, isValidTimeZone } from "@/domain/dates";
 import { prerequisiteProblem } from "@/domain/prerequisites";
 import { emptyDataSet, DEFAULT_SETTINGS } from "@/domain/schemas";
 import { groupOutline, parseSyllabusText } from "@/domain/syllabus-parse";
@@ -16,6 +16,12 @@ describe("date and countdown domain", () => {
     expect(todayInZone("Asia/Kathmandu", new Date("2026-12-23T19:00:00.000Z"))).toBe("2026-12-24");
     expect(isValidTimeZone("Asia/Kathmandu")).toBe(true);
     expect(isValidTimeZone("Not/A_Timezone")).toBe(false);
+  });
+
+  it("formats display dates and timestamps with optional Devanagari digits", () => {
+    expect(formatIsoDate("2026-12-24", "yyyy-MM-dd", "deva")).toBe("२०२६-१२-२४");
+    expect(formatIsoDate("2026-12-24", "yyyy-MM-dd", "latn")).toBe("2026-12-24");
+    expect(formatTimestamp("2026-12-23T19:00:00.000Z", "Asia/Kathmandu", "deva")).toContain("२०२६");
   });
 
   it("classifies upcoming, today, ongoing and past exams", () => {
