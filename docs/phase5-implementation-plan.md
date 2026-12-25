@@ -50,7 +50,7 @@ Make Nexus dependable for daily academic use on a student's own device, includin
 ## Initial performance baseline
 
 The first Phase 5 production build (CI run [#51740899520](https://github.com/zeroxx849/nexus/actions/runs/51740899520)) reports:
-- Main client entry: **644.78 kB raw / 199.57 kB gzip** (latest complete build at Phase 5 audit commit `662100a91fde8a42f3c6eb7262e96255308651ac`).
+- Main client entry: **644.77 kB raw / 199.57 kB gzip** (latest complete build at Phase 5 audit commit `662100a91fde8a42f3c6eb7262e96255308651ac`).
 - Route chunks are already split; the measured page chunks are approximately 6–30 kB raw each.
 - Main stylesheet: **103.53 kB raw / 17.21 kB gzip**.
 
