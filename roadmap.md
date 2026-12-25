@@ -138,6 +138,7 @@ Implementation sequence and privacy/acceptance contract: [Phase 4 implementation
 - [x] Production bundle baseline captured: 644.38 kB main entry (199.41 kB gzip), route chunks already split
 
 ### Remaining
+- [x] Add retry action when offline cache warm-up is incomplete
 - [ ] Broaden offline/PWA route and failure-path tests
 - [ ] Finish mobile, keyboard and mixed-script typography review
 - [ ] Measure production chunks and split heavy code where justified
