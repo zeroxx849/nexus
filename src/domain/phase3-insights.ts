@@ -22,6 +22,8 @@ export interface ReadinessForecast {
   available: boolean;
   reason: string;
   sampleCount: number;
+  evidenceFrom: string | null;
+  evidenceTo: string | null;
   low: number | null;
   midpoint: number | null;
   high: number | null;
@@ -156,7 +158,7 @@ export function forecastSubjectReadiness(results: ExamResult[], subjectId: strin
   const scored = complete.sort((a, b) => a.date.localeCompare(b.date)).map((item) => (item.marks / item.max) * 100);
   if (scored.length < 3) return {
     available: false, reason: "At least three fully scored examination sittings are needed. Component results from the same exam count as one sitting, and all configured components must be recorded before that sitting qualifies.",
-    sampleCount: scored.length, low: null, midpoint: null, high: null, trend: "unknown",
+    sampleCount: scored.length, evidenceFrom: null, evidenceTo: null, low: null, midpoint: null, high: null, trend: "unknown",
   };
   const center = median(scored);
   const spread = Math.max(5, median(scored.map((value) => Math.abs(value - center))));
@@ -170,6 +172,6 @@ export function forecastSubjectReadiness(results: ExamResult[], subjectId: strin
   const trend = later - earlier > 3 ? "improving" : earlier - later > 3 ? "declining" : "steady";
   return {
     available: true, reason: "Historical planning band from distinct scored sittings; it is not a prediction or guarantee.",
-    sampleCount: scored.length, low, midpoint, high, trend,
+    sampleCount: scored.length, evidenceFrom: complete[0]?.date ?? null, evidenceTo: complete[complete.length - 1]?.date ?? null, low, midpoint, high, trend,
   };
 }
