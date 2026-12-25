@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { summarizeComponents, marksNeededToPass } from "@/domain/assessment";
-import { buildBackup, findRelationshipIssues, parseBackup, planRestore } from "@/domain/backup";
+import { MAX_BACKUP_BYTES, buildBackup, findRelationshipIssues, parseBackup, planRestore } from "@/domain/backup";
 import { daysBetween, examCountdown, todayInZone, isValidTimeZone } from "@/domain/dates";
 import { prerequisiteProblem } from "@/domain/prerequisites";
 import { emptyDataSet, DEFAULT_SETTINGS } from "@/domain/schemas";
@@ -177,6 +177,30 @@ describe("backup validation and restore planning", () => {
     expect(issues).toContain("A topic is linked to a chapter from a different subject.");
     expect(issues).toContain("A learning objective is linked to a different subject than its topic.");
     expect(issues).toContain("Mastery evidence is linked to an objective from a different topic.");
+  });
+
+  it("rejects a backup larger than the documented size limit before parsing", () => {
+    const oversized = " ".repeat(MAX_BACKUP_BYTES + 1);
+    expect(parseBackup(oversized)).toMatchObject({
+      ok: false,
+      error: expect.stringContaining("25 MB"),
+    });
+  });
+
+  it("rejects inconsistent record-count manifests", () => {
+    const backup = buildBackup(emptyDataSet(), DEFAULT_SETTINGS, new Date("2026-12-24T00:00:00.000Z"));
+    const damaged = JSON.parse(JSON.stringify(backup)) as typeof backup;
+    damaged.counts.topics = 1;
+    expect(parseBackup(JSON.stringify(damaged))).toMatchObject({
+      ok: false,
+      error: expect.stringContaining("record count"),
+    });
+  });
+
+  it("rejects invalid export timestamps", () => {
+    const backup = buildBackup(emptyDataSet(), DEFAULT_SETTINGS, new Date("2026-12-24T00:00:00.000Z"));
+    const damaged = { ...backup, exportedAt: "not-a-date" };
+    expect(parseBackup(JSON.stringify(damaged)).ok).toBe(false);
   });
 
   it("rejects damaged JSON and non-Nexus files", () => {
