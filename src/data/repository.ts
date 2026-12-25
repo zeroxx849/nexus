@@ -451,6 +451,14 @@ export const mistakesRepo = {
 export const studySessionsRepo = {
  ...createValidatedRepo("studySessions",StudySession,StudySessionInput),
  async create(input:StudySessionInput){await validateTopicObjective(input.topicId,null);return createValidatedRepo("studySessions",StudySession,StudySessionInput).create(input);},
+ async createMany(inputs:StudySessionInput[]):Promise<StudySession[]> {
+  const db=getDb();
+  for(const input of inputs) await validateTopicObjective(input.topicId,null);
+  const now=nowIso();
+  const rows=inputs.map(input=>parseOrThrow(StudySession,{...parseOrThrow(StudySessionInput,input),id:newId(),createdAt:now,updatedAt:now}));
+  await db.transaction("rw",db.studySessions,async()=>{await db.studySessions.bulkAdd(rows);});
+  return rows;
+ },
  async update(id:string,input:StudySessionInput){await validateTopicObjective(input.topicId,null);return createValidatedRepo("studySessions",StudySession,StudySessionInput).update(id,input);},
 };
 
