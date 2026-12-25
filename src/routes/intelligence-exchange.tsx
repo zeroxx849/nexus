@@ -233,7 +233,7 @@ function IntelligenceExchangePage() {
                   <Button onClick={downloadContext}><ArrowDownToLine className="size-4" /> Download context JSON</Button>
                   <Button variant="outline" onClick={() => void copyPrompt()}><Clipboard className="size-4" /> Copy AI instructions</Button>
                 </div>
-                <p className="text-xs leading-5 text-muted-foreground">To use an external AI tool, manually attach the downloaded JSON and paste the copied instructions. Nexus does not know which provider you choose and cannot verify how that provider handles data.</p>
+                <p className="text-xs leading-5 text-muted-foreground">To use an external AI tool, manually attach the downloaded JSON and paste the copied instructions. Nexus does not know which provider you choose and cannot verify how that provider handles data.</p>\n                <details className="rounded-lg border border-border/80 p-3"><summary className="cursor-pointer text-xs font-medium">View instructions if clipboard access is unavailable</summary><pre className="mt-3 max-h-72 overflow-auto whitespace-pre-wrap rounded-md bg-muted/40 p-3 text-[10px] leading-5">{buildExchangePrompt(context)}</pre></details>
               </div>
             </Section>
           )}
