@@ -19,6 +19,8 @@ import {
   MasteryEvidence,
   MasteryEvidenceInput,
   RevisionTask, RevisionTaskInput, RevisionReview, RevisionReviewInput, MistakeRecord, MistakeRecordInput, StudySession, StudySessionInput,
+  RetrievalPrompt, RetrievalPromptInput, RetrievalAttempt, RetrievalAttemptInput,
+  PastPaper, PastPaperInput, PaperQuestion, PaperQuestionInput,
   PrerequisiteLink,
   PrerequisiteLinkInput,
   Resource,
