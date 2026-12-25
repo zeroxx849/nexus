@@ -1,5 +1,5 @@
 /**
- * Domain models for Nexus (schema version 5).
+ * Domain models for Nexus (schema version 6).
  *
  * Conventions:
  * - `id` is a stable UUID generated on the device.
