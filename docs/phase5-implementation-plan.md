@@ -43,6 +43,7 @@ Make Nexus dependable for daily academic use on a student's own device, includin
 
 ### 5. Automated quality gates and documentation
 - Strengthen formatting CI so it detects committed formatting drift instead of silently rewriting files during verification.
+- Add a strict Prettier check for newly introduced Phase 5 plan/test artifacts; retain the repository-wide formatting normalization pass for legacy source files until those files can be committed in a dedicated formatting change.
 - Keep tests, type-check, lint, production build and offline asset checks green.
 - Document storage limitations, backup cadence, offline behaviour, locale scope and recovery steps.
 
