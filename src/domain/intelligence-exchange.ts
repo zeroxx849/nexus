@@ -56,6 +56,7 @@ export interface ContextPackage {
 const FREE_TEXT_KEYS = new Set([
   "description",
   "notes",
+  "note",
   "correction",
   "preparationNotes",
   "referenceAnswer",
