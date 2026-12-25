@@ -649,6 +649,18 @@ export const focusSessionsRepo = {
     });
     return row;
   },
+  async logManual(input: {
+    topicId: string | null; plannedMinutes: number; startedAt: string; endedAt: string;
+    actualMinutes: number; interruptionCount: number; notes: string;
+  }): Promise<FocusSession> {
+    if (new Date(input.endedAt).getTime() <= new Date(input.startedAt).getTime()) {
+      throw new ValidationError("The manual session end time must be after its start time.");
+    }
+    if (input.topicId) await validateTopicObjective(input.topicId, null);
+    return createValidatedRepo("focusSessions", FocusSession, FocusSessionInput).create({
+      ...input, status: "completed",
+    });
+  },
   async finish(id: string, endedAt: string, interruptionCount: number, notes: string, status: "completed" | "abandoned" = "completed"): Promise<FocusSession> {
     const db = getDb();
     const current = await db.focusSessions.get(id);
