@@ -72,6 +72,20 @@ describe("atomic revision review workflow", () => {
     expect(history[0]?.outcome).toBe("good");
   });
 
+  it("rejects mismatched review outcomes and schedule data", async () => {
+    const topic = await makeTopic();
+    const task = await revisionRepo.create({
+      topicId: topic.id, objectiveId: null, dueAt: "2026-12-25T09:00:00.000Z",
+      intervalDays: 1, status: "due", outcome: null, lastReviewedAt: null, notes: "",
+    });
+    await expect(revisionRepo.recordReview(
+      { revisionTaskId: task.id, topicId: topic.id, outcome: "good", intervalDays: 2, reviewedAt: "2026-12-25T10:00:00.000Z", notes: "" },
+      { ...task, dueAt: "2026-12-27T10:00:00.000Z", intervalDays: 2, outcome: "hard", lastReviewedAt: "2026-12-25T10:00:00.000Z" },
+    )).rejects.toThrow("same review");
+    expect(await db.revisionReviews.count()).toBe(0);
+    expect((await db.revisionTasks.get(task.id))?.dueAt).toBe(task.dueAt);
+  });
+
   it("rejects a review for a different topic without writing history", async () => {
     const topic = await makeTopic();
     const task = await revisionRepo.create({
