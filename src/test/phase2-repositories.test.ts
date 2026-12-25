@@ -29,6 +29,22 @@ describe("Phase 2 local repositories",()=>{
   expect((await mistakesRepo.list())[0]?.id).toBe(mistake.id);
   expect((await studySessionsRepo.list())[0]?.id).toBe(session.id);
  });
+ it("supports updating and deleting mistake and session records",async()=>{
+  const topic=await makeTopic();
+  const mistake=await mistakesRepo.create({topicId:topic.id,objectiveId:null,title:"Initial error",description:"Old note",cause:"concept_gap",correction:"Old correction",status:"open",followUpAt:null});
+  const updatedMistake=await mistakesRepo.update(mistake.id,{topicId:topic.id,objectiveId:null,title:"Corrected title",description:"Updated note",cause:"method_error",correction:"Updated correction",status:"resolved",followUpAt:null});
+  expect(updatedMistake.title).toBe("Corrected title");
+  expect(updatedMistake.status).toBe("resolved");
+  await mistakesRepo.remove(mistake.id);
+  expect(await mistakesRepo.list()).toHaveLength(0);
+
+  const session=await studySessionsRepo.create({topicId:topic.id,plannedFor:"2026-12-24",minutes:30,priority:"normal",status:"planned",notes:""});
+  const updatedSession=await studySessionsRepo.update(session.id,{topicId:topic.id,plannedFor:"2026-12-25",minutes:45,priority:"high",status:"completed",notes:"Updated"});
+  expect(updatedSession.plannedFor).toBe("2026-12-25");
+  expect(updatedSession.minutes).toBe(45);
+  await studySessionsRepo.remove(session.id);
+  expect(await studySessionsRepo.list()).toHaveLength(0);
+ });
  it("persists daily planner capacity in local metadata",async()=>{
   await studyCapacityRepo.setDailyCapacity(180);
   expect(await studyCapacityRepo.getDailyCapacity()).toBe(180);
