@@ -267,8 +267,72 @@ export function planRestore(
     tables,
     toWrite,
     totals,
-    danglingReferences: findDanglingReferences(result, toWrite),
+    danglingReferences: [
+      ...findDanglingReferences(result, toWrite),
+      ...findRelationshipIssues(result),
+    ],
   };
+}
+
+/**
+ * Checks relationships that cannot be expressed as simple foreign keys. This
+ * runs against the complete post-restore dataset so updating a parent cannot
+ * silently leave an existing child linked to the wrong academic record.
+ */
+export function findRelationshipIssues(data: DataSet): string[] {
+  const subjects = new Map(data.subjects.map((record) => [record.id, record]));
+  const chapters = new Map(data.chapters.map((record) => [record.id, record]));
+  const topics = new Map(data.topics.map((record) => [record.id, record]));
+  const objectives = new Map(data.learningObjectives.map((record) => [record.id, record]));
+  const exams = new Map(data.examinations.map((record) => [record.id, record]));
+  const revisions = new Map(data.revisionTasks.map((record) => [record.id, record]));
+  const issues: string[] = [];
+
+  for (const topic of data.topics) {
+    const chapter = chapters.get(topic.chapterId);
+    if (chapter && chapter.subjectId !== topic.subjectId) issues.push("A topic is linked to a chapter from a different subject.");
+  }
+  for (const objective of data.learningObjectives) {
+    const topic = topics.get(objective.topicId);
+    if (topic && topic.subjectId !== objective.subjectId) issues.push("A learning objective is linked to a different subject than its topic.");
+  }
+  for (const resource of data.resources) {
+    const chapter = resource.chapterId ? chapters.get(resource.chapterId) : null;
+    const topic = resource.topicId ? topics.get(resource.topicId) : null;
+    if (chapter && resource.subjectId !== chapter.subjectId) issues.push("A resource's chapter does not belong to its selected subject.");
+    if (topic && (resource.subjectId !== topic.subjectId || (resource.chapterId && resource.chapterId !== topic.chapterId))) issues.push("A resource's topic does not match its selected subject and chapter.");
+  }
+  for (const exam of data.examinations) {
+    if (exam.academicYearId && exam.subjectIds.some((id) => subjects.get(id)?.academicYearId !== exam.academicYearId)) {
+      issues.push("An examination contains a subject outside its selected academic year.");
+    }
+  }
+  for (const component of data.assessmentComponents) {
+    if (component.subjectId && !exams.get(component.examinationId)?.subjectIds.includes(component.subjectId)) {
+      issues.push("An assessment component is linked to a subject outside its examination.");
+    }
+  }
+  for (const evidence of data.masteryEvidence) {
+    if (evidence.objectiveId && objectives.get(evidence.objectiveId)?.topicId !== evidence.topicId) {
+      issues.push("Mastery evidence is linked to an objective from a different topic.");
+    }
+  }
+  for (const task of data.revisionTasks) {
+    if (task.objectiveId && objectives.get(task.objectiveId)?.topicId !== task.topicId) {
+      issues.push("A revision task is linked to an objective from a different topic.");
+    }
+  }
+  for (const review of data.revisionReviews) {
+    if (revisions.get(review.revisionTaskId)?.topicId !== review.topicId) {
+      issues.push("Revision history does not match its revision task.");
+    }
+  }
+  for (const mistake of data.mistakes) {
+    if (mistake.objectiveId && objectives.get(mistake.objectiveId)?.topicId !== mistake.topicId) {
+      issues.push("A mistake is linked to an objective from a different topic.");
+    }
+  }
+  return [...new Set(issues)];
 }
 
 /** Lists references from `subset` records to ids missing from `all`. */
