@@ -20,7 +20,7 @@ export interface ActiveNavItem {
   kind: "active";
   label: string;
   icon: LucideIcon;
-  to: "/" | "/syllabus" | "/learning-intelligence" | "/study-system" | "/examinations" | "/resources" | "/settings";
+  to: "/" | "/syllabus" | "/learning-intelligence" | "/study-system" | "/examinations" | "/resources" | "/settings" | "/advanced-learning";
 }
 export interface PlannedNavItem {
   kind: "planned";
@@ -43,15 +43,8 @@ export const NAV_ITEMS: NavItem[] = [
   { kind: "active", label: "Weakness Radar", icon: Radar, to: "/study-system" },
   { kind: "active", label: "Mistake Journal", icon: NotebookPen, to: "/study-system" },
   { kind: "active", label: "Examinations", icon: CalendarClock, to: "/examinations" },
-  {
-    kind: "planned",
-    label: "Past Papers",
-    icon: FileStack,
-    moduleId: "past-papers",
-    phase: 3,
-    summary: "Catalogue past papers and questions and map them to topics.",
-    dependsOn: "It will link papers to your subjects and examinations.",
-  },
+  { kind: "active", label: "Retrieval Practice", icon: Brain, to: "/advanced-learning" },
+  { kind: "active", label: "Past Papers", icon: FileStack, to: "/advanced-learning" },
   {
     kind: "planned",
     label: "Focus Tracker",
