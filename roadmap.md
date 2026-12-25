@@ -144,7 +144,7 @@ Implementation sequence and privacy/acceptance contract: [Phase 4 implementation
 - [x] Broaden offline/PWA readiness, route-coverage and preview-host tests
 - [x] Complete source-level mobile, keyboard-navigation and mixed-script typography review (device acceptance remains deferred)
 - [x] Measure production chunks and verify route-level code splitting; retain the current main chunk rather than applying speculative manual chunk rules
-- [x] Add a strict Prettier check for new Phase 5 plan and PWA test artifacts; retain the repository-wide normalization pass for legacy files
+- [x] Add a strict Prettier check for new Phase 5 PWA test source; retain the repository-wide normalization pass for legacy files
 - [ ] Complete full automated verification and final source-level audit
 - [ ] Defer manual browser/device acceptance until the final QA milestone
 
