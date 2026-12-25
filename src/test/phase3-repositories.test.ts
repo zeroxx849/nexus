@@ -65,6 +65,14 @@ describe("Phase 3 local repositories", () => {
       objectiveIds: [objective.id], notes: "",
     });
     expect((await paperQuestionsRepo.list(paper.id))[0]?.id).toBe(question.id);
+    const otherLevel = await levelsRepo.create({ name: "A Level", description: "" });
+    const otherYear = await yearsRepo.create({ name: "2084", levelId: otherLevel.id, startDate: null, endDate: null, notes: "" });
+    const otherSubject = await subjectsRepo.create({ academicYearId: otherYear.id, name: "Business Studies", code: "", description: "" });
+    await expect(pastPapersRepo.update(paper.id, {
+      subjectId: otherSubject.id, title: paper.title, examinationKind: paper.examinationKind,
+      year: paper.year, session: paper.session, paperCode: paper.paperCode,
+      sourceUrl: paper.sourceUrl, notes: paper.notes, archivedAt: paper.archivedAt,
+    })).rejects.toThrow("cannot be moved");
     await expect(paperQuestionsRepo.create({
       paperId: paper.id, questionNumber: "Q2", subQuestion: "",
       prompt: "Unmapped question", marks: 5, difficulty: "unrated", questionType: "short_answer",
