@@ -64,7 +64,8 @@ function AcademicInsightsPage() {
   const [manualTopicId, setManualTopicId] = useState("");
   const [manualStart, setManualStart] = useState(localDateTime());
   const [manualEnd, setManualEnd] = useState(localDateTime());
-  const [manualMinutes, setManualMinutes] = useState("25");
+  const [manualPlannedMinutes, setManualPlannedMinutes] = useState("25");
+  const [manualActualMinutes, setManualActualMinutes] = useState("25");
   const [manualInterruptions, setManualInterruptions] = useState("0");
   const [manualNotes, setManualNotes] = useState("");
   const [interruptions, setInterruptions] = useState("0");
@@ -127,9 +128,9 @@ function AcademicInsightsPage() {
     event.preventDefault(); clearMessages();
     try {
       await focusSessionsRepo.logManual({
-        topicId: manualTopicId || null, plannedMinutes: Number(manualMinutes),
+        topicId: manualTopicId || null, plannedMinutes: Number(manualPlannedMinutes),
         startedAt: isoFromLocal(manualStart), endedAt: isoFromLocal(manualEnd),
-        actualMinutes: Number(manualMinutes), interruptionCount: Number(manualInterruptions), notes: manualNotes.trim(),
+        actualMinutes: Number(manualActualMinutes), interruptionCount: Number(manualInterruptions), notes: manualNotes.trim(),
       });
       setManualNotes(""); setNotice("Manual focus record saved to academic history.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not save the manual focus record."); }
@@ -241,7 +242,8 @@ function AcademicInsightsPage() {
             {(data.data?.focusSessions.filter((session) => session.status !== "active").length ?? 0) ? <div className="space-y-2">{data.data!.focusSessions.filter((session) => session.status !== "active").map((session) => <div key={session.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 py-2 last:border-0"><div><p className="text-sm font-medium">{session.topicId ? topicTitle(session.topicId) : "General study"}</p><p className="text-xs text-muted-foreground">{new Date(session.startedAt).toLocaleString()} · {session.interruptionCount} interruptions</p></div><div className="text-right"><p className="text-sm font-semibold tabular-nums">{formatDuration(session.actualMinutes ?? 0)}</p><p className="text-xs text-muted-foreground">{session.status}</p></div></div>)}</div> : <EmptyState icon={Clock3} title="No focus history yet" description="Start a focus session to begin building your time-on-task record." />}
             <details className="mt-5 rounded-xl border border-border/80 bg-background p-3"><summary className="cursor-pointer text-sm font-medium">Log a past session manually</summary><p className="mt-1 text-xs text-muted-foreground">Use this if you studied without the timer or the app was closed. Enter actual focused minutes, not elapsed wall-clock time.</p><form onSubmit={saveManualFocus} className="mt-3 grid gap-3 sm:grid-cols-2">
               <Field label="Topic (optional)"><select value={manualTopicId} onChange={(event) => setManualTopicId(event.target.value)} className="control"><option value="">General study</option>{activeTopics.map((topic) => <option key={topic.id} value={topic.id}>{topic.title}</option>)}</select></Field>
-              <Field label="Actual focused minutes"><input required type="number" min="1" max="600" value={manualMinutes} onChange={(event) => setManualMinutes(event.target.value)} className="control" /></Field>
+              <Field label="Planned minutes"><input required type="number" min="1" max="600" value={manualPlannedMinutes} onChange={(event) => setManualPlannedMinutes(event.target.value)} className="control" /></Field>
+              <Field label="Actual focused minutes"><input required type="number" min="1" max="600" value={manualActualMinutes} onChange={(event) => setManualActualMinutes(event.target.value)} className="control" /></Field>
               <Field label="Started at"><input required type="datetime-local" value={manualStart} onChange={(event) => setManualStart(event.target.value)} className="control" /></Field>
               <Field label="Ended at"><input required type="datetime-local" value={manualEnd} onChange={(event) => setManualEnd(event.target.value)} className="control" /></Field>
               <Field label="Interruptions"><input type="number" min="0" max="10000" value={manualInterruptions} onChange={(event) => setManualInterruptions(event.target.value)} className="control" /></Field>
