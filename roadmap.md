@@ -68,7 +68,23 @@
 See [Phase 2 implementation plan](./docs/phase2-implementation-plan.md).
 
 ## Phase 3 — Advanced Learning
-Retrieval practice; past-paper intelligence; exam analysis; academic forecasting; focus tracking; academic history and daily briefing.
+
+**Implementation status: in progress on `nexus-phase3`, branched from the verified Phase 2 head.**
+
+### Scope
+- [ ] Retrieval practice and active-recall workflows with dated attempt history
+- [ ] Past-paper catalogue and question bank linked to syllabus topics/objectives
+- [ ] Exam attempts, component results and evidence-backed performance analysis
+- [ ] Transparent academic forecasting with minimum-evidence gates and uncertainty ranges
+- [ ] Focus tracking with timer and manual logging
+- [ ] Unified academic timeline/history
+- [ ] Deterministic daily briefing with explainable priorities
+- [ ] Versioned IndexedDB and backup migrations, repository validation and regression tests
+- [ ] Responsive warm-ivory UI, documentation and full CI verification
+
+Implementation sequence and acceptance rules: [Phase 3 implementation plan](./docs/phase3-implementation-plan.md).
+
+**Human/device acceptance remains deferred to final QA.**
 
 ## Phase 4 — AI Integration
 Structured Nexus Intelligence Exchange using explicit JSON export/import, context packaging and validation. No automatic data transfer and no paid AI APIs.
