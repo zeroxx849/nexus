@@ -20,7 +20,7 @@ import {
   MasteryEvidenceInput,
   RevisionTask, RevisionTaskInput, RevisionReview, RevisionReviewInput, MistakeRecord, MistakeRecordInput, StudySession, StudySessionInput,
   RetrievalPrompt, RetrievalPromptInput, RetrievalAttempt, RetrievalAttemptInput,
-  PastPaper, PastPaperInput, PaperQuestion, PaperQuestionInput,
+  PastPaper, PastPaperInput, PaperQuestion, PaperQuestionInput, ExamResult, ExamResultInput, FocusSession, FocusSessionInput,
   PrerequisiteLink,
   PrerequisiteLinkInput,
   Resource,
@@ -236,7 +236,8 @@ export const examsRepo = {
   /** Deletes the exam and the assessment components that belong only to it. */
   async remove(id: string): Promise<void> {
     const db = getDb();
-    await db.transaction("rw", db.examinations, db.assessmentComponents, async () => {
+    await db.transaction("rw", db.examinations, db.assessmentComponents, db.examResults, async () => {
+      await db.examResults.where("examinationId").equals(id).delete();
       await db.assessmentComponents.where("examinationId").equals(id).delete();
       await db.examinations.delete(id);
     });
@@ -382,7 +383,7 @@ export function nextOrder(items: { order: number }[]): number {
   return items.reduce((max, item) => Math.max(max, item.order), 0) + 1;
 }
  
-function createValidatedRepo<K extends "revisionTasks" | "revisionReviews" | "mistakes" | "studySessions" | "retrievalPrompts" | "retrievalAttempts" | "pastPapers" | "paperQuestions", I extends object>(
+function createValidatedRepo<K extends "revisionTasks" | "revisionReviews" | "mistakes" | "studySessions" | "retrievalPrompts" | "retrievalAttempts" | "pastPapers" | "paperQuestions" | "examResults" | "focusSessions", I extends object>(
   table: K, schema: z.ZodType<TableRecords[K]>, inputSchema: z.ZodType<I>,
 ) {
   const tbl = () => getDb().records(table);
@@ -577,6 +578,91 @@ export const paperQuestionsRepo = {
     return createValidatedRepo("paperQuestions", PaperQuestion, PaperQuestionInput).update(id, input);
   },
   remove: (id: string): Promise<void> => getDb().paperQuestions.delete(id),
+};
+
+async function validateExamResult(input: ExamResultInput, excludeId?: string): Promise<void> {
+  const db = getDb();
+  const exam = await db.examinations.get(input.examinationId);
+  if (!exam) throw new ValidationError("Choose an existing examination.");
+  if (!exam.subjectIds.includes(input.subjectId)) {
+    throw new ValidationError("The selected subject is not part of this examination.");
+  }
+  if (input.componentId) {
+    const component = await db.assessmentComponents.get(input.componentId);
+    if (!component || component.examinationId !== exam.id ||
+      (component.subjectId !== null && component.subjectId !== input.subjectId)) {
+      throw new ValidationError("Choose an assessment component belonging to this examination and subject.");
+    }
+  }
+  const topics = await Promise.all(input.topicIds.map((id) => db.topics.get(id)));
+  if (topics.some((topic) => !topic || topic.archivedAt || topic.subjectId !== input.subjectId)) {
+    throw new ValidationError("Every mapped topic must be active and belong to the selected subject.");
+  }
+  const objectives = await Promise.all(input.objectiveIds.map((id) => db.learningObjectives.get(id)));
+  if (objectives.some((objective) => !objective || objective.archivedAt ||
+    !input.topicIds.includes(objective.topicId) || objective.subjectId !== input.subjectId)) {
+    throw new ValidationError("Every mapped objective must belong to one of the selected topics.");
+  }
+  const existing = await db.examResults.where("[examinationId+subjectId]").equals([input.examinationId, input.subjectId]).toArray().catch(async () =>
+    (await db.examResults.where("examinationId").equals(input.examinationId).toArray())
+      .filter((row) => row.subjectId === input.subjectId));
+  const others = existing.filter((row) => row.id !== excludeId);
+  if (others.some((row) => row.componentId === input.componentId)) {
+    throw new ValidationError("A result for this examination, subject and component already exists.");
+  }
+  if (others.length && (input.componentId === null || others.some((row) => row.componentId === null))) {
+    throw new ValidationError("Use either one overall subject result or component-level results, not both.");
+  }
+}
+
+export const examResultsRepo = {
+  list: (): Promise<ExamResult[]> => getDb().examResults.orderBy("satAt").reverse().toArray(),
+  async create(input: ExamResultInput): Promise<ExamResult> {
+    await validateExamResult(input);
+    return createValidatedRepo("examResults", ExamResult, ExamResultInput).create(input);
+  },
+  async update(id: string, input: ExamResultInput): Promise<ExamResult> {
+    await validateExamResult(input, id);
+    return createValidatedRepo("examResults", ExamResult, ExamResultInput).update(id, input);
+  },
+  remove: (id: string): Promise<void> => getDb().examResults.delete(id),
+};
+
+export const focusSessionsRepo = {
+  list: (): Promise<FocusSession[]> => getDb().focusSessions.orderBy("startedAt").reverse().toArray(),
+  async start(input: Pick<FocusSessionInput, "topicId" | "plannedMinutes" | "startedAt" | "notes">): Promise<FocusSession> {
+    const db = getDb();
+    if (input.topicId) await validateTopicObjective(input.topicId, null);
+    const now = nowIso();
+    const row = parseOrThrow(FocusSession, {
+      ...input, endedAt: null, actualMinutes: null, interruptionCount: 0,
+      status: "active", id: newId(), createdAt: now, updatedAt: now,
+    });
+    await db.transaction("rw", db.focusSessions, async () => {
+      const active = await db.focusSessions.where("status").equals("active").count();
+      if (active > 0) throw new ValidationError("Finish the active focus session before starting another.");
+      await db.focusSessions.add(row);
+    });
+    return row;
+  },
+  async finish(id: string, endedAt: string, interruptionCount: number, notes: string, status: "completed" | "abandoned" = "completed"): Promise<FocusSession> {
+    const db = getDb();
+    const current = await db.focusSessions.get(id);
+    if (!current || current.status !== "active") throw new ValidationError("This focus session is no longer active.");
+    if (new Date(endedAt).getTime() <= new Date(current.startedAt).getTime()) {
+      throw new ValidationError("A focus session must have a positive duration.");
+    }
+    const actualMinutes = Math.max(0, Math.round((new Date(endedAt).getTime() - new Date(current.startedAt).getTime()) / 60000));
+    const row = parseOrThrow(FocusSession, {
+      ...current, endedAt, actualMinutes, interruptionCount, notes, status, updatedAt: nowIso(),
+    });
+    await db.transaction("rw", db.focusSessions, async () => {
+      const latest = await db.focusSessions.get(id);
+      if (!latest || latest.status !== "active") throw new ValidationError("This focus session has already been finished.");
+      await db.focusSessions.put(row);
+    });
+    return row;
+  },
 };
 
 /** Local planner preference stored in the same device-only metadata table. */
