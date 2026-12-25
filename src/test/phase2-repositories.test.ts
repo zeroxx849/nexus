@@ -16,9 +16,14 @@ describe("Phase 2 local repositories",()=>{
  it("persists revision tasks and an immutable review trail",async()=>{
   const topic=await makeTopic();
   const task=await revisionRepo.create({topicId:topic.id,objectiveId:null,dueAt:"2026-12-24T09:00:00.000Z",intervalDays:1,status:"due",outcome:null,lastReviewedAt:null,notes:""});
-  const review=await revisionReviewsRepo.create({revisionTaskId:task.id,topicId:topic.id,outcome:"good",intervalDays:2,reviewedAt:"2026-12-24T10:00:00.000Z",notes:""});
-  await revisionRepo.update(task.id,{topicId:topic.id,objectiveId:null,dueAt:"2026-12-26T10:00:00.000Z",intervalDays:2,status:"due",outcome:"good",lastReviewedAt:review.reviewedAt,notes:""});
-  expect((await revisionReviewsRepo.list()).map(x=>x.id)).toEqual([review.id]);
+  const reviewedAt="2026-12-24T10:00:00.000Z";
+  await revisionRepo.recordReview(
+   {revisionTaskId:task.id,topicId:topic.id,outcome:"good",intervalDays:2,reviewedAt,notes:""},
+   {...task,dueAt:"2026-12-26T10:00:00.000Z",intervalDays:2,status:"due",outcome:"good",lastReviewedAt:reviewedAt},
+  );
+  const history=await revisionReviewsRepo.list();
+  expect(history).toHaveLength(1);
+  expect(history[0]?.revisionTaskId).toBe(task.id);
   expect((await revisionRepo.list())[0]?.intervalDays).toBe(2);
  });
  it("validates linked mistakes and study sessions",async()=>{
