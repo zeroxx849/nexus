@@ -92,6 +92,9 @@ describe("local academic repositories", () => {
       { kind: "topic", title: "Organising" },
     ]);
     expect(saved).toEqual({ chapters: 1, topics: 2 });
+    await expect(saveOutline("00000000-0000-4000-8000-000000000000", [
+      { kind: "chapter", title: "Invalid target" },
+    ])).rejects.toThrow(/active subject/i);
 
     const exam = await examsRepo.create({
       title: "First terminal", kind: "terminal", academicYearId: year.id, subjectIds: [subject.id],
