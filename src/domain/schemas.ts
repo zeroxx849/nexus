@@ -292,12 +292,15 @@ export const Settings = z.object({
   /** Display calendar. Stored dates are always Gregorian; "bs" is reserved for later. */
   calendar: z.enum(["gregorian"]),
   theme: z.enum(THEMES),
+  /** Daily planning capacity is a portable preference and belongs in backups. */
+  dailyStudyCapacityMinutes: z.number().int().min(0).max(720).default(120),
 });
 export const DEFAULT_SETTINGS: Settings = {
   timeZone: "Asia/Kathmandu",
   dateFormat: "d MMM yyyy",
   calendar: "gregorian",
   theme: "light",
+  dailyStudyCapacityMinutes: 120,
 };
 
 // ---------- Types ----------
