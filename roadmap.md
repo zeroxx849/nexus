@@ -106,6 +106,16 @@ Implementation sequence and acceptance rules: [Phase 3 implementation plan](./do
 
 Structured Nexus Intelligence Exchange using explicit JSON export/import, context packaging and validation. No automatic data transfer and no paid AI APIs.
 
+### Implemented so far
+- [x] Phase 4 privacy, architecture and acceptance contract
+- [x] Subject-scoped context package builder with syllabus relationship backbone
+- [x] Category-level inclusion for resources, mastery, revision, mistakes, study/focus, retrieval, exams/results and past papers
+- [x] Free-text fields excluded by default, with explicit opt-in
+- [x] Provider-neutral exchange prompt and versioned structured response schema
+- [x] Response size, shape, package ID and source-reference validation; imported content is review-only
+- [x] Intelligence Exchange workspace, navigation and offline route warm-up
+- [ ] Complete automated verification, security audit and final CI pass
+
 Implementation sequence and privacy/acceptance contract: [Phase 4 implementation plan](./docs/phase4-implementation-plan.md).
 
 ## Phase 5 — Reliability and Refinement
