@@ -4,49 +4,60 @@
 
 Nexus is a private-by-design, local-first academic workspace for one student. It is built with TanStack Start/Router, React and TypeScript. Academic records are stored in the browser using Dexie/IndexedDB; there is no hosted academic database or account system.
 
-## Phase 1 implementation
+## Phase 1 — Foundation
 
-The Phase 1 application includes:
-- Dashboard with real local record counts and upcoming examinations
+**Implementation complete. Final human acceptance is intentionally deferred until the project's final QA milestone.**
+
+The Foundation includes:
+- Dashboard with live local record counts and upcoming examinations
 - Academic Brain: academic levels, years, subjects, chapters, topics, learning objectives and prerequisite links
 - Reviewed syllabus outline import from pasted or uploaded plain text
-- Examination creation, editing, deletion, countdowns and configurable assessment components
-- Study resource library with create/edit/archive and local search
-- Search/filter controls for syllabus, examinations and resources
+- Full create, edit, archive and restore workflows for syllabus records
+- Examination creation, editing, deletion, countdowns and configurable assessment components, including component editing and allocation summaries
+- Study resource library with create, edit, archive, restore and search
+- Resource links to subjects, chapters and topics
+- Search and filtering across syllabus, examinations and resources
 - Settings for time zone, date format and theme
-- Validated JSON backup/restore and explicit local-data erasure
-- Local-first Dexie repositories, Zod validation and live IndexedDB updates
-- Production service worker generation and guarded registration for offline app-shell caching
+- Validated JSON backup/restore, semantic relationship checks and explicit local-data erasure
+- Local-first Dexie repositories, Zod validation, parent-child relationship checks and live IndexedDB updates
+- Production service-worker generation, app-shell precaching and guarded registration for offline use
+- Warm ivory workspace, restrained brass accents, charcoal typography and responsive navigation
 
 No sample academic records are seeded. The interface uses genuine empty states.
 
-## Phase 2 implementation (in progress)
+## Phase 2 — Academic Intelligence
 
-The `nexus-phase2` branch contains the integrated Phase 2 implementation:
-- Four separate evidence dimensions: exposure, understanding, recall and application
+**Implementation complete. Final human acceptance is intentionally deferred until the project's final QA milestone.**
+
+The integrated Academic Intelligence system includes:
+- Four evidence dimensions: exposure, understanding, recall and application
 - Dated evidence linked to syllabus topics and optional learning objectives
-- Topic- and objective-level summaries based on recorded observations
+- Topic- and objective-level summaries, evidence history, evidence counts and weakest dimensions
 - No arbitrary mastery percentage; strength signals require repeated observations
 - Explainable Weakness Radar flags for repeated low evidence, stale or missing evidence, unresolved mistakes and prerequisite concerns
-- Spaced revision with outcome-based intervals, automatic initial scheduling and a permanent review history
-- Mistake journal with cause, correction, resolution and follow-up dates
+- Spaced revision with outcome-based interval adjustment, automatic initial scheduling and protected append-only review history
+- Revision-cycle completion without deleting the review trail
+- Mistake journal linked to topics and optional objectives, with cause, correction, editing, resolution and follow-up dates
 - Capacity-aware daily planner using weakness signals, due revisions, follow-up checks and exam proximity
-- Persistent daily capacity and manual session overrides
-- Dexie schema v4 migration and sequential backup upgrade paths
+- Persistent daily capacity, included in portable settings and backups
+- Manual study-session overrides and atomic generation of suggested sessions
+- Dexie schema v4 migrations and sequential backup upgrade paths
 
-The Learning Intelligence screen is available at `/learning-intelligence`; the connected planner, revision, weakness and mistake workspace is available at `/study-system`. Automated checks are being run on this branch. Browser acceptance remains required before Phase 2 is declared complete.
- 
+The Learning Intelligence screen is available at `/learning-intelligence`; the connected planner, revision, weakness and mistake workspace is available at `/study-system`.
+
 ## Verification
 
-GitHub Actions runs:
-- Domain and repository tests (including fake IndexedDB CRUD and relationship checks)
+Automated CI checks include:
+- Domain and repository tests, including fake IndexedDB CRUD, relationship validation, schema migration, backup integrity, mastery, planner and revision workflows
 - TypeScript type-check
 - Prettier formatting
 - ESLint
 - Production build
 - Checks that the generated service worker, manifest and app icon exist
 
-See [GitHub Actions](https://github.com/zeroxx849/nexus/actions) for the latest run. Automated checks do not replace a real browser smoke test. Browser-level persistence, backup/restore, erase and offline behaviour still require final manual verification before Phase 1 is declared accepted.
+See [GitHub Actions](https://github.com/zeroxx849/nexus/actions) for current results.
+
+**Human acceptance is deliberately deferred.** At the final QA milestone, verify browser persistence, backup/restore, erasure, mobile and Nepali/mixed-language rendering, and offline reload on the target device. A generated and precached service worker is not by itself proof that real offline use has been tested.
 
 ## Development
 
@@ -78,4 +89,4 @@ bun run build
 
 ## Roadmap
 
-See [roadmap.md](./roadmap.md) for the phase status and acceptance gate.
+See [roadmap.md](./roadmap.md) for implementation status and the deferred final human acceptance gate.
