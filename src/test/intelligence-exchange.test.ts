@@ -17,6 +17,8 @@ const ids = {
   mistake: "70000000-0000-4000-8000-000000000001",
   otherSubject: "80000000-0000-4000-8000-000000000001",
   resource: "90000000-0000-4000-8000-000000000001",
+  otherYear: "a0000000-0000-4000-8000-000000000001",
+  examination: "b0000000-0000-4000-8000-000000000001",
 };
 
 function fixture() {
@@ -26,12 +28,22 @@ function fixture() {
     id: ids.year, name: "2083", levelId: null, startDate: null, endDate: null, notes: "Year note",
     createdAt: stamp, updatedAt: stamp, archivedAt: null,
   });
+  data.academicYears.push({
+    id: ids.otherYear, name: "2082", levelId: null, startDate: null, endDate: null, notes: "",
+    createdAt: stamp, updatedAt: stamp, archivedAt: null,
+  });
   data.subjects.push(
     { id: ids.subject, academicYearId: ids.year, name: "Accountancy", code: "ACC", description: "Subject notes",
       createdAt: stamp, updatedAt: stamp, archivedAt: null },
     { id: ids.otherSubject, academicYearId: ids.year, name: "Economics", code: "ECO", description: "",
       createdAt: stamp, updatedAt: stamp, archivedAt: null },
   );
+  data.examinations.push({
+    id: ids.examination, title: "Multi-subject terminal", kind: "terminal", academicYearId: ids.otherYear,
+    subjectIds: [ids.subject, ids.otherSubject], startDate: "2026-12-20", endDate: null, startTime: null,
+    location: "", resultScale: "marks", passPercentage: 40, preparationNotes: "",
+    createdAt: stamp, updatedAt: stamp,
+  });
   data.chapters.push({
     id: ids.chapter, subjectId: ids.subject, title: "Financial statements", description: "Chapter notes",
     order: 1, createdAt: stamp, updatedAt: stamp, archivedAt: null,
@@ -76,6 +88,17 @@ describe("Nexus Intelligence Exchange", () => {
     expect(context.data["mistakes"]).toBeUndefined();
     expect(context.counts["masteryEvidence"]).toBe(1);
     expect(context.scope.includesFreeText).toBe(false);
+  });
+
+  it("keeps exam packages scoped to selected subjects and includes the exam academic year", () => {
+    const context = buildContextPackage(fixture(), {
+      subjectIds: [ids.subject], categories: ["exams"], packageId: ids.evidence,
+    });
+    const exam = context.data["examinations"]?.[0] as { subjectIds: string[] } | undefined;
+    expect(exam?.subjectIds).toEqual([ids.subject]);
+    expect(context.data["academicYears"]?.some((row) =>
+      (row as { id: string }).id === ids.otherYear,
+    )).toBe(true);
   });
 
   it("excludes free-text fields by default and includes them only with explicit opt-in", () => {
