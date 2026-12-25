@@ -34,7 +34,11 @@ export class NexusDatabase extends Dexie {
   revisionTasks!: Table<TableRecords["revisionTasks"], string>;
   revisionReviews!: Table<TableRecords["revisionReviews"], string>;
   mistakes!: Table<TableRecords["mistakes"], string>;
-  studySessions!: Table<TableRecords["studySessions"], string>;\n  retrievalPrompts!: Table<TableRecords["retrievalPrompts"], string>;\n  retrievalAttempts!: Table<TableRecords["retrievalAttempts"], string>;\n  pastPapers!: Table<TableRecords["pastPapers"], string>;\n  paperQuestions!: Table<TableRecords["paperQuestions"], string>;
+  studySessions!: Table<TableRecords["studySessions"], string>;
+  retrievalPrompts!: Table<TableRecords["retrievalPrompts"], string>;
+  retrievalAttempts!: Table<TableRecords["retrievalAttempts"], string>;
+  pastPapers!: Table<TableRecords["pastPapers"], string>;
+  paperQuestions!: Table<TableRecords["paperQuestions"], string>;
   meta!: Table<MetaRow, string>;
 
   constructor(name: string = DB_NAME) {
