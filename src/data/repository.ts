@@ -330,7 +330,9 @@ export const revisionRepo = {
    reviewData.topicId!==nextData.topicId ||
    reviewData.outcome!==nextData.outcome ||
    reviewData.intervalDays!==nextData.intervalDays ||
-   reviewData.reviewedAt!==nextData.lastReviewedAt
+   reviewData.reviewedAt!==nextData.lastReviewedAt ||
+   nextData.status!=="due" ||
+   new Date(nextData.dueAt).getTime()<=new Date(reviewData.reviewedAt).getTime()
   ){
    throw new ValidationError("Revision history and the next schedule must describe the same review.");
   }
@@ -340,6 +342,12 @@ export const revisionRepo = {
    const current=await db.revisionTasks.get(reviewData.revisionTaskId);
    if(!current || current.topicId!==reviewData.topicId){
     throw new ValidationError("This revision task no longer exists.");
+   }
+   if(current.status==="completed" || current.objectiveId!==nextData.objectiveId){
+    throw new ValidationError("This revision task is no longer available for the selected review.");
+   }
+   if(current.lastReviewedAt && reviewData.reviewedAt<=current.lastReviewedAt){
+    throw new ValidationError("A review must be newer than the task's previous review.");
    }
    const updated=parseOrThrow(RevisionTask,{...current,...nextData,updatedAt:now});
    await db.revisionTasks.put(updated);
