@@ -97,7 +97,13 @@ export function buildContextPackage(
   const selected = (category: ContextCategory) => categories.includes(category);
 
   const subjects = source.subjects.filter((row) => selectedSubjects.has(row.id));
-  const yearIds = new Set(subjects.map((row) => row.academicYearId));
+  const examinations = source.examinations
+    .filter((row) => row.subjectIds.some((id) => selectedSubjects.has(id)))
+    .map((row) => ({ ...row, subjectIds: row.subjectIds.filter((id) => selectedSubjects.has(id)) }));
+  const yearIds = new Set([
+    ...subjects.map((row) => row.academicYearId),
+    ...examinations.flatMap((row) => row.academicYearId ? [row.academicYearId] : []),
+  ]);
   const years = source.academicYears.filter((row) => yearIds.has(row.id));
   const levelIds = new Set(years.flatMap((row) => (row.levelId ? [row.levelId] : [])));
   const levels = source.academicLevels.filter((row) => levelIds.has(row.id));
@@ -111,9 +117,6 @@ export function buildContextPackage(
     (row) => selectedSubjects.has(row.subjectId) && topicIds.has(row.topicId),
   );
   const objectiveIds = new Set(objectives.map((row) => row.id));
-  const examinations = source.examinations.filter((row) =>
-    row.subjectIds.some((id) => selectedSubjects.has(id)),
-  );
   const examinationIds = new Set(examinations.map((row) => row.id));
 
   const data: Record<string, unknown[]> = {
