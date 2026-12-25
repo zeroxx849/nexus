@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { setupOfflineSupport, type OfflineStatus } from "@/lib/pwa";
 import { BRAND_ICON as BrandIcon, NAV_ITEMS, TAGLINE } from "./nav";
 
 const itemClass =
@@ -68,12 +69,18 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 
 function StorageNote() {
   const [online, setOnline] = useState(true);
+  const [offlineStatus, setOfflineStatus] = useState<OfflineStatus | null>(null);
   useEffect(() => {
+    let active = true;
+    void setupOfflineSupport().then((status) => {
+      if (active) setOfflineStatus(status);
+    });
     const update = () => setOnline(navigator.onLine);
     update();
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
     return () => {
+      active = false;
       window.removeEventListener("online", update);
       window.removeEventListener("offline", update);
     };
@@ -84,12 +91,18 @@ function StorageNote() {
         <HardDrive className="size-3.5 shrink-0" aria-hidden />
         Data stays on this device
       </p>
-      {!online && (
-        <p className="flex items-center gap-1.5" role="status">
-          <WifiOff className="size-3.5 shrink-0" aria-hidden />
-          You are offline
-        </p>
-      )}
+      <p className="flex items-center gap-1.5" role="status">
+        {!online && <WifiOff className="size-3.5 shrink-0" aria-hidden />}
+        {offlineStatus === null && "Checking offline readiness…"}
+        {offlineStatus?.state === "ready" && (online
+          ? `Offline app shell ready · ${offlineStatus.warmed}/${offlineStatus.total} pages`
+          : `Offline mode · ${offlineStatus.warmed}/${offlineStatus.total} pages warmed`)}
+        {offlineStatus?.state === "partial" && (online
+          ? `Offline cache partial · ${offlineStatus.warmed}/${offlineStatus.total} pages`
+          : `Offline mode · Some pages may not open (${offlineStatus.warmed}/${offlineStatus.total})`)}
+        {offlineStatus?.state === "disabled" && "Offline caching disabled in this environment"}
+        {offlineStatus?.state === "unsupported" && "Offline caching unavailable in this browser"}
+      </p>
     </div>
   );
 }
