@@ -15,6 +15,7 @@ const ids = {
   evidence: "60000000-0000-4000-8000-000000000001",
   mistake: "70000000-0000-4000-8000-000000000001",
   otherSubject: "80000000-0000-4000-8000-000000000001",
+  resource: "90000000-0000-4000-8000-000000000001",
 };
 
 function fixture() {
@@ -41,6 +42,11 @@ function fixture() {
   data.learningObjectives.push({
     id: ids.objective, subjectId: ids.subject, topicId: ids.topic, text: "Prepare a trading account",
     order: 1, createdAt: stamp, updatedAt: stamp, archivedAt: null,
+  });
+  data.resources.push({
+    id: ids.resource, title: "Course website", kind: "website", url: "https://example.test/private-token",
+    location: "Personal bookmark", notes: "Resource note", subjectId: ids.subject, chapterId: ids.chapter,
+    topicId: ids.topic, createdAt: stamp, updatedAt: stamp, archivedAt: null,
   });
   data.masteryEvidence.push({
     id: ids.evidence, topicId: ids.topic, objectiveId: ids.objective, dimension: "application",
@@ -74,18 +80,21 @@ describe("Nexus Intelligence Exchange", () => {
   it("excludes free-text fields by default and includes them only with explicit opt-in", () => {
     const data = fixture();
     const safe = buildContextPackage(data, {
-      subjectIds: [ids.subject], categories: ["mastery", "mistakes"], packageId: ids.evidence,
+      subjectIds: [ids.subject], categories: ["resources", "mastery", "mistakes"], packageId: ids.evidence,
     });
     expect(safe.data["topics"]?.[0]).not.toHaveProperty("notes");
     expect(safe.data["masteryEvidence"]?.[0]).not.toHaveProperty("notes");
     expect(safe.data["mistakes"]?.[0]).not.toHaveProperty("description");
     expect(safe.data["mistakes"]?.[0]).not.toHaveProperty("correction");
+    expect(safe.data["resources"]?.[0]).not.toHaveProperty("url");
+    expect(safe.data["resources"]?.[0]).not.toHaveProperty("location");
 
     const optedIn = buildContextPackage(data, {
-      subjectIds: [ids.subject], categories: ["mastery", "mistakes"], includeFreeText: true,
+      subjectIds: [ids.subject], categories: ["resources", "mastery", "mistakes"], includeFreeText: true,
       packageId: ids.evidence,
     });
     expect(optedIn.data["topics"]?.[0]).toHaveProperty("notes", "Private topic note");
+    expect(optedIn.data["resources"]?.[0]).toHaveProperty("url", "https://example.test/private-token");
     expect(optedIn.scope.includesFreeText).toBe(true);
   });
 
