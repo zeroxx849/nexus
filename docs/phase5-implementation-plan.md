@@ -30,7 +30,7 @@ Make Nexus dependable for daily academic use on a student's own device, includin
 ### 3. Nepali and mixed-language usability
 - Preserve UTF-8 throughout import, export, backup, search and forms.
 - Improve Devanagari font fallback and line-height/wrapping for mixed English/Nepali text.
-- Add a locale preference for display formatting where supported; stored dates remain canonical Gregorian ISO dates.
+- Add an explicit Devanagari/Western digit preference for displayed dates; stored dates remain canonical Gregorian ISO dates.
 - Do not claim Bikram Sambat conversion unless a verified conversion implementation and test dataset are included. Calendar conversion is a separate explicit feature, not a cosmetic formatting change.
 - Test Nepali characters, combining marks, punctuation, and mixed-script search/display.
 
@@ -72,7 +72,7 @@ Phase 5 is implementation-complete only when:
 - Restore remains atomic and clearly reports records that will be skipped or unknown data that will be ignored.
 - Storage and offline indicators report only capabilities actually detected; unsupported browser APIs degrade gracefully.
 - English/Nepali mixed-script text remains readable and round-trips through JSON import/export without corruption.
-- The locale setting affects supported display formatting without changing stored academic dates.
+- The numeral preference affects supported date display without changing stored academic dates.
 - Production bundle output is reviewed and avoidable heavy code is split where practical, with measured build evidence.
 - Mobile and keyboard usability regressions are covered by automated tests where feasible.
 - CI passes on `nexus-phase5`.
