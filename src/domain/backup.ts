@@ -51,8 +51,9 @@ const Envelope = z.object({
   format: z.literal(BACKUP_FORMAT),
   formatVersion: z.number().int().positive(),
   schemaVersion: z.number().int().positive(),
-  exportedAt: z.string(),
+  exportedAt: z.iso.datetime({ offset: true }),
   settings: z.unknown().optional(),
+  counts: z.record(z.string(), z.number().int().min(0)).optional(),
   data: z.record(z.string(), z.unknown()),
 });
 
@@ -96,6 +97,9 @@ function describeIssue(error: z.ZodError): string {
 }
 
 export function parseBackup(text: string): ParseResult {
+  if (new TextEncoder().encode(text).byteLength > MAX_BACKUP_BYTES) {
+    return { ok: false, error: "The backup exceeds the 25 MB size limit." };
+  }
   if (text.trim().length === 0) return { ok: false, error: "The file is empty." };
   let raw: unknown;
   try {
@@ -108,6 +112,19 @@ export function parseBackup(text: string): ParseResult {
     return { ok: false, error: "This is not a Nexus backup file." };
   }
   const env = envelope.data;
+  if (env.counts) {
+    for (const [table, count] of Object.entries(env.counts)) {
+      const rows = env.data[table];
+      if (!Array.isArray(rows) || rows.length !== count) {
+        return { ok: false, error: `The backup record count for "${table}" does not match its contents.` };
+      }
+    }
+    for (const [table, rows] of Object.entries(env.data)) {
+      if (Array.isArray(rows) && env.counts[table] === undefined) {
+        return { ok: false, error: `The backup is missing a record count for "${table}".` };
+      }
+    }
+  }
   if (env.formatVersion > BACKUP_FORMAT_VERSION || env.schemaVersion > SCHEMA_VERSION) {
     return {
       ok: false,
