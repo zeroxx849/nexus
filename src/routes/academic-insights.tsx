@@ -159,9 +159,12 @@ function AcademicInsightsPage() {
     const percentage = percent(result);
     if (percentage === null) return "Not scored";
     const component = result.componentId ? data.data?.components.find((item) => item.id === result.componentId) : null;
-    const threshold = component?.passMarks !== null && component?.passMarks !== undefined && component.maxMarks > 0
-      ? component.passMarks / component.maxMarks * 100
-      : data.data?.examinations.find((item) => item.id === result.examinationId)?.passPercentage ?? null;
+    const exam = data.data?.examinations.find((item) => item.id === result.examinationId);
+    const threshold = result.componentId
+      ? component?.passMarks !== null && component?.passMarks !== undefined && component.maxMarks > 0
+        ? component.passMarks / component.maxMarks * 100
+        : null
+      : exam?.passPercentage ?? null;
     return threshold === null ? "No pass threshold configured" : percentage >= threshold ? "At/above pass threshold" : "Below pass threshold";
   };
   const examTitle = (id: string) => data.data?.examinations.find((exam) => exam.id === id)?.title ?? "Examination";
