@@ -5,7 +5,7 @@ import { DataState, EmptyState, PageHeader, Section } from "@/components/app/pag
 import { Button } from "@/components/ui/button";
 import { useLive } from "@/data/use-live";
 import { masteryEvidenceRepo, objectivesRepo, subjectsRepo, topicsRepo } from "@/data/repository";
-import { summarizeTopicMastery, MASTERY_LEVEL_LABELS, MASTERY_LEVEL_DESCRIPTIONS } from "@/domain/mastery";
+import { summarizeObjectiveMastery, summarizeTopicMastery, MASTERY_LEVEL_LABELS, MASTERY_LEVEL_DESCRIPTIONS } from "@/domain/mastery";
 import { MASTERY_DIMENSIONS, MASTERY_DIMENSION_LABELS, MASTERY_EVIDENCE_TYPES } from "@/domain/schemas";
 import type { MasteryDimension, MasteryEvidenceInput } from "@/domain/schemas";
 import { useApp } from "@/features/shell/app-context";
@@ -171,7 +171,7 @@ function LearningIntelligencePage() {
                           const objectiveEvidence = (data.data?.evidence ?? []).filter((item) => item.objectiveId === objective.id);
                           const objectiveSummary = summarizeTopicMastery(topic.id, objectiveEvidence);
                           return <div key={objective.id} className="rounded-md border border-border/70 p-3">
-                            <div className="flex flex-wrap justify-between gap-2"><p className="text-sm font-medium">{objective.text}</p><span className="text-xs text-muted-foreground">{objectiveEvidence.length} observations</span></div>
+                            <div className="flex flex-wrap justify-between gap-2"><p className="text-sm font-medium">{objective.text}</p><span className="text-xs text-muted-foreground">{objectiveSummary.totalEvidence} observations</span></div>
                             <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                               {MASTERY_DIMENSIONS.map((key) => <div key={key} className="text-xs"><span className="text-muted-foreground">{MASTERY_DIMENSION_LABELS[key]}: </span><span className="font-medium">{objectiveSummary.dimensions[key].latestLevel === null ? "—" : MASTERY_LEVEL_LABELS[objectiveSummary.dimensions[key].latestLevel!]}</span></div>)}
                             </div>
