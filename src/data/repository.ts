@@ -318,6 +318,7 @@ export async function saveOutline(
   items: OutlineItem[],
 ): Promise<{ chapters: number; topics: number }> {
   const db = getDb();
+  ensureActive(await db.subjects.get(subjectId), "subject");
   const groups = groupOutline(items);
   let topicCount = 0;
   await db.transaction("rw", db.chapters, db.topics, async () => {
