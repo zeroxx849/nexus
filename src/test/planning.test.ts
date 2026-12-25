@@ -1,6 +1,7 @@
 import {describe,expect,it} from "vitest";
 import {findWeaknesses,nextRevisionInterval,buildStudyPlan} from "@/domain/planning";
-import type {Topic,MasteryEvidence,MistakeRecord,RevisionTask} from "@/domain/schemas";
+import type {Topic,MasteryEvidence,MistakeRecord,RevisionTask,ExamResult} from "@/domain/schemas";
+import { buildDailyBriefing, buildAcademicTimeline, forecastSubjectReadiness } from "@/domain/phase3-insights";
 const topic=(id:string):Topic=>({id,subjectId:"s",chapterId:"c",title:id,notes:"",order:1,createdAt:"2026-01-01T00:00:00Z",updatedAt:"2026-01-01T00:00:00Z",archivedAt:null});
 const ev=(id:string,dimension:MasteryEvidence["dimension"],level:number):MasteryEvidence=>({id,topicId:"t1",objectiveId:null,dimension,level,evidenceType:"practice_question",occurredAt:"2026-12-01T00:00:00Z",notes:"",createdAt:"2026-12-01T00:00:00Z",updatedAt:"2026-12-01T00:00:00Z"});
 describe("Phase 2 planning rules",()=>{
@@ -58,5 +59,43 @@ describe("Phase 2 planning rules",()=>{
   const sessions=[{id:"x",topicId:"t1",plannedFor:"2026-12-24",minutes:60,priority:"normal" as const,status:"completed" as const,notes:"",createdAt:"",updatedAt:""}];
   const plan=buildStudyPlan([topic("t1"),topic("t2")],[],[],[],[],sessions,90,new Date("2026-12-24T12:00:00"));
   expect(plan.reduce((n,p)=>n+p.minutes,0)).toBeLessThanOrEqual(30);
+ });
+});
+
+
+describe("Phase 3 academic insights",()=>{
+ it("builds a reasoned daily briefing from due work and near-term exams",()=>{
+  const items=buildDailyBriefing({
+   now:new Date("2026-12-25T10:00:00.000Z"),
+   revisions:[{id:"r",topicId:"t1",objectiveId:null,dueAt:"2026-12-24T10:00:00.000Z",intervalDays:2,status:"due",outcome:null,lastReviewedAt:null,notes:"",createdAt:"2026-12-20T00:00:00Z",updatedAt:"2026-12-20T00:00:00Z"}],
+   prompts:[],mistakes:[],
+   examinations:[{id:"e",title:"Terminal",kind:"terminal",academicYearId:null,subjectIds:["s"],startDate:"2026-12-30",endDate:null,startTime:null,location:"",resultScale:"marks",passPercentage:null,preparationNotes:"",createdAt:"2026-12-01T00:00:00Z",updatedAt:"2026-12-01T00:00:00Z"}],
+   sessions:[],
+  });
+  expect(items.map((item)=>item.kind)).toEqual(["revision","exam"]);
+  expect(items[0]?.reason).toContain("scheduled review");
+ });
+ it("withholds readiness ranges until three distinct scored exam sittings exist",()=>{
+  const result=(id:string,marks:number):ExamResult=>({id,examinationId:id,subjectId:"s",componentId:null,satAt:"2026-12-20T00:00:00Z",marksAwarded:marks,maxMarks:100,grade:"",topicIds:[],objectiveIds:[],notes:"",createdAt:"2026-12-20T00:00:00Z",updatedAt:"2026-12-20T00:00:00Z"});
+  expect(forecastSubjectReadiness([result("a",60),result("b",70)],"s").available).toBe(false);
+  const forecast=forecastSubjectReadiness([result("a",60),result("b",70),result("c",80)],"s");
+  expect(forecast.available).toBe(true);
+  expect(forecast.low).toBeLessThanOrEqual(forecast.midpoint!);
+  expect(forecast.high).toBeGreaterThanOrEqual(forecast.midpoint!);
+  expect(forecast.sampleCount).toBe(3);
+ });
+ it("counts component rows from one exam as one readiness sample",()=>{
+  const make=(id:string,componentId:string,marks:number):ExamResult=>({id,examinationId:"same-exam",subjectId:"s",componentId,satAt:"2026-12-20T00:00:00Z",marksAwarded:marks,maxMarks:50,grade:"",topicIds:[],objectiveIds:[],notes:"",createdAt:"2026-12-20T00:00:00Z",updatedAt:"2026-12-20T00:00:00Z"});
+  const forecast=forecastSubjectReadiness([make("1","a",30),make("2","b",40)],"s");
+  expect(forecast.available).toBe(false);
+  expect(forecast.sampleCount).toBe(1);
+ });
+ it("includes exam results and focus sessions in the academic timeline",()=>{
+  const result:ExamResult={id:"result",examinationId:"exam",subjectId:"s",componentId:null,satAt:"2026-12-20T00:00:00Z",marksAwarded:70,maxMarks:100,grade:"",topicIds:[],objectiveIds:[],notes:"",createdAt:"2026-12-20T00:00:00Z",updatedAt:"2026-12-20T00:00:00Z"};
+  const timeline=buildAcademicTimeline({
+   examResults:[result],examinations:[],focusSessions:[],revisionReviews:[],mistakes:[],studySessions:[],retrievalAttempts:[],masteryEvidence:[],
+  });
+  expect(timeline[0]?.kind).toBe("exam");
+  expect(timeline[0]?.detail).toContain("70/100");
  });
 });
