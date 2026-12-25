@@ -37,6 +37,35 @@ describe("local academic repositories", () => {
     await expect(subjectsRepo.create({ academicYearId: "not-a-uuid", name: "Invalid", code: "", description: "" })).rejects.toThrow();
   });
 
+  it("rejects cross-subject syllabus links and assessment components", async () => {
+    const level = await levelsRepo.create({ name: "Grade 12", description: "" });
+    const year = await yearsRepo.create({ name: "2083", levelId: level.id, startDate: null, endDate: null, notes: "" });
+    const otherYear = await yearsRepo.create({ name: "2082", levelId: level.id, startDate: null, endDate: null, notes: "" });
+    const subject = await subjectsRepo.create({ academicYearId: year.id, name: "Accountancy", code: "", description: "" });
+    const otherSubject = await subjectsRepo.create({ academicYearId: otherYear.id, name: "Economics", code: "", description: "" });
+    const chapter = await chaptersRepo.create({ subjectId: subject.id, title: "Ledger", description: "", order: 1 });
+    const otherChapter = await chaptersRepo.create({ subjectId: otherSubject.id, title: "Demand", description: "", order: 1 });
+    const topic = await topicsRepo.create({ subjectId: subject.id, chapterId: chapter.id, title: "Posting", notes: "", order: 1 });
+
+    await expect(topicsRepo.create({ subjectId: subject.id, chapterId: otherChapter.id, title: "Invalid", notes: "", order: 2 })).rejects.toThrow(/different subject/i);
+    await expect(objectivesRepo.create({ subjectId: otherSubject.id, topicId: topic.id, text: "Invalid objective", order: 1 })).rejects.toThrow(/different subject/i);
+
+    const exam = await examsRepo.create({
+      title: "Terminal", kind: "terminal", academicYearId: year.id, subjectIds: [subject.id],
+      startDate: "2026-12-24", endDate: null, startTime: null, location: "", resultScale: "marks",
+      passPercentage: 40, preparationNotes: "",
+    });
+    await expect(componentsRepo.create({
+      examinationId: exam.id, subjectId: otherSubject.id, name: "Wrong paper", maxMarks: 100,
+      passMarks: 40, weightPercent: 100, order: 1,
+    })).rejects.toThrow(/linked to this examination/i);
+    await expect(examsRepo.create({
+      title: "Wrong year", kind: "terminal", academicYearId: year.id, subjectIds: [otherSubject.id],
+      startDate: "2026-12-24", endDate: null, startTime: null, location: "", resultScale: "marks",
+      passPercentage: 40, preparationNotes: "",
+    })).rejects.toThrow(/selected academic year/i);
+  });
+
   it("prevents circular prerequisite links and supports resource removal through archive", async () => {
     const level = await levelsRepo.create({ name: "Grade 11", description: "" });
     const year = await yearsRepo.create({ name: "2082", levelId: level.id, startDate: null, endDate: null, notes: "" });
