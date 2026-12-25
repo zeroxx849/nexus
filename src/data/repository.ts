@@ -326,8 +326,13 @@ export const revisionRepo = {
   const now=nowIso();
   const reviewData=parseOrThrow(RevisionReviewInput,reviewInput);
   const nextData=parseOrThrow(RevisionTaskInput,nextTaskInput);
-  if(reviewData.topicId!==nextData.topicId || reviewData.revisionTaskId===""){
-   throw new ValidationError("Revision history and next schedule must refer to the same task.");
+  if(
+   reviewData.topicId!==nextData.topicId ||
+   reviewData.outcome!==nextData.outcome ||
+   reviewData.intervalDays!==nextData.intervalDays ||
+   reviewData.reviewedAt!==nextData.lastReviewedAt
+  ){
+   throw new ValidationError("Revision history and the next schedule must describe the same review.");
   }
   await validateTopicObjective(nextData.topicId,nextData.objectiveId);
   const review=parseOrThrow(RevisionReview,{...reviewData,id:newId(),createdAt:now,updatedAt:now});
