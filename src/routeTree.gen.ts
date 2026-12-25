@@ -17,6 +17,7 @@ import { Route as SyllabusRouteImport } from './routes/syllabus'
 import { Route as LearningIntelligenceRouteImport } from './routes/learning-intelligence'
 import { Route as StudySystemRouteImport } from './routes/study-system'
 import { Route as AdvancedLearningRouteImport } from './routes/advanced-learning'
+import { Route as AcademicInsightsRouteImport } from './routes/academic-insights'
 import { Route as PlannedModuleIdRouteImport } from './routes/planned.$moduleId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -59,6 +60,11 @@ const AdvancedLearningRoute = AdvancedLearningRouteImport.update({
   path: '/advanced-learning',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AcademicInsightsRoute = AcademicInsightsRouteImport.update({
+  id: '/academic-insights',
+  path: '/academic-insights',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlannedModuleIdRoute = PlannedModuleIdRouteImport.update({
   id: '/planned/$moduleId',
   path: '/planned/$moduleId',
@@ -75,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/syllabus': typeof SyllabusRoute
   '/planned/$moduleId': typeof PlannedModuleIdRoute
   '/advanced-learning': typeof AdvancedLearningRoute
+  '/academic-insights': typeof AcademicInsightsRoute
 }
 export interface FileRoutesByTo {
   '/learning-intelligence': typeof LearningIntelligenceRoute
@@ -86,6 +93,7 @@ export interface FileRoutesByTo {
   '/syllabus': typeof SyllabusRoute
   '/planned/$moduleId': typeof PlannedModuleIdRoute
   '/advanced-learning': typeof AdvancedLearningRoute
+  '/academic-insights': typeof AcademicInsightsRoute
 }
 export interface FileRoutesById {
   '/learning-intelligence': typeof LearningIntelligenceRoute
@@ -98,6 +106,7 @@ export interface FileRoutesById {
   '/syllabus': typeof SyllabusRoute
   '/planned/$moduleId': typeof PlannedModuleIdRoute
   '/advanced-learning': typeof AdvancedLearningRoute
+  '/academic-insights': typeof AcademicInsightsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -105,6 +114,7 @@ export interface FileRouteTypes {
     | '/learning-intelligence'
     | '/study-system'
     | '/advanced-learning'
+    | '/academic-insights'
     | '/'
     | '/examinations'
     | '/resources'
@@ -139,6 +149,7 @@ export interface RootRouteChildren {
   LearningIntelligenceRoute: typeof LearningIntelligenceRoute
   StudySystemRoute: typeof StudySystemRoute
   AdvancedLearningRoute: typeof AdvancedLearningRoute
+  AcademicInsightsRoute: typeof AcademicInsightsRoute
   IndexRoute: typeof IndexRoute
   ExaminationsRoute: typeof ExaminationsRoute
   ResourcesRoute: typeof ResourcesRoute
@@ -205,6 +216,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdvancedLearningRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/academic-insights': {
+      id: '/academic-insights'
+      path: '/academic-insights'
+      fullPath: '/academic-insights'
+      preLoaderRoute: typeof AcademicInsightsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/planned/$moduleId': {
       id: '/planned/$moduleId'
       path: '/planned/$moduleId'
@@ -219,6 +237,7 @@ const rootRouteChildren: RootRouteChildren = {
   LearningIntelligenceRoute: LearningIntelligenceRoute,
   StudySystemRoute: StudySystemRoute,
   AdvancedLearningRoute: AdvancedLearningRoute,
+  AcademicInsightsRoute: AcademicInsightsRoute,
   IndexRoute: IndexRoute,
   ExaminationsRoute: ExaminationsRoute,
   ResourcesRoute: ResourcesRoute,
